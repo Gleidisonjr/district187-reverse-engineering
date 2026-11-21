@@ -160,6 +160,7 @@ cl /nologo /EHsc /O2 /Fe:targets\district-187\server_host\TheRawServer.exe targe
 ### Estado Atual Validado
 - **Login → Seleção de Canal → Lobby → Create Room (com Mapas/Modos) → Sala de Espera (`Bekleme Odası`)**: **100% funcionando em tela real no cliente nativo**.
 - **Servidor Dedicado Nativo (`D187_ServerHost.exe`)**: **100% funcionando** (`UDP 0.0.0.0:27888`, `GameServer.dll` inicializado, `Worlds\Arrival.World00p` carregado a 60Hz, `LTGUID` oficial sincronizado).
+- **CLI Multi-Mapa (2026-11-20)**: `--map <stem>`, `--port`, `--maxplayers`, `--mode tdm|bomb|elimination` adicionados. Validação de existência do `.World00p` em disco antes de carregar qualquer DLL. Ver guia completo em [`notes/d187-dedicated-server-complete-guide.md`](d187-dedicated-server-complete-guide.md).
 
 ### Próximos Passos Imediatos
 1. **Validar handshake UDP 3D (`TheRaw.exe` ↔ `D187_ServerHost.exe` na porta 27888):**
