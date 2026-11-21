@@ -1,0 +1,3717 @@
+{
+  "source": "targets/district-187/extracted/TheRaw_CleanMaps.Gamdb00p",
+  "header": {
+    "magic": "GADB",
+    "version": 3,
+    "string_pool_bytes": 365444,
+    "num_categories": 179,
+    "num_records": 2886,
+    "num_attributes": 91436,
+    "num_values": 101320
+  },
+  "character_catalog": {
+    "hrecord_to_model": {
+      "1342988": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+      "1343832": "characters_m\\head\\models\\Avatar_P_M_2111001.Model00p",
+      "1344632": "characters_m\\head\\models\\Avatar_Animal_Wolf_M.Model00p",
+      "1345432": "characters_m\\head\\models\\Avatar_P_M_2111001.Model00p",
+      "1346232": "characters_m\\head\\models\\Avatar_Race_Asian_M.Model00p",
+      "1347032": "characters_m\\head\\models\\Avatar_Race_Black_M.Model00p",
+      "1347832": "characters_m\\head\\models\\Avatar_P_M_2111001.Model00p",
+      "1348632": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+      "1349432": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+      "1350232": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+      "1351032": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+      "1351840": "costumes_m\\hair\\models\\Hair_P_M_2211002.Model00p",
+      "1352048": "costumes_m\\hair\\models\\Hair_P_M_2211001.Model00p",
+      "1352256": "costumes_m\\hair\\models\\Hair_P_M_2211005.Model00p",
+      "1352464": "costumes_m\\hair\\models\\Hair_P_M_2211004.Model00p",
+      "1352672": "costumes_m\\hair\\models\\Hair_P_M_2211003.Model00p",
+      "1352880": "costumes_m\\hair\\models\\Hair_P_M_2231001.Model00p",
+      "1353088": "costumes_m\\hair\\models\\Hair_P_M_2221001.Model00p",
+      "1353296": "costumes_m\\hair\\models\\Hair_P_M_2221002.Model00p",
+      "1353504": "costumes_m\\hair\\models\\Hair_P_M_2231002.Model00p",
+      "1353712": "costumes_m\\hair\\models\\Hair_P_M_2231003.Model00p",
+      "1353920": "costumes_m\\hair\\models\\Hair_P_M_2211006.Model00p",
+      "1354128": "costumes_m\\hair\\models\\Hair_P_M_2211007.Model00p",
+      "1354336": "costumes_m\\hair\\models\\Hair_P_M_2221003.Model00p",
+      "1354544": "costumes_m\\hair\\models\\Hair_P_M_2221004.Model00p",
+      "1354752": "costumes_m\\hair\\models\\Hair_P_M_2221005.Model00p",
+      "1354960": "costumes_m\\hair\\models\\Hair_P_M_2221006.Model00p",
+      "1355168": "costumes_m\\hair\\models\\Hair_P_M_2221007.Model00p",
+      "1355376": "costumes_m\\hair\\models\\Hair_P_M_2221008.Model00p",
+      "1355584": "costumes_m\\hair\\models\\Hair_P_M_2221009.Model00p",
+      "1355792": "costumes_m\\hair\\models\\Hair_P_M_2221010.Model00p",
+      "1356000": "costumes_m\\hair\\models\\Hair_P_M_2211008.Model00p",
+      "1356208": "costumes_m\\hair\\models\\Hair_P_M_2221011.Model00p",
+      "1356416": "costumes_m\\hair\\models\\Hair_P_M_2211009.Model00p",
+      "1356624": "costumes_m\\hair\\models\\Hair_P_M_2221012.Model00p",
+      "1356832": "costumes_m\\hair\\models\\Hair_P_M_2221013.Model00p",
+      "1357040": "costumes_m\\hair\\models\\Hair_P_M_2211008.Model00p",
+      "1357248": "costumes_m\\hair\\models\\Hair_P_M_2221003.Model00p",
+      "1357456": "costumes_m\\hair\\models\\Hair_P_M_2221009.Model00p",
+      "1357664": "costumes_m\\hair\\models\\Hair_P_M_2221010.Model00p",
+      "1357872": "costumes_m\\hair\\models\\Hair_P_M_2211035.Model00p",
+      "1358080": "costumes_m\\hair\\models\\Hair_P_M_2231038.Model00p",
+      "1358296": "costumes_m\\body\\models\\Body_P_M_2311002.Model00p",
+      "1358608": "costumes_m\\body\\models\\Body_P_M_2311007.Model00p",
+      "1358920": "costumes_m\\body\\models\\Body_P_M_2311001.Model00p",
+      "1359236": "costumes_m\\body\\models\\Body_P_M_2311003.Model00p",
+      "1359552": "costumes_m\\body\\models\\Body_P_M_2311004.Model00p",
+      "1359868": "costumes_m\\body\\models\\Body_P_M_2311005.Model00p",
+      "1360184": "costumes_m\\body\\models\\Body_P_M_2311006.Model00p",
+      "1360500": "costumes_m\\body\\models\\Body_P_M_2311009.Model00p",
+      "1360816": "costumes_m\\body\\models\\Body_P_M_2311008.Model00p",
+      "1361132": "costumes_m\\body\\models\\Body_P_M_2311010.Model00p",
+      "1361448": "costumes_m\\body\\models\\Body_P_M_2311011.Model00p",
+      "1361764": "costumes_m\\body\\models\\Body_P_M_2311012.Model00p",
+      "1362080": "costumes_m\\body\\models\\Body_P_M_2311013.Model00p",
+      "1362396": "costumes_m\\body\\models\\Body_P_M_2311014.Model00p",
+      "1362708": "costumes_m\\body\\models\\Body_P_M_2311014.Model00p",
+      "1363020": "costumes_m\\body\\models\\Body_P_M_2311014.Model00p",
+      "1363332": "costumes_m\\body\\models\\Body_P_M_2311014.Model00p",
+      "1363644": "costumes_m\\body\\models\\Body_P_M_2311018.Model00p",
+      "1363960": "costumes_m\\body\\models\\Body_P_M_2311019.Model00p",
+      "1364276": "costumes_m\\body\\models\\Body_P_M_2311020.Model00p",
+      "1364592": "costumes_m\\body\\models\\Body_P_M_2311022.Model00p",
+      "1364904": "costumes_m\\body\\models\\Body_P_M_2311023.Model00p",
+      "1365220": "costumes_m\\body\\models\\Body_P_M_2311024.Model00p",
+      "1365532": "costumes_m\\body\\models\\Body_P_M_2311025.Model00p",
+      "1365848": "costumes_m\\body\\models\\Body_P_M_2311026.Model00p",
+      "1366164": "costumes_m\\body\\models\\Body_P_M_2311027.Model00p",
+      "1366476": "costumes_m\\body\\models\\Body_P_M_2311028.Model00p",
+      "1366788": "costumes_m\\body\\models\\Body_P_M_2311029.Model00p",
+      "1367100": "costumes_m\\body\\models\\Body_P_M_2311020.Model00p",
+      "1367416": "costumes_m\\body\\models\\Body_P_M_2311013.Model00p",
+      "1367732": "costumes_m\\body\\models\\Body_P_M_2311018.Model00p",
+      "1368048": "costumes_m\\body\\models\\Body_P_M_2311019.Model00p",
+      "1368364": "costumes_m\\body\\models\\Body_P_M_2311025.Model00p",
+      "1368680": "costumes_m\\body\\models\\Body_P_M_2311035.Model00p",
+      "1368996": "costumes_m\\body\\models\\Body_P_M_2311036.Model00p",
+      "1369312": "costumes_m\\body\\models\\Body_P_M_2311037.Model00p",
+      "1369624": "costumes_m\\body\\models\\Body_P_M_2311038.Model00p",
+      "1369940": "costumes_m\\body\\models\\Body_P_M_2311026.Model00p",
+      "1370256": "costumes_m\\body\\models\\Body_G_M_2313024.Model00p",
+      "1370580": "costumes_m\\legs\\models\\Leg_P_M_2411002.Model00p",
+      "1370828": "costumes_m\\legs\\models\\Leg_P_M_2411008.Model00p",
+      "1371076": "costumes_m\\legs\\models\\Leg_P_M_2411001.Model00p",
+      "1371324": "costumes_m\\legs\\models\\Leg_P_M_2411005.Model00p",
+      "1371572": "costumes_m\\legs\\models\\Leg_P_M_2411003.Model00p",
+      "1371820": "costumes_m\\legs\\models\\Leg_P_M_2411004.Model00p",
+      "1372068": "costumes_m\\legs\\models\\Leg_P_M_2411006.Model00p",
+      "1372316": "costumes_m\\legs\\models\\Leg_P_M_2411007.Model00p",
+      "1372564": "costumes_m\\legs\\models\\Leg_P_M_2411010.Model00p",
+      "1372812": "costumes_m\\legs\\models\\Leg_P_M_2411009.Model00p",
+      "1373060": "costumes_m\\legs\\models\\Leg_P_M_2411011.Model00p",
+      "1373308": "costumes_m\\legs\\models\\Leg_P_M_2411012.Model00p",
+      "1373560": "costumes_m\\legs\\models\\Leg_P_M_2411013.Model00p",
+      "1373808": "costumes_m\\legs\\models\\Leg_P_M_2411014.Model00p",
+      "1374056": "costumes_m\\legs\\models\\Leg_P_M_2411015.Model00p",
+      "1374304": "costumes_m\\legs\\models\\Leg_P_M_2411016.Model00p",
+      "1374552": "costumes_m\\legs\\models\\Leg_P_M_2411017.Model00p",
+      "1374800": "costumes_m\\legs\\models\\Leg_P_M_2411018.Model00p",
+      "1375048": "costumes_m\\legs\\models\\Leg_P_M_2411019.Model00p",
+      "1375296": "costumes_m\\legs\\models\\Leg_P_M_2411020.Model00p",
+      "1375544": "costumes_m\\legs\\models\\Leg_P_M_2411021.Model00p",
+      "1375792": "costumes_m\\legs\\models\\Leg_P_M_2411022.Model00p",
+      "1376040": "costumes_m\\legs\\models\\Leg_P_M_2411023.Model00p",
+      "1376288": "costumes_m\\legs\\models\\Leg_P_M_2411024.Model00p",
+      "1376536": "costumes_m\\legs\\models\\Leg_P_M_2411025.Model00p",
+      "1376784": "costumes_m\\legs\\models\\Leg_P_M_2411026.Model00p",
+      "1377032": "costumes_m\\legs\\models\\Leg_P_M_2411027.Model00p",
+      "1377280": "costumes_m\\legs\\models\\Leg_P_M_2411028.Model00p",
+      "1377528": "costumes_m\\legs\\models\\Leg_P_M_2411029.Model00p",
+      "1377776": "costumes_m\\legs\\models\\Leg_P_M_2411021.Model00p",
+      "1378024": "costumes_m\\legs\\models\\Leg_P_M_2411014.Model00p",
+      "1378272": "costumes_m\\legs\\models\\Leg_P_M_2411019.Model00p",
+      "1378520": "costumes_m\\legs\\models\\Leg_P_M_2411020.Model00p",
+      "1378768": "costumes_m\\legs\\models\\Leg_P_M_2411025.Model00p",
+      "1379016": "costumes_m\\legs\\models\\Leg_P_M_2411035.Model00p",
+      "1379264": "costumes_m\\legs\\models\\Leg_P_M_2411036.Model00p",
+      "1379512": "costumes_m\\legs\\models\\Leg_P_M_2411037.Model00p",
+      "1379760": "costumes_m\\legs\\models\\Leg_P_M_2411038.Model00p",
+      "1380008": "costumes_m\\legs\\models\\Leg_P_M_2411026.Model00p",
+      "1380256": "costumes_m\\legs\\models\\Leg_G_M_2413024.Model00p",
+      "1380504": "characters_m\\legs\\models\\Leg_B_M.Model00p",
+      "1380760": "costumes_m\\glasses\\models\\Eye_P_M_2521001.Model00p",
+      "1380968": "costumes_m\\glasses\\models\\Eye_P_M_2511001.Model00p",
+      "1381176": "costumes_m\\glasses\\models\\Eye_P_M_2521002.Model00p",
+      "1381384": "costumes_m\\glasses\\models\\Eye_P_M_2511002.Model00p",
+      "1381592": "costumes_m\\glasses\\models\\Eye_P_M_2511003.Model00p",
+      "1381800": "costumes_m\\glasses\\models\\Eye_P_M_2511004.Model00p",
+      "1382008": "costumes_m\\glasses\\models\\Eye_P_M_2511003.Model00p",
+      "1382216": "costumes_m\\glasses\\models\\Eye_P_M_2511002.Model00p",
+      "1382424": "costumes_m\\glasses\\models\\Eye_P_M_2511002.Model00p",
+      "1382640": "costumes_m\\mask\\models\\Mask_P_M_2611001.Model00p",
+      "1382848": "costumes_m\\mask\\models\\Mask_P_M_2611002.Model00p",
+      "1383056": "costumes_m\\mask\\models\\Mask_P_M_2611003.Model00p",
+      "1383272": "costumes_m\\facemask\\models\\Mask_P_M_2621001.Model00p",
+      "1383480": "costumes_m\\facemask\\models\\Mask_P_M_2621002.Model00p",
+      "1383688": "costumes_m\\facemask\\models\\Mask_P_M_2631002.Model00p",
+      "1383896": "costumes_m\\facemask\\models\\Mask_P_M_2621003.Model00p",
+      "1384104": "costumes_m\\facemask\\models\\Mask_P_M_2631001.Model00p",
+      "1384312": "costumes_m\\facemask\\models\\Mask_P_M_2631003.Model00p",
+      "1384520": "costumes_m\\facemask\\models\\Mask_P_M_2631004.Model00p",
+      "1384732": "costumes_m\\facemask\\models\\Mask_P_M_2631005.Model00p",
+      "1384944": "costumes_m\\facemask\\models\\Mask_P_M_2631006.Model00p",
+      "1385156": "costumes_m\\facemask\\models\\Mask_P_M_2631007.Model00p",
+      "1385364": "costumes_m\\facemask\\models\\Mask_P_M_2631008.Model00p",
+      "1385572": "costumes_m\\facemask\\models\\Mask_P_M_2631009.Model00p",
+      "1385780": "costumes_m\\facemask\\models\\Mask_P_M_2631007.Model00p",
+      "1385988": "costumes_m\\facemask\\models\\Mask_P_M_2631036.Model00p",
+      "1386196": "costumes_m\\facemask\\models\\Mask_P_M_2631037.Model00p",
+      "1386404": "costumes_m\\facemask\\models\\Mask_P_M_2621001.Model00p",
+      "1386612": "costumes_m\\hair\\models\\froggy_hat.Model00p",
+      "1386836": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+      "1387636": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+      "1388436": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+      "1389236": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+      "1390036": "characters_f\\head\\models\\Avatar_P_W_2112005.Model00p",
+      "1390836": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+      "1391636": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+      "1392444": "costumes_f\\hair\\models\\Hair_P_W_2222001.Model00p",
+      "1392632": "costumes_f\\hair\\models\\Hair_P_W_2222002.Model00p",
+      "1392820": "costumes_f\\hair\\models\\Hair_P_W_2222003.Model00p",
+      "1393008": "costumes_f\\hair\\models\\Hair_P_W_2212005.Model00p",
+      "1393196": "costumes_f\\hair\\models\\Hair_P_W_2222007.Model00p",
+      "1393392": "costumes_f\\body\\models\\Body_P_W_2312001.Model00p",
+      "1393708": "costumes_f\\body\\models\\Body_P_W_2312002.Model00p",
+      "1394024": "costumes_f\\body\\models\\Body_P_W_2312003.Model00p",
+      "1394340": "costumes_f\\body\\models\\Body_P_W_2312005.Model00p",
+      "1394656": "costumes_f\\body\\models\\Body_P_W_2312007.Model00p",
+      "1394972": "characters_f\\body\\models\\Body_B_W.Model00p",
+      "1395296": "costumes_f\\legs\\models\\Leg_P_W_2412001.Model00p",
+      "1395548": "costumes_f\\legs\\models\\Leg_P_W_2412002.Model00p",
+      "1395800": "costumes_f\\legs\\models\\Leg_P_W_2412003.Model00p",
+      "1396052": "costumes_f\\legs\\models\\Leg_P_W_2412005.Model00p",
+      "1396304": "costumes_f\\legs\\models\\Leg_P_W_2412007.Model00p",
+      "1396556": "characters_f\\legs\\models\\Leg_B_W.Model00p",
+      "1396816": "costumes_f\\glasses\\models\\Eye_P_W_2512007.Model00p",
+      "1397044": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+      "1397904": "characters_m\\head\\models\\Avatar_G_M_2113001.Model00p",
+      "1398764": "characters_m\\head\\models\\Avatar_Animal_Pig_M.Model00p",
+      "1399564": "characters_m\\head\\models\\Avatar_G_M_2113001.Model00p",
+      "1400424": "characters_m\\head\\models\\Avatar_Animal_Duck_M.Model00p",
+      "1401224": "characters_m\\head\\models\\Avatar_Race_Black_M.Model00p",
+      "1402024": "characters_m\\head\\models\\Avatar_Race_Black_M.Model00p",
+      "1402824": "characters_m\\head\\models\\Avatar_G_M_2113001.Model00p",
+      "1403624": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+      "1404424": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+      "1405224": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+      "1406024": "characters_m\\head\\models\\Avatar_Race_Asian_M.Model00p",
+      "1406884": "characters_m\\head\\models\\Avatar_Race_Black_M.Model00p",
+      "1407752": "costumes_m\\hair\\models\\Hair_G_M_2213002.Model00p",
+      "1407960": "costumes_m\\hair\\models\\Hair_G_M_2213001.Model00p",
+      "1408168": "costumes_m\\hair\\models\\Hair_G_M_2213003.Model00p",
+      "1408376": "costumes_m\\hair\\models\\Hair_G_M_2213004.Model00p",
+      "1408584": "costumes_m\\hair\\models\\Hair_G_M_2213005.Model00p",
+      "1408792": "costumes_m\\hair\\models\\Hair_G_M_2223001.Model00p",
+      "1409000": "costumes_m\\hair\\models\\Hair_G_M_2223002.Model00p",
+      "1409208": "costumes_m\\hair\\models\\Hair_G_M_2223003.Model00p",
+      "1409416": "costumes_m\\hair\\models\\Hair_G_M_2213006.Model00p",
+      "1409624": "costumes_m\\hair\\models\\Hair_G_M_2213007.Model00p",
+      "1409832": "costumes_m\\hair\\models\\Hair_G_M_2223004.Model00p",
+      "1410040": "costumes_m\\hair\\models\\Hair_G_M_2223005.Model00p",
+      "1410248": "costumes_m\\hair\\models\\Hair_G_M_2223006.Model00p",
+      "1410456": "costumes_m\\hair\\models\\Hair_G_M_2223007.Model00p",
+      "1410872": "costumes_m\\hair\\models\\Hair_G_M_2223008.Model00p",
+      "1411080": "costumes_m\\hair\\models\\Hair_G_M_2223009.Model00p",
+      "1411288": "costumes_m\\hair\\models\\Hair_G_M_2223010.Model00p",
+      "1411500": "costumes_m\\hair\\models\\Hair_G_M_2223011.Model00p",
+      "1411708": "costumes_m\\hair\\models\\Hair_G_M_2223012.Model00p",
+      "1411916": "costumes_m\\hair\\models\\Hair_G_M_2223013.Model00p",
+      "1412124": "costumes_m\\hair\\models\\Hair_G_M_2223014.Model00p",
+      "1412332": "costumes_m\\hair\\models\\Hair_G_M_2223015.Model00p",
+      "1412540": "costumes_m\\hair\\models\\Hair_G_M_2223016.Model00p",
+      "1412748": "costumes_m\\hair\\models\\Hair_G_M_2223017.Model00p",
+      "1412956": "costumes_m\\hair\\models\\Hair_G_M_2213009.Model00p",
+      "1413164": "costumes_m\\hair\\models\\Hair_G_M_2213004.Model00p",
+      "1413372": "costumes_m\\hair\\models\\Hair_G_M_2223001.Model00p",
+      "1413580": "costumes_m\\hair\\models\\Hair_G_M_2223010.Model00p",
+      "1413792": "costumes_m\\hair\\models\\Hair_G_M_2223009.Model00p",
+      "1414000": "costumes_m\\hair\\models\\Hair_G_M_2223013.Model00p",
+      "1414208": "costumes_m\\hair\\models\\Hair_G_M_2213035.Model00p",
+      "1414416": "costumes_m\\hair\\models\\Hair_G_M_2223036.Model00p",
+      "1414624": "costumes_m\\hair\\models\\Hair_G_M_2213038.Model00p",
+      "1414840": "costumes_m\\body\\models\\Body_G_M_2313002.Model00p",
+      "1415156": "costumes_m\\body\\models\\Body_G_M_2313003.Model00p",
+      "1415472": "costumes_m\\body\\models\\Body_G_M_2313008.Model00p",
+      "1415792": "costumes_m\\body\\models\\Body_G_M_2313001.Model00p",
+      "1416108": "costumes_m\\body\\models\\Body_G_M_2313018.Model00p",
+      "1416428": "costumes_m\\body\\models\\Body_G_M_2313004.Model00p",
+      "1416744": "costumes_m\\body\\models\\Body_G_M_2313005.Model00p",
+      "1417060": "costumes_m\\body\\models\\Body_G_M_2313006.Model00p",
+      "1417380": "costumes_m\\body\\models\\Body_G_M_2313007.Model00p",
+      "1417700": "costumes_m\\body\\models\\Body_G_M_2313010.Model00p",
+      "1418016": "costumes_m\\body\\models\\Body_G_M_2313009.Model00p",
+      "1418332": "costumes_m\\body\\models\\Body_G_M_2313011.Model00p",
+      "1418656": "costumes_m\\body\\models\\Body_G_M_2313012.Model00p",
+      "1418976": "costumes_m\\body\\models\\Body_G_M_2313013.Model00p",
+      "1419296": "costumes_m\\body\\models\\Body_G_M_2313014.Model00p",
+      "1419616": "costumes_m\\body\\models\\Body_G_M_2313015.Model00p",
+      "1419936": "costumes_m\\body\\models\\Body_G_M_2313016.Model00p",
+      "1420256": "costumes_m\\body\\models\\Body_G_M_2313017.Model00p",
+      "1420576": "costumes_m\\body\\models\\Body_G_M_2313019.Model00p",
+      "1420896": "costumes_m\\body\\models\\Body_G_M_2313013.Model00p",
+      "1421216": "costumes_m\\body\\models\\Body_G_M_2313021.Model00p",
+      "1421536": "costumes_m\\body\\models\\Body_G_M_2313022.Model00p",
+      "1421852": "costumes_m\\body\\models\\Body_G_M_2313023.Model00p",
+      "1422172": "costumes_m\\body\\models\\Body_G_M_2313024.Model00p",
+      "1422492": "costumes_m\\body\\models\\Body_G_M_2313025.Model00p",
+      "1422808": "costumes_m\\body\\models\\Body_G_M_2313026.Model00p",
+      "1423124": "costumes_m\\body\\models\\Body_G_M_2313027.Model00p",
+      "1423444": "costumes_m\\body\\models\\Body_G_M_2313010.Model00p",
+      "1423760": "costumes_m\\body\\models\\Body_G_M_2313005.Model00p",
+      "1424076": "costumes_m\\body\\models\\Body_G_M_2313008.Model00p",
+      "1424396": "costumes_m\\body\\models\\Body_G_M_2313004.Model00p",
+      "1424712": "costumes_m\\body\\models\\Body_G_M_2313022.Model00p",
+      "1425028": "costumes_m\\body\\models\\Body_G_M_2313035.Model00p",
+      "1425348": "costumes_m\\body\\models\\Body_G_M_2313036.Model00p",
+      "1425664": "costumes_m\\body\\models\\Body_G_M_2313037.Model00p",
+      "1425984": "costumes_m\\body\\models\\Body_G_M_2313038.Model00p",
+      "1426304": "costumes_m\\body\\models\\Body_P_M_2311026.Model00p",
+      "1426624": "costumes_m\\body\\models\\Body_G_M_2313024.Model00p",
+      "1426944": "characters_m\\body\\models\\Body_B_M.Model00p",
+      "1427268": "costumes_m\\legs\\models\\Leg_G_M_2413005.Model00p",
+      "1427520": "costumes_m\\legs\\models\\Leg_G_M_2413003.Model00p",
+      "1427772": "costumes_m\\legs\\models\\Leg_G_M_2413007.Model00p",
+      "1428024": "costumes_m\\legs\\models\\Leg_G_M_2413001.Model00p",
+      "1428276": "costumes_m\\legs\\models\\Leg_G_M_2413018.Model00p",
+      "1428528": "costumes_m\\legs\\models\\Leg_G_M_2413002.Model00p",
+      "1428780": "costumes_m\\legs\\models\\Leg_G_M_2413004.Model00p",
+      "1429032": "costumes_m\\legs\\models\\Leg_G_M_2413006.Model00p",
+      "1429284": "costumes_m\\legs\\models\\Leg_G_M_2413008.Model00p",
+      "1429536": "costumes_m\\legs\\models\\Leg_G_M_2413009.Model00p",
+      "1429788": "costumes_m\\legs\\models\\Leg_G_M_2413010.Model00p",
+      "1430040": "costumes_m\\legs\\models\\Leg_G_M_2413011.Model00p",
+      "1430292": "costumes_m\\legs\\models\\Leg_G_M_2413012.Model00p",
+      "1430544": "costumes_m\\legs\\models\\Leg_G_M_2413013.Model00p",
+      "1430796": "costumes_m\\legs\\models\\Leg_G_M_2413014.Model00p",
+      "1431048": "costumes_m\\legs\\models\\Leg_G_M_2413015.Model00p",
+      "1431300": "costumes_m\\legs\\models\\Leg_G_M_2413016.Model00p",
+      "1431552": "costumes_m\\legs\\models\\Leg_G_M_2413017.Model00p",
+      "1431804": "costumes_m\\legs\\models\\Leg_G_M_2413019.Model00p",
+      "1432056": "costumes_m\\legs\\models\\Leg_G_M_2413002.Model00p",
+      "1432308": "costumes_m\\legs\\models\\Leg_G_M_2413021.Model00p",
+      "1432560": "costumes_m\\legs\\models\\Leg_G_M_2413022.Model00p",
+      "1432812": "costumes_m\\legs\\models\\Leg_G_M_2413023.Model00p",
+      "1433064": "costumes_m\\legs\\models\\Leg_G_M_2413024.Model00p",
+      "1433316": "costumes_m\\legs\\models\\Leg_G_M_2413025.Model00p",
+      "1433568": "costumes_m\\legs\\models\\Leg_G_M_2413026.Model00p",
+      "1433820": "costumes_m\\legs\\models\\Leg_G_M_2413027.Model00p",
+      "1434072": "costumes_m\\legs\\models\\Leg_G_M_2413006.Model00p",
+      "1434324": "costumes_m\\legs\\models\\Leg_G_M_2413004.Model00p",
+      "1434576": "costumes_m\\legs\\models\\Leg_G_M_2413009.Model00p",
+      "1434828": "costumes_m\\legs\\models\\Leg_G_M_2413010.Model00p",
+      "1435080": "costumes_m\\legs\\models\\Leg_G_M_2413022.Model00p",
+      "1435332": "costumes_m\\legs\\models\\Leg_G_M_2413035.Model00p",
+      "1435584": "costumes_m\\legs\\models\\Leg_G_M_2413036.Model00p",
+      "1435836": "costumes_m\\legs\\models\\Leg_G_M_2413037.Model00p",
+      "1436088": "costumes_m\\legs\\models\\Leg_G_M_2413038.Model00p",
+      "1436340": "costumes_m\\legs\\models\\Leg_P_M_2411026.Model00p",
+      "1436592": "costumes_m\\legs\\models\\Leg_G_M_2413024.Model00p",
+      "1436844": "characters_m\\legs\\models\\Leg_B_M.Model00p",
+      "1437104": "costumes_m\\glasses\\models\\Eye_G_M_2513001.Model00p",
+      "1437312": "costumes_m\\glasses\\models\\Eye_G_M_2523001.Model00p",
+      "1437520": "costumes_m\\glasses\\models\\Eye_G_M_2513002.Model00p",
+      "1437728": "costumes_m\\glasses\\models\\Eye_G_M_2513003.Model00p",
+      "1437936": "costumes_m\\glasses\\models\\Eye_G_M_2513004.Model00p",
+      "1438144": "costumes_m\\glasses\\models\\Eye_G_M_2513005.Model00p",
+      "1438352": "costumes_m\\glasses\\models\\Eye_G_M_2513006.Model00p",
+      "1438560": "costumes_m\\glasses\\models\\Eye_G_M_2513007.Model00p",
+      "1438768": "costumes_m\\glasses\\models\\Eye_G_M_2513008.Model00p",
+      "1438976": "costumes_m\\glasses\\models\\Eye_G_M_2523001.Model00p",
+      "1439184": "costumes_m\\glasses\\models\\Eye_G_M_2513009.Model00p",
+      "1439392": "costumes_m\\glasses\\models\\Eye_G_M_2513035.Model00p",
+      "1439600": "costumes_m\\glasses\\models\\Eye_G_M_2513036.Model00p",
+      "1439808": "costumes_m\\glasses\\models\\Eye_P_M_2511002.Model00p",
+      "1440016": "costumes_m\\glasses\\models\\Eye_G_M_2513002.Model00p",
+      "1440224": "costumes_m\\glasses\\models\\Eye_G_M_2513002.Model00p",
+      "1440440": "costumes_m\\mask\\models\\Mask_G_M_2613002.Model00p",
+      "1440648": "costumes_m\\mask\\models\\Mask_G_M_2613001.Model00p",
+      "1440856": "costumes_m\\mask\\models\\Mask_G_M_2613003.Model00p",
+      "1441064": "costumes_m\\mask\\models\\Mask_G_M_2613004.Model00p",
+      "1441280": "costumes_m\\facemask\\models\\Mask_G_M_2623001.Model00p",
+      "1441488": "costumes_m\\facemask\\models\\Mask_G_M_2623002.Model00p",
+      "1441696": "costumes_m\\facemask\\models\\Mask_G_M_2623003.Model00p",
+      "1441904": "costumes_m\\facemask\\models\\Mask_G_M_2623004.Model00p",
+      "1442112": "costumes_m\\facemask\\models\\Mask_G_M_2623005.Model00p",
+      "1442320": "costumes_m\\facemask\\models\\Mask_G_M_2633001.Model00p",
+      "1442528": "costumes_m\\facemask\\models\\Mask_G_M_2633003.Model00p",
+      "1442736": "costumes_m\\facemask\\models\\Mask_G_M_2633037.Model00p",
+      "1442944": "costumes_m\\facemask\\models\\Mask_P_M_2621001.Model00p",
+      "1443152": "costumes_m\\hair\\models\\froggy_hat.Model00p",
+      "1443360": "costumes_m\\facemask\\models\\Mask_P_M_2631008.Model00p",
+      "1443584": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+      "1444384": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+      "1445184": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+      "1445984": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+      "1446784": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+      "1447584": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+      "1448384": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+      "1449192": "costumes_f\\hair\\models\\Hair_G_W_2224001.Model00p",
+      "1449380": "costumes_f\\hair\\models\\Hair_G_W_2214002.Model00p",
+      "1449568": "costumes_f\\hair\\models\\Hair_G_W_2214003.Model00p",
+      "1449756": "costumes_f\\hair\\models\\Hair_G_W_2214005.Model00p",
+      "1449944": "costumes_f\\hair\\models\\Hair_G_W_2214007.Model00p",
+      "1450140": "costumes_f\\body\\models\\Body_G_W_2314001.Model00p",
+      "1450456": "costumes_f\\body\\models\\Body_G_W_2314002.Model00p",
+      "1450772": "costumes_f\\body\\models\\Body_G_W_2314003.Model00p",
+      "1451088": "costumes_f\\body\\models\\Body_G_W_2314005.Model00p",
+      "1451404": "costumes_f\\body\\models\\Body_G_W_2314007.Model00p",
+      "1451720": "characters_f\\body\\models\\Body_B_W.Model00p",
+      "1452044": "costumes_f\\legs\\models\\Leg_G_W_2414001.Model00p",
+      "1452296": "costumes_f\\legs\\models\\Leg_G_W_2414002.Model00p",
+      "1452548": "costumes_f\\legs\\models\\Leg_G_W_2414003.Model00p",
+      "1452800": "costumes_f\\legs\\models\\Leg_G_W_2414005.Model00p",
+      "1453052": "costumes_f\\legs\\models\\Leg_G_W_2414007.Model00p",
+      "1453304": "characters_f\\legs\\models\\Leg_B_W.Model00p",
+      "1453948": "costumes_f\\mask\\models\\Mask_G_W_2614007.Model00p"
+    },
+    "slots": {
+      "police_male_avatar": [
+        {
+          "hrecord": 1342988,
+          "record_name": "000_Avatar_P_M_2111099",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1343832,
+          "record_name": "001_Avatar_P_M_2111001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_P_M_2111001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1344632,
+          "record_name": "001_Avatar_P_M_2111098",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Animal_Wolf_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1345432,
+          "record_name": "002_Avatar_P_M_2111002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_P_M_2111001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1346232,
+          "record_name": "003_Avatar_P_M_2111003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Asian_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1347032,
+          "record_name": "004_Avatar_P_M_2111004",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Black_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1347832,
+          "record_name": "005_Avatar_P_M_2111005",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_P_M_2111001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1348632,
+          "record_name": "006_Avatar_P_M_2111006",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1349432,
+          "record_name": "007_Avatar_P_M_2111007",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1350232,
+          "record_name": "008_Avatar_P_M_2111008",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1351032,
+          "record_name": "035_Avatar_P_M_2111035",
+          "faction": "police",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_male_hair": [
+        {
+          "hrecord": 1351840,
+          "record_name": "000_Hair_P_M_2211002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1352048,
+          "record_name": "001_Hair_P_M_2211001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1352256,
+          "record_name": "002_Hair_P_M_2211005",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1352464,
+          "record_name": "003_Hair_P_M_2211004",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1352672,
+          "record_name": "004_Hair_P_M_2211003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1352880,
+          "record_name": "005_Hair_P_M_2231001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2231001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1353088,
+          "record_name": "006_Hair_P_M_2221001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1353296,
+          "record_name": "007_Hair_P_M_2221002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1353504,
+          "record_name": "008_Hair_P_M_2231002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2231002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1353712,
+          "record_name": "009_Hair_P_M_2231003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2231003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1353920,
+          "record_name": "011_Hair_P_M_2211006",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1354128,
+          "record_name": "012_Hair_P_M_2211007",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1354336,
+          "record_name": "013_Hair_P_M_2221003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1354544,
+          "record_name": "014_Hair_P_M_2221004",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1354752,
+          "record_name": "015_Hair_P_M_2221005",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1354960,
+          "record_name": "016_Hair_P_M_2221006",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1355168,
+          "record_name": "017_Hair_P_M_2221007",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1355376,
+          "record_name": "018_Hair_P_M_2221008",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1355584,
+          "record_name": "019_Hair_P_M_2221009",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1355792,
+          "record_name": "020_Hair_P_M_2221010",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1356000,
+          "record_name": "021_Hair_P_M_2211008",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1356208,
+          "record_name": "022_Hair_P_M_2221011",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221011.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1356416,
+          "record_name": "023_Hair_P_M_2211009",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1356624,
+          "record_name": "024_Hair_P_M_2221012",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221012.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1356832,
+          "record_name": "025_Hair_P_M_2221013",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1357040,
+          "record_name": "026_Hair_P_M_2211010",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1357248,
+          "record_name": "027_Hair_P_M_2221014",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1357456,
+          "record_name": "028_Hair_P_M_2221015",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1357664,
+          "record_name": "029_Hair_P_M_2221016",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2221010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1357872,
+          "record_name": "035_Hair_P_M_2211035",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2211035.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1358080,
+          "record_name": "038_Hair_P_M_2231038",
+          "faction": "police",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_P_M_2231038.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_male_body": [
+        {
+          "hrecord": 1358296,
+          "record_name": "000_Body_P_M_2311002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1358608,
+          "record_name": "000_Body_P_M_2311007",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1358920,
+          "record_name": "001_Body_P_M_2311001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1359236,
+          "record_name": "002_Body_P_M_2311003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1359552,
+          "record_name": "003_Body_P_M_2311004",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1359868,
+          "record_name": "004_Body_P_M_2311005",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1360184,
+          "record_name": "005_Body_P_M_2311006",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1360500,
+          "record_name": "006_Body_P_M_2311009",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1360816,
+          "record_name": "007_Body_P_M_2311008",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1361132,
+          "record_name": "008_Body_P_M_2311010",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1361448,
+          "record_name": "009_Body_P_M_2311011",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311011.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1361764,
+          "record_name": "010_Body_P_M_2311012",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311012.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1362080,
+          "record_name": "011_Body_P_M_2311013",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1362396,
+          "record_name": "012_Body_P_M_2311014",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1362708,
+          "record_name": "013_Body_P_M_2311015",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1363020,
+          "record_name": "014_Body_P_M_2311016",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1363332,
+          "record_name": "015_Body_P_M_2311017",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1363644,
+          "record_name": "016_Body_P_M_2311018",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311018.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1363960,
+          "record_name": "017_Body_P_M_2311019",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311019.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1364276,
+          "record_name": "018_Body_P_M_2311020",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311020.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1364592,
+          "record_name": "019_Body_P_M_2311022",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311022.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1364904,
+          "record_name": "020_Body_P_M_2311023",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311023.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1365220,
+          "record_name": "021_Body_P_M_2311024",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311024.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1365532,
+          "record_name": "022_Body_P_M_2311025",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311025.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1365848,
+          "record_name": "023_Body_P_M_2311026",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311026.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1366164,
+          "record_name": "024_Body_P_M_2311027",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311027.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1366476,
+          "record_name": "025_Body_P_M_2311028",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311028.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1366788,
+          "record_name": "026_Body_P_M_2311029",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311029.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1367100,
+          "record_name": "027_Body_P_M_2311030",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311020.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1367416,
+          "record_name": "028_Body_P_M_2311031",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1367732,
+          "record_name": "029_Body_P_M_2311032",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311018.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1368048,
+          "record_name": "030_Body_P_M_2311033",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311019.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1368364,
+          "record_name": "031_Body_P_M_2311034",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311025.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1368680,
+          "record_name": "035_Body_P_M_2311035",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311035.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1368996,
+          "record_name": "036_Body_P_M_2311036",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311036.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1369312,
+          "record_name": "037_Body_P_M_2311037",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311037.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1369624,
+          "record_name": "038_Body_P_M_2311038",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311038.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1369940,
+          "record_name": "997_Body_P_M_2311997",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311026.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1370256,
+          "record_name": "998_Body_P_M_2311998",
+          "faction": "police",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313024.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_male_leg": [
+        {
+          "hrecord": 1370580,
+          "record_name": "000_Leg_P_M_2411002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1370828,
+          "record_name": "000_Leg_P_M_2411008",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1371076,
+          "record_name": "001_Leg_P_M_2411001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1371324,
+          "record_name": "002_Leg_P_M_2411005",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1371572,
+          "record_name": "003_Leg_P_M_2411003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1371820,
+          "record_name": "004_Leg_P_M_2411004",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1372068,
+          "record_name": "005_Leg_P_M_2411006",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1372316,
+          "record_name": "006_Leg_P_M_2411007",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1372564,
+          "record_name": "007_Leg_P_M_2411010",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1372812,
+          "record_name": "008_Leg_P_M_2411009",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1373060,
+          "record_name": "009_Leg_P_M_2411011",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411011.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1373308,
+          "record_name": "010_Leg_P_M_2411012",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411012.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1373560,
+          "record_name": "011_Leg_P_M_2411013",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1373808,
+          "record_name": "012_Leg_P_M_2411014",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1374056,
+          "record_name": "013_Leg_P_M_2411015",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411015.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1374304,
+          "record_name": "014_Leg_P_M_2411016",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411016.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1374552,
+          "record_name": "015_Leg_P_M_2411017",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411017.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1374800,
+          "record_name": "016_Leg_P_M_2411018",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411018.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1375048,
+          "record_name": "017_Leg_P_M_2411019",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411019.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1375296,
+          "record_name": "018_Leg_P_M_2411020",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411020.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1375544,
+          "record_name": "019_Leg_P_M_2411021",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411021.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1375792,
+          "record_name": "020_Leg_P_M_2411022",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411022.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1376040,
+          "record_name": "021_Leg_P_M_2411023",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411023.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1376288,
+          "record_name": "022_Leg_P_M_2411024",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411024.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1376536,
+          "record_name": "023_Leg_P_M_2411025",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411025.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1376784,
+          "record_name": "024_Leg_P_M_2411026",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411026.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1377032,
+          "record_name": "025_Leg_P_M_2411027",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411027.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1377280,
+          "record_name": "026_Leg_P_M_2411028",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411028.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1377528,
+          "record_name": "027_Leg_P_M_2411029",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411029.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1377776,
+          "record_name": "028_Leg_P_M_2411030",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411021.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1378024,
+          "record_name": "029_Leg_P_M_2411031",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1378272,
+          "record_name": "030_Leg_P_M_2411032",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411019.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1378520,
+          "record_name": "031_Leg_P_M_2411033",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411020.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1378768,
+          "record_name": "032_Leg_P_M_2411034",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411025.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1379016,
+          "record_name": "035_Leg_P_M_2411035",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411035.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1379264,
+          "record_name": "036_Leg_P_M_2411036",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411036.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1379512,
+          "record_name": "037_Leg_P_M_2411037",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411037.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1379760,
+          "record_name": "038_Leg_P_M_2411038",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411038.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1380008,
+          "record_name": "997_Leg_P_M_2411997",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411026.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1380256,
+          "record_name": "998_Leg_P_M_2411998",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413024.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1380504,
+          "record_name": "999_Leg_P_M_2411999",
+          "faction": "police",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "characters_m\\legs\\models\\Leg_B_M.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_male_eye": [
+        {
+          "hrecord": 1380760,
+          "record_name": "000_Eye_P_M_2521001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2521001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1380968,
+          "record_name": "001_Eye_P_M_2511001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2511001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1381176,
+          "record_name": "002_Eye_P_M_2521002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2521002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1381384,
+          "record_name": "003_Eye_P_M_2511002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2511002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1381592,
+          "record_name": "004_Eye_P_M_2511003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2511003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1381800,
+          "record_name": "005_Eye_P_M_2511004",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2511004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1382008,
+          "record_name": "006_Eye_P_M_2521003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2511003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1382216,
+          "record_name": "998_Eye_P_M_2511998",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2511002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1382424,
+          "record_name": "999_Eye_P_M_2511999",
+          "faction": "police",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2511002.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_male_mask": [
+        {
+          "hrecord": 1382640,
+          "record_name": "000_Mask_P_M_2611001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "mask",
+          "model_path": "costumes_m\\mask\\models\\Mask_P_M_2611001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1382848,
+          "record_name": "001_Mask_P_M_2611002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "mask",
+          "model_path": "costumes_m\\mask\\models\\Mask_P_M_2611002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1383056,
+          "record_name": "002_Mask_P_M_2611003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "mask",
+          "model_path": "costumes_m\\mask\\models\\Mask_P_M_2611003.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_male_face_mask": [
+        {
+          "hrecord": 1383272,
+          "record_name": "000_Mask_P_M_2621001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2621001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1383480,
+          "record_name": "001_Mask_P_M_2621002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2621002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1383688,
+          "record_name": "002_Mask_P_M_2631002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1383896,
+          "record_name": "003_Mask_P_M_2621002",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2621003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1384104,
+          "record_name": "004_Mask_P_M_2631001",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1384312,
+          "record_name": "005_Mask_P_M_2631003",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1384520,
+          "record_name": "006_Mask_P_M_2631004",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1384732,
+          "record_name": "007_Mask_P_M_2631005",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1384944,
+          "record_name": "008_Mask_P_M_2631006",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1385156,
+          "record_name": "009_Mask_P_M_2631007",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1385364,
+          "record_name": "010_Mask_P_M_2631008",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1385572,
+          "record_name": "011_Mask_P_M_2631009",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1385780,
+          "record_name": "012_Mask_P_M_2631010",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1385988,
+          "record_name": "036_Mask_P_M_2631036",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631036.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1386196,
+          "record_name": "037_Mask_P_M_2631037",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631037.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1386404,
+          "record_name": "999_Mask_P_M_2621999",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2621001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1386612,
+          "record_name": "999_Mask_P_M_2631999",
+          "faction": "police",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\hair\\models\\froggy_hat.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_female_avatar": [
+        {
+          "hrecord": 1386836,
+          "record_name": "00_Avatar_P_W_2112001",
+          "faction": "police",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1387636,
+          "record_name": "01_Avatar_P_W_2112002",
+          "faction": "police",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1388436,
+          "record_name": "02_Avatar_P_W_2112003",
+          "faction": "police",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1389236,
+          "record_name": "03_Avatar_P_W_2112004",
+          "faction": "police",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1390036,
+          "record_name": "04_Avatar_P_W_2112005",
+          "faction": "police",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_P_W_2112005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1390836,
+          "record_name": "05_Avatar_P_W_2112006",
+          "faction": "police",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1391636,
+          "record_name": "06_Avatar_P_W_2112007",
+          "faction": "police",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_female_hair": [
+        {
+          "hrecord": 1392444,
+          "record_name": "00_Hair_P_W_2222001",
+          "faction": "police",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_P_W_2222001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1392632,
+          "record_name": "01_Hair_P_W_2222002",
+          "faction": "police",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_P_W_2222002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1392820,
+          "record_name": "02_Hair_P_W_2222003",
+          "faction": "police",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_P_W_2222003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1393008,
+          "record_name": "03_Hair_P_W_2212005",
+          "faction": "police",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_P_W_2212005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1393196,
+          "record_name": "04_Hair_P_W_2222007",
+          "faction": "police",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_P_W_2222007.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_female_body": [
+        {
+          "hrecord": 1393392,
+          "record_name": "00_Body_P_W_2312001",
+          "faction": "police",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_P_W_2312001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1393708,
+          "record_name": "01_Body_P_W_2312002",
+          "faction": "police",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_P_W_2312002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1394024,
+          "record_name": "02_Body_P_W_2312003",
+          "faction": "police",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_P_W_2312003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1394340,
+          "record_name": "03_Body_P_W_2312005",
+          "faction": "police",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_P_W_2312005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1394656,
+          "record_name": "04_Body_P_W_2312007",
+          "faction": "police",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_P_W_2312007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1394972,
+          "record_name": "99_Body_P_W_2312099",
+          "faction": "police",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "characters_f\\body\\models\\Body_B_W.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_female_leg": [
+        {
+          "hrecord": 1395296,
+          "record_name": "00_Leg_P_W_2412001",
+          "faction": "police",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_P_W_2412001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1395548,
+          "record_name": "01_Leg_P_W_2412002",
+          "faction": "police",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_P_W_2412002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1395800,
+          "record_name": "02_Leg_P_W_2412003",
+          "faction": "police",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_P_W_2412003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1396052,
+          "record_name": "03_Leg_P_W_2412005",
+          "faction": "police",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_P_W_2412005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1396304,
+          "record_name": "04_Leg_P_W_2412007",
+          "faction": "police",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_P_W_2412007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1396556,
+          "record_name": "99_Leg_P_W_2412099",
+          "faction": "police",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "characters_f\\legs\\models\\Leg_B_W.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_female_eye": [
+        {
+          "hrecord": 1396816,
+          "record_name": "00_Eye_P_W_2512007",
+          "faction": "police",
+          "gender": "female",
+          "slot": "eye",
+          "model_path": "costumes_f\\glasses\\models\\Eye_P_W_2512007.Model00p",
+          "group_id": 0
+        }
+      ],
+      "police_female_mask": [],
+      "police_female_face_mask": [],
+      "gangster_male_avatar": [
+        {
+          "hrecord": 1397044,
+          "record_name": "000_Avatar_G_M_2113099",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1397904,
+          "record_name": "001_Avatar_G_M_2113001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_G_M_2113001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1398764,
+          "record_name": "001_Avatar_G_M_2113098",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Animal_Pig_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1399564,
+          "record_name": "002_Avatar_G_M_2113002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_G_M_2113001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1400424,
+          "record_name": "002_Avatar_G_M_2113097",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Animal_Duck_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1401224,
+          "record_name": "003_Avatar_G_M_2113003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Black_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1402024,
+          "record_name": "004_Avatar_G_M_2113004",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Black_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1402824,
+          "record_name": "005_Avatar_G_M_2113005",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_G_M_2113001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1403624,
+          "record_name": "006_Avatar_G_M_2113006",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1404424,
+          "record_name": "007_Avatar_G_M_2113007",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1405224,
+          "record_name": "008_Avatar_G_M_2113008",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1406024,
+          "record_name": "035_Avatar_G_M_2113035",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Asian_M.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1406884,
+          "record_name": "999_Avatar_G_M_2113999",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "avatar",
+          "model_path": "characters_m\\head\\models\\Avatar_Race_Black_M.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_male_hair": [
+        {
+          "hrecord": 1407752,
+          "record_name": "000_Hair_G_M_2213002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1407960,
+          "record_name": "001_Hair_G_M_2213001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1408168,
+          "record_name": "002_Hair_G_M_2213003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1408376,
+          "record_name": "003_Hair_G_M_2213004",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1408584,
+          "record_name": "004_Hair_G_M_2213005",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1408792,
+          "record_name": "005_Hair_G_M_2223001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1409000,
+          "record_name": "006_Hair_G_M_2223002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1409208,
+          "record_name": "007_Hair_G_M_2223003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1409416,
+          "record_name": "008_Hair_G_M_2213006",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1409624,
+          "record_name": "009_Hair_G_M_2213007",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1409832,
+          "record_name": "010_Hair_G_M_2223004",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1410040,
+          "record_name": "011_Hair_G_M_2223005",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1410248,
+          "record_name": "012_Hair_G_M_2223006",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1410456,
+          "record_name": "013_Hair_G_M_2223007",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1410664,
+          "record_name": "014_Hair_G_M_2213008",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1410872,
+          "record_name": "015_Hair_G_M_2223008",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1411080,
+          "record_name": "016_Hair_G_M_2223009",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1411288,
+          "record_name": "017_Hair_G_M_2223010",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1411500,
+          "record_name": "018_Hair_G_M_2223011",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223011.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1411708,
+          "record_name": "019_Hair_G_M_2223012",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223012.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1411916,
+          "record_name": "020_Hair_G_M_2223013",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1412124,
+          "record_name": "021_Hair_G_M_2223014",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1412332,
+          "record_name": "022_Hair_G_M_2223015",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223015.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1412540,
+          "record_name": "023_Hair_G_M_2223016",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223016.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1412748,
+          "record_name": "024_Hair_G_M_2223017",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223017.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1412956,
+          "record_name": "025_Hair_G_M_2213009",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1413164,
+          "record_name": "026_Hair_G_M_2213010",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1413372,
+          "record_name": "027_Hair_G_M_2223018",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1413580,
+          "record_name": "028_Hair_G_M_2223019",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1413792,
+          "record_name": "029_Hair_G_M_2223020",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1414000,
+          "record_name": "030_Hair_G_M_2223032",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1414208,
+          "record_name": "035_Hair_G_M_2213035",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213035.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1414416,
+          "record_name": "036_Hair_G_M_2223036",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2223036.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1414624,
+          "record_name": "038_Hair_G_M_2213038",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "hair",
+          "model_path": "costumes_m\\hair\\models\\Hair_G_M_2213038.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_male_body": [
+        {
+          "hrecord": 1414840,
+          "record_name": "000_Body_G_M_2313002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1415156,
+          "record_name": "001_Body_G_M_2313003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1415472,
+          "record_name": "001_Body_G_M_2313008",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1415792,
+          "record_name": "002_Body_G_M_2313001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1416108,
+          "record_name": "002_Body_G_M_2313018",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313018.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1416428,
+          "record_name": "003_Body_G_M_2313004",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1416744,
+          "record_name": "004_Body_G_M_2313005",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1417060,
+          "record_name": "005_Body_G_M_2313006",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1417380,
+          "record_name": "006_Body_G_M_2313007",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1417700,
+          "record_name": "007_Body_G_M_2313010",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1418016,
+          "record_name": "008_Body_G_M_2313009",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1418332,
+          "record_name": "009_Body_G_M_2313011",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313011.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1418656,
+          "record_name": "010_Body_G_M_2313012",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313012.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1418976,
+          "record_name": "011_Body_G_M_2313013",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1419296,
+          "record_name": "012_Body_G_M_2313014",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1419616,
+          "record_name": "013_Body_G_M_2313015",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313015.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1419936,
+          "record_name": "014_Body_G_M_2313016",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313016.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1420256,
+          "record_name": "015_Body_G_M_2313017",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313017.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1420576,
+          "record_name": "016_Body_G_M_2313019",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313019.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1420896,
+          "record_name": "017_Body_G_M_2313020",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1421216,
+          "record_name": "018_Body_G_M_2313021",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313021.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1421536,
+          "record_name": "019_Body_G_M_2313022",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313022.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1421852,
+          "record_name": "020_Body_G_M_2313023",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313023.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1422172,
+          "record_name": "021_Body_G_M_2313024",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313024.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1422492,
+          "record_name": "022_Body_G_M_2313025",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313025.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1422808,
+          "record_name": "023_Body_G_M_2313026",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313026.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1423124,
+          "record_name": "024_Body_G_M_2313027",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313027.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1423444,
+          "record_name": "025_Body_G_M_2313028",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1423760,
+          "record_name": "026_Body_G_M_2313029",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1424076,
+          "record_name": "027_Body_G_M_2313030",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1424396,
+          "record_name": "028_Body_G_M_2313031",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1424712,
+          "record_name": "029_Body_G_M_2313032",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313022.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1425028,
+          "record_name": "035_Body_G_M_2313035",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313035.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1425348,
+          "record_name": "036_Body_G_M_2313036",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313036.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1425664,
+          "record_name": "037_Body_G_M_2313037",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313037.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1425984,
+          "record_name": "038_Body_G_M_2313038",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313038.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1426304,
+          "record_name": "997_Body_G_M_2313997",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_P_M_2311026.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1426624,
+          "record_name": "998_Body_G_M_2313998",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "costumes_m\\body\\models\\Body_G_M_2313024.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1426944,
+          "record_name": "999_Body_G_M_2313999",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "body",
+          "model_path": "characters_m\\body\\models\\Body_B_M.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_male_leg": [
+        {
+          "hrecord": 1427268,
+          "record_name": "000_Leg_G_M_2413005",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1427520,
+          "record_name": "001_Leg_G_M_2413003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1427772,
+          "record_name": "001_Leg_G_M_2413007",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1428024,
+          "record_name": "002_Leg_G_M_2413001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1428276,
+          "record_name": "002_Leg_G_M_2413018",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413018.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1428528,
+          "record_name": "003_Leg_G_M_2413002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1428780,
+          "record_name": "004_Leg_G_M_2413004",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1429032,
+          "record_name": "005_Leg_G_M_2413006",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1429284,
+          "record_name": "006_Leg_G_M_2413008",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1429536,
+          "record_name": "007_Leg_G_M_2413009",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1429788,
+          "record_name": "008_Leg_G_M_2413010",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1430040,
+          "record_name": "009_Leg_G_M_2413011",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413011.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1430292,
+          "record_name": "010_Leg_G_M_2413012",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413012.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1430544,
+          "record_name": "011_Leg_G_M_2413013",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413013.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1430796,
+          "record_name": "012_Leg_G_M_2413014",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413014.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1431048,
+          "record_name": "013_Leg_G_M_2413015",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413015.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1431300,
+          "record_name": "014_Leg_G_M_2413016",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413016.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1431552,
+          "record_name": "015_Leg_G_M_2413017",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413017.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1431804,
+          "record_name": "016_Leg_G_M_2413019",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413019.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1432056,
+          "record_name": "017_Leg_G_M_2413020",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1432308,
+          "record_name": "018_Leg_G_M_2413021",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413021.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1432560,
+          "record_name": "019_Leg_G_M_2413022",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413022.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1432812,
+          "record_name": "020_Leg_G_M_2413023",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413023.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1433064,
+          "record_name": "021_Leg_G_M_2413024",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413024.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1433316,
+          "record_name": "022_Leg_G_M_2413025",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413025.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1433568,
+          "record_name": "023_Leg_G_M_2413026",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413026.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1433820,
+          "record_name": "024_Leg_G_M_2413027",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413027.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1434072,
+          "record_name": "025_Leg_G_M_2413028",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1434324,
+          "record_name": "026_Leg_G_M_2413029",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1434576,
+          "record_name": "027_Leg_G_M_2413030",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1434828,
+          "record_name": "028_Leg_G_M_2413031",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413010.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1435080,
+          "record_name": "029_Leg_G_M_2413032",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413022.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1435332,
+          "record_name": "035_Leg_G_M_2413035",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413035.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1435584,
+          "record_name": "036_Leg_G_M_2413036",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413036.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1435836,
+          "record_name": "037_Leg_G_M_2413037",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413037.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1436088,
+          "record_name": "038_Leg_G_M_2413038",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413038.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1436340,
+          "record_name": "997_Leg_G_M_2413997",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_P_M_2411026.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1436592,
+          "record_name": "998_Leg_G_M_2413998",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "costumes_m\\legs\\models\\Leg_G_M_2413024.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1436844,
+          "record_name": "999_Leg_G_M_2413999",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "leg",
+          "model_path": "characters_m\\legs\\models\\Leg_B_M.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_male_eye": [
+        {
+          "hrecord": 1437104,
+          "record_name": "000_Eye_G_M_2513001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1437312,
+          "record_name": "001_Eye_G_M_2523001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2523001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1437520,
+          "record_name": "002_Eye_G_M_2513002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1437728,
+          "record_name": "003_Eye_G_M_2513003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1437936,
+          "record_name": "004_Eye_G_M_2513004",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1438144,
+          "record_name": "005_Eye_G_M_2513005",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1438352,
+          "record_name": "006_Eye_G_M_2513006",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513006.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1438560,
+          "record_name": "007_Eye_G_M_2513007",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1438768,
+          "record_name": "008_Eye_G_M_2513008",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513008.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1438976,
+          "record_name": "009_Eye_G_M_2523002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2523001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1439184,
+          "record_name": "010_Eye_G_M_2513009",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513009.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1439392,
+          "record_name": "035_Eye_G_M_2513035",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513035.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1439600,
+          "record_name": "036_Eye_G_M_2513036",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513036.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1439808,
+          "record_name": "998_Eye_G_M_2513998",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_P_M_2511002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1440016,
+          "record_name": "998_Eye_G_M_9999998",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1440224,
+          "record_name": "999_Eye_G_M_2513999",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "eye",
+          "model_path": "costumes_m\\glasses\\models\\Eye_G_M_2513002.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_male_mask": [
+        {
+          "hrecord": 1440440,
+          "record_name": "000_Mask_G_M_2613002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "mask",
+          "model_path": "costumes_m\\mask\\models\\Mask_G_M_2613002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1440648,
+          "record_name": "001_Mask_G_M_2613001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "mask",
+          "model_path": "costumes_m\\mask\\models\\Mask_G_M_2613001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1440856,
+          "record_name": "002_Mask_G_M_2613003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "mask",
+          "model_path": "costumes_m\\mask\\models\\Mask_G_M_2613003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1441064,
+          "record_name": "003_Mask_G_M_2613004",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "mask",
+          "model_path": "costumes_m\\mask\\models\\Mask_G_M_2613004.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_male_face_mask": [
+        {
+          "hrecord": 1441280,
+          "record_name": "000_Mask_G_M_2623001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_G_M_2623001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1441488,
+          "record_name": "001_Mask_G_M_2623002",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_G_M_2623002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1441696,
+          "record_name": "002_Mask_G_M_2623003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_G_M_2623003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1441904,
+          "record_name": "003_Mask_G_M_2623004",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_G_M_2623004.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1442112,
+          "record_name": "004_Mask_G_M_2623005",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_G_M_2623005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1442320,
+          "record_name": "005_Mask_G_M_2633001",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_G_M_2633001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1442528,
+          "record_name": "006_Mask_G_M_2633003",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_G_M_2633003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1442736,
+          "record_name": "037_Mask_G_M_2633037",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_G_M_2633037.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1442944,
+          "record_name": "999_Mask_G_M_2623999",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2621001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1443152,
+          "record_name": "999_Mask_G_M_2633999",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\hair\\models\\froggy_hat.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1443360,
+          "record_name": "999_Mask_G_M_9999997",
+          "faction": "gangster",
+          "gender": "male",
+          "slot": "face_mask",
+          "model_path": "costumes_m\\facemask\\models\\Mask_P_M_2631008.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_female_avatar": [
+        {
+          "hrecord": 1443584,
+          "record_name": "00_Avatar_G_W_2114001",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1444384,
+          "record_name": "01_Avatar_G_W_2114002",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1445184,
+          "record_name": "02_Avatar_G_W_2114003",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1445984,
+          "record_name": "03_Avatar_G_W_2114004",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1446784,
+          "record_name": "04_Avatar_G_W_2114005",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1447584,
+          "record_name": "05_Avatar_G_W_2114006",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1448384,
+          "record_name": "06_Avatar_G_W_2114007",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "avatar",
+          "model_path": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_female_hair": [
+        {
+          "hrecord": 1449192,
+          "record_name": "00_Hair_G_W_2224001",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_G_W_2224001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1449380,
+          "record_name": "01_Hair_G_W_2214002",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_G_W_2214002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1449568,
+          "record_name": "02_Hair_G_W_2214003",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_G_W_2214003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1449756,
+          "record_name": "03_Hair_G_W_2214005",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_G_W_2214005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1449944,
+          "record_name": "04_Hair_G_W_2214007",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "hair",
+          "model_path": "costumes_f\\hair\\models\\Hair_G_W_2214007.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_female_body": [
+        {
+          "hrecord": 1450140,
+          "record_name": "00_Body_G_W_2314001",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_G_W_2314001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1450456,
+          "record_name": "01_Body_G_W_2314002",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_G_W_2314002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1450772,
+          "record_name": "02_Body_G_W_2314003",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_G_W_2314003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1451088,
+          "record_name": "03_Body_G_W_2314005",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_G_W_2314005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1451404,
+          "record_name": "04_Body_G_W_2314007",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "costumes_f\\body\\models\\Body_G_W_2314007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1451720,
+          "record_name": "99_Body_G_W_2314099",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "body",
+          "model_path": "characters_f\\body\\models\\Body_B_W.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_female_leg": [
+        {
+          "hrecord": 1452044,
+          "record_name": "00_Leg_G_W_2414001",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_G_W_2414001.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1452296,
+          "record_name": "01_Leg_G_W_2414002",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_G_W_2414002.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1452548,
+          "record_name": "02_Leg_G_W_2414003",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_G_W_2414003.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1452800,
+          "record_name": "03_Leg_G_W_2414005",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_G_W_2414005.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1453052,
+          "record_name": "04_Leg_G_W_2414007",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "costumes_f\\legs\\models\\Leg_G_W_2414007.Model00p",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1453304,
+          "record_name": "99_Leg_G_W_2414099",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "leg",
+          "model_path": "characters_f\\legs\\models\\Leg_B_W.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_female_eye": [
+        {
+          "hrecord": 1453564,
+          "record_name": "00_Default",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "eye",
+          "model_path": "",
+          "group_id": 0
+        }
+      ],
+      "gangster_female_mask": [
+        {
+          "hrecord": 1453760,
+          "record_name": "00_Default",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "mask",
+          "model_path": "",
+          "group_id": 0
+        },
+        {
+          "hrecord": 1453948,
+          "record_name": "00_Mask_G_W_2614007",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "mask",
+          "model_path": "costumes_f\\mask\\models\\Mask_G_W_2614007.Model00p",
+          "group_id": 0
+        }
+      ],
+      "gangster_female_face_mask": [
+        {
+          "hrecord": 1454144,
+          "record_name": "00_Default",
+          "faction": "gangster",
+          "gender": "female",
+          "slot": "face_mask",
+          "model_path": "",
+          "group_id": 0
+        }
+      ]
+    },
+    "default_avatars": {
+      "police_male": {
+        "hrecord": 1342988,
+        "record_name": "000_Avatar_P_M_2111099",
+        "faction": "police",
+        "gender": "male",
+        "slot": "avatar",
+        "model_path": "characters_m\\head\\models\\Avatar_Race_Russian_M.Model00p",
+        "group_id": 0
+      },
+      "police_female": {
+        "hrecord": 1386836,
+        "record_name": "00_Avatar_P_W_2112001",
+        "faction": "police",
+        "gender": "female",
+        "slot": "avatar",
+        "model_path": "characters_f\\head\\models\\Avatar_P_W_2112001.Model00p",
+        "group_id": 0
+      },
+      "gangster_male": {
+        "hrecord": 1397044,
+        "record_name": "000_Avatar_G_M_2113099",
+        "faction": "gangster",
+        "gender": "male",
+        "slot": "avatar",
+        "model_path": "characters_m\\head\\models\\Avatar_Race_Latin_M.Model00p",
+        "group_id": 0
+      },
+      "gangster_female": {
+        "hrecord": 1443584,
+        "record_name": "00_Avatar_G_W_2114001",
+        "faction": "gangster",
+        "gender": "female",
+        "slot": "avatar",
+        "model_path": "characters_f\\head\\models\\Avatar_G_W_2114001.Model00p",
+        "group_id": 0
+      }
+    }
+  },
+  "items_catalog": {},
+  "usage_notes": {
+    "NetClientData_avatar_offset": "0x6C + teamIdx * 0x48",
+    "HRECORD_is": "byte offset of the record block in the .Gamdb00p file",
+    "police_team_index": 0,
+    "gangster_team_index": 1,
+    "default_police_male_hrecord": 1342988,
+    "default_gangster_male_hrecord": 1397044,
+    "default_police_female_hrecord": 1386836,
+    "default_gangster_female_hrecord": 1443584
+  }
+}

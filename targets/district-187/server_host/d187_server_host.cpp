@@ -531,17 +531,10 @@ int main(int argc, char** argv) {
         return 4;
     }
 
-    // 6a. Configure GameServer.dll standalone mode + m_sCurLevel (without .World00p extension,
+    // 6a. Configure GameServer.dll m_sCurLevel (without .World00p extension,
     //     matching GameClient.dll @ 0x10406070 _splitpath comparison -> fixes "Missing LoadingImage String")
+    //     NOTE: m_bStandalone is set AFTER StartWorld (singleton only exists post-OnServerInitialized).
     if (hGS) {
-        typedef void* (__cdecl* GetNetMgrFn)();
-        GetNetMgrFn pGetNetMgr = (GetNetMgrFn)((uint8_t*)hGS + 0x334D0);
-        uint8_t* pNetMgr = (uint8_t*)pGetNetMgr();
-        if (pNetMgr) {
-            pNetMgr[0x6C] = 1; // GameServerNetMgr::m_bStandalone = 1 (allows CPlayerObj::Respawn without RoomServer)
-            LogLine("[+] GameServerNetMgr::m_bStandalone = 1 (pNetMgr=%p)\n", (void*)pNetMgr);
-        }
-
         char curLevelNoExt[128] = {0};
         strncpy(curLevelNoExt, worldName, sizeof(curLevelNoExt) - 1);
         char* dot = strrchr(curLevelNoExt, '.');
@@ -581,9 +574,27 @@ int main(int argc, char** argv) {
     bool okWorld = pServer->StartWorld(&req);
     LogLine("[+] StartWorld('%s') -> OK? %s\n", worldName, okWorld ? "OK" : "FAIL");
 
-    // 6c. Start in CServerMissionMgr state 1 (Waiting) so 0-client boot is stable;
-    //     we advance to state 3 (PLAYING) once the first player enters & respawns.
+    // 6c. Post-StartWorld patches (singleton GameServerNetMgr now exists after OnServerInitialized):
+    //     1. Set m_bStandalone=1 so MID 0x69 / post-death respawn never routes to TCP 0x230103.
+    //     2. Boot in CServerMissionMgr state 1 (Waiting); advance to 3/4 on player entry.
     if (okWorld && hGS) {
+        typedef void* (__cdecl* GetNetMgrFn)();
+        GetNetMgrFn pGetNetMgr = (GetNetMgrFn)((uint8_t*)hGS + 0x334D0);
+        uint8_t* pNetMgr = (uint8_t*)pGetNetMgr();
+        if (pNetMgr) {
+            pNetMgr[0x6C] = 1;
+            LogLine("[+] GameServerNetMgr::m_bStandalone = 1 (pNetMgr=%p)\n", (void*)pNetMgr);
+        } else {
+            // Fallback: write directly via static singleton pointer at hGS+0x1E4078
+            uint8_t* pNetMgrDirect = *(uint8_t**)((uint8_t*)hGS + 0x1E4078);
+            if (pNetMgrDirect) {
+                pNetMgrDirect[0x6C] = 1;
+                LogLine("[+] GameServerNetMgr::m_bStandalone = 1 (direct, pNetMgr=%p)\n", (void*)pNetMgrDirect);
+            } else {
+                LogLine("[-] WARNING: GameServerNetMgr singleton is NULL; re-spawn after death will route to TCP 0x230103!\n");
+            }
+        }
+
         void* pMissionMgr = *(void**)((uint8_t*)hGS + 0x1F1D80);
         if (pMissionMgr) {
             typedef void (__thiscall* SetMissionStateFn)(void*, uint32_t, uint8_t);
