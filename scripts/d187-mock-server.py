@@ -12,6 +12,7 @@ Author: Gleidison Carvalho & Antigravity (2026-11-02)
 """
 import binascii
 import datetime
+import json
 import os
 import socket
 import struct
@@ -27,7 +28,12 @@ except Exception:
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "targets", "district-187", "data", "s2rebirth.db")
 LOG_DIR = os.path.join(BASE_DIR, "targets", "district-187", "traffic")
+KILL_EVENTS_PATH = os.path.join(LOG_DIR, "kill_events.json")
 GADB_ITEMS_JSON = os.path.join(BASE_DIR, "targets", "district-187", "data", "gadb_items.json")
+
+# Global session registry — all active HermitClientSession instances
+g_sessions_lock = threading.Lock()
+g_active_sessions: set = set()
 
 # ---------------------------------------------------------------------------
 # GADB Character HRECORD Loader
@@ -727,6 +733,15 @@ def get_user_data_from_db(username_hint: str = "gleidison") -> dict:
         print(f"[!] DB Query Error: {e}")
     return default_user
 
+def build_sn_kill_hermit(session_id: int, killer_uid: int, victim_uid: int,
+                         weapon_id: int = 1, headshot: int = 0,
+                         key_byte: int = 0x0F) -> bytes:
+    # CDispatch_NBattle_NGame_SN_Kill @ 0x100CA700
+    # Payload: killer_uid(2) + victim_uid(2) + weapon_group_id(4) + is_headshot(1)
+    payload = struct.pack("<HHIB", killer_uid, victim_uid, weapon_id, headshot)
+    return build_hermit_packet(PACKET_SN_KILL, session_id, payload, key_byte)
+
+
 def build_user_info_hermit(session_id: int, user_data: dict, account_id: int = ACCOUNT_ID_SUCCESS, key_byte: int = 0x0F) -> bytes:
     """
     SN_UserInfo (0x210101): Handler at 0x100D7A70 in CLoginScene.
@@ -1185,6 +1200,8 @@ class HermitClientSession:
 
     def handle(self):
         print(f"[+] Client connected from {self.addr}")
+        with g_sessions_lock:
+            g_active_sessions.add(self)
         try:
             while True:
                 chunk = self.sock.recv(4096)
@@ -1196,6 +1213,8 @@ class HermitClientSession:
         except Exception as e:
             print(f"[-] TCP Connection error with {self.addr}: {e}")
         finally:
+            with g_sessions_lock:
+                g_active_sessions.discard(self)
             try:
                 self.sock.close()
             except Exception:
@@ -1748,6 +1767,62 @@ class HermitClientSession:
             except Exception:
                 pass
 
+def ipc_kill_events_thread():
+    """Polls kill_events.json written by TheRawServer.exe and broadcasts to all TCP sessions."""
+    os.makedirs(LOG_DIR, exist_ok=True)
+    last_pos = 0
+    while True:
+        try:
+            if os.path.exists(KILL_EVENTS_PATH):
+                with open(KILL_EVENTS_PATH, "r") as f:
+                    f.seek(last_pos)
+                    new_lines = f.readlines()
+                    last_pos = f.tell()
+                for line in new_lines:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        evt = json.loads(line)
+                    except Exception:
+                        continue
+                    with g_sessions_lock:
+                        sessions = list(g_active_sessions)
+                    if evt.get("round_end"):
+                        winner = evt.get("winner_team", 1)
+                        kills = evt.get("kills", 0)
+                        print(f"[+] IPC round_end: winner_team={winner} kills={kills} -> broadcasting to {len(sessions)} session(s)")
+                        for sess in sessions:
+                            try:
+                                if sess.user_data:
+                                    score = {**sess.user_data,
+                                             "xp_gained": sess.match_kills * 50,
+                                             "gold_gained": sess.match_kills * 100}
+                                    sess.send_pkt(build_game_final_result_hermit(
+                                        sess.session_id, score, winner_team=winner,
+                                        key_byte=sess.key_byte), pause=0)
+                            except Exception as e:
+                                print(f"[-] Round-end broadcast error: {e}")
+                    else:
+                        killer = evt.get("killer_uid", 9999)
+                        victim = evt.get("victim_uid", 1001)
+                        wpn    = evt.get("weapon_id", 1)
+                        hs     = evt.get("headshot", 0)
+                        kill_n = evt.get("kill_num", 0)
+                        print(f"[+] IPC kill#{kill_n}: killer={killer} victim={victim} hs={hs} -> broadcasting to {len(sessions)} session(s)")
+                        for sess in sessions:
+                            try:
+                                pkt = build_sn_kill_hermit(sess.session_id, killer, victim,
+                                                           wpn, hs, sess.key_byte)
+                                sess.send_pkt(pkt, pause=0)
+                                sess.match_kills += 1
+                            except Exception as e:
+                                print(f"[-] Kill broadcast error: {e}")
+        except Exception as e:
+            print(f"[-] IPC thread error: {e}")
+        time.sleep(0.5)
+
+
 def start_tcp_server(port=12000, active_map="Arrival.World00p"):
     server_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     # Windows: SO_REUSEADDR permits several servers on one port (stale instances answer clients).
@@ -1762,6 +1837,8 @@ def start_tcp_server(port=12000, active_map="Arrival.World00p"):
         print(f"[FATAL] Port {port} already in use by another server instance: {e}")
         sys.exit(1)
     server_sock.listen(10)
+    # Start IPC polling thread (reads kill_events.json from TheRawServer.exe)
+    threading.Thread(target=ipc_kill_events_thread, daemon=True).start()
     print(f"=====================================================================")
     print(f"  District 187: Sin Streets — Hermit Dedicated Server Emulator")
     print(f"  Listening on TCP 0.0.0.0:{port}")

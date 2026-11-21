@@ -116,7 +116,10 @@ static KickClientFn g_OrigKickClient = nullptr;
 typedef void* (__thiscall* OnClientEnterWorldFn)(void* pShell, void* hClient);
 static OnClientEnterWorldFn g_OrigOnClientEnterWorld = nullptr;
 static void* g_LastPlayerObj = nullptr;
-static int g_RespawnDelayTicks = -1;
+static int   g_RespawnDelayTicks = -1;
+static uint8_t g_LastPlayerState = 255; // 255=untracked; 0=PS_ALIVE; 4=PS_DEAD
+static int   g_KillCount = 0;
+static const int KILL_LIMIT = 30;
 
 static void* __fastcall HookedOnClientEnterWorld(void* pShell, void* /*edx*/, void* hClient) {
     void* pPlayer = g_OrigOnClientEnterWorld ? g_OrigOnClientEnterWorld(pShell, hClient) : nullptr;
@@ -617,6 +620,7 @@ int main(int argc, char** argv) {
             if (curClients == 0) {
                 g_LastPlayerObj = nullptr;
                 g_RespawnDelayTicks = -1;
+                g_LastPlayerState = 255;
             }
             lastClients = curClients;
         }
@@ -713,6 +717,46 @@ int main(int argc, char** argv) {
                 LogLine("[+] Triggered SetMissionState(4 [IN_PLAY]) + native CPlayerObj::Respawn() on %p\n", g_LastPlayerObj);
             }
         }
+        // Kill/death detection: watch m_eState (+0x7BC) AFTER initial spawn fires.
+        // Server enum: 0=PS_ALIVE, 4=PS_DEAD. Any non-zero after PS_ALIVE = death.
+        if (g_LastPlayerObj && g_RespawnDelayTicks == 0) {
+            uint8_t* pPlr = (uint8_t*)g_LastPlayerObj;
+            uint8_t curState = pPlr[0x7BC];
+            if (g_LastPlayerState == 0 && curState != 0) {
+                g_KillCount++;
+                LogLine("[+] Death: m_eState %u->%u, kill#%d\n",
+                        (unsigned)g_LastPlayerState, (unsigned)curState, g_KillCount);
+                // IPC -> mock server broadcasts 0x230124 SN_Kill to client
+                FILE* fKill = fopen("..\\traffic\\kill_events.json", "a");
+                if (fKill) {
+                    fprintf(fKill,
+                        "{\"killer_uid\":9999,\"victim_uid\":1001,\"weapon_id\":1,\"headshot\":0,\"kill_num\":%d}\n",
+                        g_KillCount);
+                    fclose(fKill);
+                }
+                if (g_KillCount >= KILL_LIMIT) {
+                    LogLine("[+] Kill limit %d reached — signalling round_end\n", KILL_LIMIT);
+                    FILE* fEnd = fopen("..\\traffic\\kill_events.json", "a");
+                    if (fEnd) {
+                        fprintf(fEnd,
+                            "{\"round_end\":true,\"winner_team\":1,\"kills\":%d}\n",
+                            g_KillCount);
+                        fclose(fEnd);
+                    }
+                    g_KillCount = 0;
+                    // Return to Waiting state so client can re-enter for next round
+                    void* pMgr = hGS ? *(void**)((uint8_t*)hGS + 0x1F1D80) : nullptr;
+                    if (pMgr) {
+                        typedef void (__thiscall* SetMissionStateFn)(void*, uint32_t, uint8_t);
+                        auto pSMS = (SetMissionStateFn)((uint8_t*)hGS + 0xDEAA0);
+                        pSMS(pMgr, 1, 1);
+                        LogLine("[+] SetMissionState(1 [WAITING]) for next round\n");
+                    }
+                }
+            }
+            g_LastPlayerState = curState;
+        }
+
         ticks++;
         Sleep(16); // ~60Hz
         if (maxSeconds > 0 && (int)((GetTickCount() - startTick) / 1000) >= maxSeconds) {
