@@ -27,9 +27,10 @@
      - **Bancos Binários LithTech (`diff=0`):** `GADB` v3 (`.Gamdb00p` via [`scripts/inspect_gamdb00p.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/inspect_gamdb00p.py) → [`notes/lithtech-gamdb00p-database-format.md`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/notes/lithtech-gamdb00p-database-format.md)) e `SKDB` v2 (`.Strdb00p`/`.Strdb00e` via [`scripts/inspect_strdb00e.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/inspect_strdb00e.py) → [`notes/lithtech-strdb00e-localization-binary-format.md`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/notes/lithtech-strdb00e-localization-binary-format.md)).
      - **`GameServer.dll` & Scaleform GFx:** [`scripts/map_gameserver_internals.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/map_gameserver_internals.py) (12 exports, 522 RTTI, vtables) e [`scripts/map_scaleform_flash_bridge.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/map_scaleform_flash_bridge.py) (530 classes `CDispatch_Flash_*` resolvidas).
 
-## Próximo Passo
-- **Jogar agora:** Execute `.\D187_Launcher.bat` (interface gráfica) ou `.\launch_game.bat` (1 clique). Na tela de login in-game, entre com `gleidison` + qualquer senha.
-- **Se quiser testar entrada em partida 3D ao vivo:** Após logar e iniciar a sala, monitore se `TheRaw.exe` conecta no `D187_ServerHost.exe` (UDP 27888) ou reporte qualquer tela/mensagem in-game para ajuste fino imediato.
+## Próximo Passo (atualizado 2026-11-22 claude)
+- **Commit mais recente:** `2c9acdd` — filtro `base.Model00p` + mock server map lifecycle
+- **Root cause do disconnect anterior resolvido:** `server_host.log` mostrou que `OnClientEnterWorld` retornava `CPlayerObj=0446E0F0` válido (ID 39, `eClientConnectionState_InWorld` ✓), mas o respawn atribuía `base.Model00p` (idx=1, sem geometria jogável) como m_hModel → client desconectava após ~67s. Filtro `strstr(mfile,"base.")` adicionado ao loop de seleção em `d187_server_host.cpp` e `TheRawServer.exe` recompilado (`2c9acdd`).
+- **Próximo teste ao vivo:** Execute `.\D187_Launcher.bat` → logue → crie sala → F5 → verifique `traffic/server_host.log` pela linha `[+] Assigned operator m_hModel=... file='...'` (deve ser um operador real, não `base.Model00p`). Se o client ficar no mapa com WASD/fire funcionando, o fluxo 3D está 100% validado.
 
 ---
 

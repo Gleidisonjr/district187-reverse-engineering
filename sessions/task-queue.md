@@ -7,16 +7,17 @@
 
 ## Tarefas Ativas
 
-### [DOING:agy] Validar handshake UDP 3D (TheRaw.exe ↔ TheRawServer.exe)
+### [DOING:claude] Validar handshake UDP 3D (TheRaw.exe ↔ TheRawServer.exe)
 - **Prioridade:** CRÍTICA
-- **Contexto:** `SN_HostConnect (0x420303)` está implementado e chama `CMissionMgr::StartGameAsClient("127.0.0.1:27888")`. Com o `LTGUID` oficial (`{DF560590-D918-4A51-9CB1-38EBBE3879AD}`), `TheRaw.exe` **já conectou via UDP real** (`server_host.log`: `Active UDP Clients: 0 -> 1` no tick 941), mas foi chutado no tick 943 com `not found file, TheRawServer_xxx.exe` porque `GameServer.dll @ 0x10034B92` faz `strstr(GetModuleFileNameA(NULL), "TheRawServer.exe")`. Recompilado como `TheRawServer.exe` (`a0be45c`). Aguardando validação em tela real do próximo passo pós-conexão UDP!
+- **Contexto:** `OnClientEnterWorld` **já retorna CPlayerObj válido** (`CPlayerObj=0446E0F0`, `SendClietObjectID 39`, `eClientConnectionState_InWorld` ✓). O disconnect após ~67s era causado por `base.Model00p` (idx=1) sendo assignado como m_hModel — modelo sem geometria jogável. Fix commitado em `2c9acdd` (filtro `base.` adicionado). `TheRawServer.exe` recompilado e copiado para `client-rebirth/`.
 - **Passos:**
   1. [x] Subir host nativo (UDP 27888) + mock server (TCP 12000) com `LTGUID` real
-  2. [x] Confirmar conexão UDP real (`Active UDP Clients: 1`) e resolver kick `TheRawServer.exe` (`0x10034B92`) + CRC32 (`client-rebirth\TheRawServer.exe`)
-  3. [x] RE completo do fluxo pós-`SN_HostConnect` (`notes/d187-3d-world-entry-and-onenterworld-analysis.md`): corrigido bug `req.m_pGameInfo = &pOpts` em `StartWorld` (`d187_server_host.cpp`), recompilado `TheRawServer.exe` e ordenada sequência `SN_BaseRoomInfo` → `SN_BaseUserList` → `SN_HostConnect` em `CN_PlayStartButton`
-  4. [ ] Validar teste ao vivo com `TheRawServer.exe` recompilado — verificar `server_host.log` e entrada no mapa 3D `Worlds\Arrival.World00p`
-- **Arquivos relevantes:** `targets/district-187/server_host/d187_server_host.cpp`, `notes/d187-native-server-host-and-lobby-protocol-breakthroughs.md`
-- **REA necessário:** `GameServer.dll` / `TheRaw.exe` (somente se desconectar após `TheRawServer.exe`)
+  2. [x] Confirmar conexão UDP real (`Active UDP Clients: 1`) e resolver kick `TheRawServer.exe` (`0x10034B92`) + CRC32
+  3. [x] RE do fluxo pós-`SN_HostConnect`: `OnClientEnterWorld` retorna player válido, `Respawn()` dispara após 90 ticks, `eClientConnectionState_InWorld` ✓
+  4. [x] Root cause do disconnect: `base.Model00p` (idx=1) selecionado como m_hModel → filtro `base.` adicionado (`2c9acdd`), operadores reais em idx≥2
+  5. [ ] **Teste ao vivo com novo `TheRawServer.exe` (`2c9acdd`)** — verificar `server_host.log`: modelo real atribuído (não `base.`), client permanece in-game, WASD/fire funcionando
+- **Arquivos relevantes:** `targets/district-187/server_host/d187_server_host.cpp`, `targets/district-187/traffic/server_host.log`
+- **REA necessário:** `GameServer.dll` ModelsDB (só se idx≥2 ainda não for operador válido)
 
 ---
 
