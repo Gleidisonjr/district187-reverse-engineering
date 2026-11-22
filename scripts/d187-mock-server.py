@@ -34,19 +34,49 @@ CLIENT_DIR = os.path.join(BASE_DIR, "targets", "district-187", "client-rebirth")
 RAW_SERVER_EXE = os.path.join(CLIENT_DIR, "TheRawServer.exe")
 
 # Map ID → World00p stem (uint32 LE at CQ_CreateRoom offset +18, empirically logged)
-# Client sends one of these IDs when the user picks a map in the Create Room dialog.
+# Classic maps use small IDs (1-10) or legacy 10001-10010 aliases.
+# Numbered maps use their filename prefix directly as the map ID (10031 → 10031_Hospital).
 MAP_ID_TO_STEM = {
-    1: "Arrival",         10001: "Arrival",
-    2: "twoway",          10002: "twoway",
-    3: "thebank",         10003: "thebank",
-    4: "oldtown",         10004: "oldtown",
-    5: "10025_Heaven",    10005: "10025_Heaven",
-    6: "factory",         10006: "factory",
-    7: "terminal",        10007: "terminal",
-    8: "camp",            10008: "camp",
-    9: "train",           10009: "train",
-    10: "bridge",         10010: "bridge",
+    # Classic maps (small IDs + 10000-offset aliases)
+    1: "Arrival",           10001: "Arrival",
+    2: "twoway",            10002: "twoway",
+    3: "thebank",           10003: "thebank",
+    4: "oldtown",           10004: "oldtown",
+    5: "10025_Heaven",      10005: "10025_Heaven",
+    6: "factory",           10006: "factory",
+    7: "terminal",          10007: "terminal",
+    8: "camp",              10008: "camp",
+    9: "train",             10009: "train",
+    10: "bridge",           10010: "bridge",
+    # Numbered maps — ID == filename numeric prefix
+    10007: "10007_warload",
+    10015: "10015_Paradise",
+    10016: "10016_underworld",
+    10018: "10018_moonnight",
+    10023: "10023_GrandBazar",
+    10024: "10024_SandStorm",
+    10025: "10025_Heaven",
+    10026: "10026_UnderGround",
+    10028: "10028_DeadCenter",
+    10029: "10029_DummyHouse",
+    10030: "10030_wolfandduck",
+    # 10031_Hospital: GameClient.dll crashes (toupper_l AV) — missing 'Controller' class
+    # in client registry. Keep entry so active_map is set correctly; warn on select.
+    10031: "10031_Hospital",
+    10033: "10033_BlackOut",
+    10034: "10034_TheMetro",
+    10035: "10035_HeadHunting",
+    10036: "10036_WhiteNight",
+    10039: "10039_UnderSiege",
+    10044: "10044_TwoWay_Round",
+    # Non-numbered maps (stem == filename without extension)
+    # These have no known numeric ID from CQ_CreateRoom yet — add when observed.
 }
+
+# Maps known to crash GameClient.dll due to unregistered object classes.
+# Server loads them fine; crash is client-side when GameClient tries toupper(classPtr->name)
+# on a NULL class handle. Don't use these until GameClient.dll is patched.
+MAP_KNOWN_CRASHERS = {"10031_Hospital"}
 
 # Global session registry — all active HermitClientSession instances
 g_sessions_lock = threading.Lock()
@@ -1468,7 +1498,10 @@ class HermitClientSession:
             if req_map_id in MAP_ID_TO_STEM:
                 selected_stem = MAP_ID_TO_STEM[req_map_id]
                 self.active_map = f"{selected_stem}.World00p"
-                print(f"    [DBG] map_id={req_map_id} → {self.active_map}")
+                if selected_stem in MAP_KNOWN_CRASHERS:
+                    print(f"    [WARN] map_id={req_map_id} → {selected_stem} está em MAP_KNOWN_CRASHERS (GameClient.dll crash: toupper_l/Controller class). Use Arrival para teste seguro.")
+                else:
+                    print(f"    [DBG] map_id={req_map_id} → {self.active_map}")
             else:
                 # Try uint16 at offset +18 (alternative layout)
                 if len(plain_packet) >= 20:
@@ -1476,7 +1509,10 @@ class HermitClientSession:
                     if req_map_id16 in MAP_ID_TO_STEM:
                         selected_stem = MAP_ID_TO_STEM[req_map_id16]
                         self.active_map = f"{selected_stem}.World00p"
-                        print(f"    [DBG] map_id16={req_map_id16} → {self.active_map}")
+                        if selected_stem in MAP_KNOWN_CRASHERS:
+                            print(f"    [WARN] map_id16={req_map_id16} → {selected_stem} está em MAP_KNOWN_CRASHERS (GameClient.dll crash).")
+                        else:
+                            print(f"    [DBG] map_id16={req_map_id16} → {self.active_map}")
                     else:
                         print(f"    [DBG] map_id={req_map_id}/map_id16={req_map_id16} não mapeado → usando {self.active_map}")
             if len(plain_packet) >= 40:
