@@ -656,7 +656,8 @@ int main(int argc, char** argv) {
                             const char* mfile = pGetModelFile(pModelsDB, hMdl);
                             if (hp >= 50.0f && mfile && mfile[0] &&
                                 strstr(mfile, "default") == nullptr && strstr(mfile, "Default") == nullptr &&
-                                strstr(mfile, "\\npc\\") == nullptr && strstr(mfile, "/npc/") == nullptr) {
+                                strstr(mfile, "\\npc\\") == nullptr && strstr(mfile, "/npc/") == nullptr &&
+                                strstr(mfile, "base.") == nullptr) {
                                 pSetModel(pPlr, hMdl);
                                 LogLine("[+] Assigned operator m_hModel=%p (idx=%u, HP=%.1f, file='%s')\n",
                                         hMdl, i, hp, mfile);

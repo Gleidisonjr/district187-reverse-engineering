@@ -30,10 +30,62 @@ DB_PATH = os.path.join(BASE_DIR, "targets", "district-187", "data", "s2rebirth.d
 LOG_DIR = os.path.join(BASE_DIR, "targets", "district-187", "traffic")
 KILL_EVENTS_PATH = os.path.join(LOG_DIR, "kill_events.json")
 GADB_ITEMS_JSON = os.path.join(BASE_DIR, "targets", "district-187", "data", "gadb_items.json")
+CLIENT_DIR = os.path.join(BASE_DIR, "targets", "district-187", "client-rebirth")
+RAW_SERVER_EXE = os.path.join(CLIENT_DIR, "TheRawServer.exe")
+
+# Map ID → World00p stem (uint32 LE at CQ_CreateRoom offset +18, empirically logged)
+# Client sends one of these IDs when the user picks a map in the Create Room dialog.
+MAP_ID_TO_STEM = {
+    1: "Arrival",         10001: "Arrival",
+    2: "twoway",          10002: "twoway",
+    3: "thebank",         10003: "thebank",
+    4: "oldtown",         10004: "oldtown",
+    5: "10025_Heaven",    10005: "10025_Heaven",
+    6: "factory",         10006: "factory",
+    7: "terminal",        10007: "terminal",
+    8: "camp",            10008: "camp",
+    9: "train",           10009: "train",
+    10: "bridge",         10010: "bridge",
+}
 
 # Global session registry — all active HermitClientSession instances
 g_sessions_lock = threading.Lock()
 g_active_sessions: set = set()
+
+# Tracks the map stem loaded by the currently-running TheRawServer.exe instance
+g_raw_server_stem = "Arrival"
+g_raw_server_proc = None   # subprocess.Popen handle (None if externally launched)
+
+
+def restart_raw_server(map_stem: str) -> bool:
+    """Kill running TheRawServer.exe (if we own it) and restart with a new map stem."""
+    import subprocess
+    global g_raw_server_stem, g_raw_server_proc
+
+    # Kill any existing instance (ours or external)
+    try:
+        subprocess.run(
+            ["taskkill", "/F", "/IM", "TheRawServer.exe"],
+            capture_output=True, timeout=5,
+        )
+        time.sleep(0.5)
+    except Exception:
+        pass
+
+    if not os.path.exists(RAW_SERVER_EXE):
+        print(f"[-] restart_raw_server: não encontrado em {RAW_SERVER_EXE}")
+        return False
+
+    cmd = [RAW_SERVER_EXE, "--map", map_stem,
+           "--port", "27888", "--maxplayers", "16", "--mode", "tdm"]
+    try:
+        g_raw_server_proc = subprocess.Popen(cmd, cwd=CLIENT_DIR)
+        g_raw_server_stem = map_stem
+        print(f"[+] TheRawServer.exe reiniciado com --map {map_stem} (PID {g_raw_server_proc.pid})")
+        return True
+    except Exception as e:
+        print(f"[-] restart_raw_server falhou: {e}")
+        return False
 
 # ---------------------------------------------------------------------------
 # GADB Character HRECORD Loader
@@ -1404,9 +1456,29 @@ class HermitClientSession:
 
         # 7. CQ_CreateRoom (0x220201) -> SA_CreateRoom (0x220202) + SN_Info (0x220203 -> ChangeScene(3) CRoomScene!)
         elif pkt_id == PACKET_CQ_CREATE_ROOM:
+            # Log hex to discover map field offset (useful for future protocol mapping)
+            print(f"    [DBG] CQ_CreateRoom raw [{len(plain_packet)}B]: {plain_packet[:80].hex(' ')}")
             req_name = "Sala1"
             req_mode = 2
             req_max = 16
+            # Try to extract selected map: uint32 LE at offset +18 (empirical; adjust from DBG log if wrong)
+            req_map_id = 0
+            if len(plain_packet) >= 22:
+                req_map_id = struct.unpack_from("<I", plain_packet, 18)[0]
+            if req_map_id in MAP_ID_TO_STEM:
+                selected_stem = MAP_ID_TO_STEM[req_map_id]
+                self.active_map = f"{selected_stem}.World00p"
+                print(f"    [DBG] map_id={req_map_id} → {self.active_map}")
+            else:
+                # Try uint16 at offset +18 (alternative layout)
+                if len(plain_packet) >= 20:
+                    req_map_id16 = struct.unpack_from("<H", plain_packet, 18)[0]
+                    if req_map_id16 in MAP_ID_TO_STEM:
+                        selected_stem = MAP_ID_TO_STEM[req_map_id16]
+                        self.active_map = f"{selected_stem}.World00p"
+                        print(f"    [DBG] map_id16={req_map_id16} → {self.active_map}")
+                    else:
+                        print(f"    [DBG] map_id={req_map_id}/map_id16={req_map_id16} não mapeado → usando {self.active_map}")
             if len(plain_packet) >= 40:
                 req_mode = plain_packet[16] if plain_packet[16] in (2, 3, 6) else 2
                 req_max = plain_packet[17] if 2 <= plain_packet[17] <= 16 else 16
@@ -1555,6 +1627,12 @@ class HermitClientSession:
             self.match_deaths = 0
             self.match_headshots = 0
             self.match_map = self.active_map
+            # Restart TheRawServer.exe if the selected map differs from the one currently loaded
+            new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
+            if new_stem.lower() != g_raw_server_stem.lower():
+                print(f"[+] Mapa mudou: '{g_raw_server_stem}' → '{new_stem}'. Reiniciando TheRawServer.exe...")
+                if restart_raw_server(new_stem):
+                    time.sleep(2.5)  # Aguarda servidor carregar o mapa
             # Guarantee local player entry is always present in SN_BaseUserList even if room was not explicitly created.
             # Nickname MUST match the authenticated SN_UserInfo nickname to satisfy HUD::CUserInfo::GetMyInfo() (0x1018E180).
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
