@@ -27,10 +27,23 @@
      - **Bancos Binários LithTech (`diff=0`):** `GADB` v3 (`.Gamdb00p` via [`scripts/inspect_gamdb00p.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/inspect_gamdb00p.py) → [`notes/lithtech-gamdb00p-database-format.md`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/notes/lithtech-gamdb00p-database-format.md)) e `SKDB` v2 (`.Strdb00p`/`.Strdb00e` via [`scripts/inspect_strdb00e.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/inspect_strdb00e.py) → [`notes/lithtech-strdb00e-localization-binary-format.md`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/notes/lithtech-strdb00e-localization-binary-format.md)).
      - **`GameServer.dll` & Scaleform GFx:** [`scripts/map_gameserver_internals.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/map_gameserver_internals.py) (12 exports, 522 RTTI, vtables) e [`scripts/map_scaleform_flash_bridge.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/map_scaleform_flash_bridge.py) (530 classes `CDispatch_Flash_*` resolvidas).
 
-## Próximo Passo (atualizado 2026-11-22 claude)
-- **Commit mais recente:** `2c9acdd` — filtro `base.Model00p` + mock server map lifecycle
-- **Root cause do disconnect anterior resolvido:** `server_host.log` mostrou que `OnClientEnterWorld` retornava `CPlayerObj=0446E0F0` válido (ID 39, `eClientConnectionState_InWorld` ✓), mas o respawn atribuía `base.Model00p` (idx=1, sem geometria jogável) como m_hModel → client desconectava após ~67s. Filtro `strstr(mfile,"base.")` adicionado ao loop de seleção em `d187_server_host.cpp` e `TheRawServer.exe` recompilado (`2c9acdd`).
-- **Próximo teste ao vivo:** Execute `.\D187_Launcher.bat` → logue → crie sala → F5 → verifique `traffic/server_host.log` pela linha `[+] Assigned operator m_hModel=... file='...'` (deve ser um operador real, não `base.Model00p`). Se o client ficar no mapa com WASD/fire funcionando, o fluxo 3D está 100% validado.
+## Próximo Passo (atualizado 2026-11-22 claude 01:06)
+- **Commits mais recentes:** `b5008ca` (logging mock server) ← `07b0efa` (MAP_ID_TO_STEM full) ← `2c9acdd` (base.Model00p filter)
+- **Estado atual dos serviços:**
+  - Mock server: **RODANDO** (PID 42404, TCP+UDP 12000, código NOVO com TeeLogger)
+  - TheRawServer.exe: **RODANDO** (PID 19144, UDP 27888, mapa Arrival, 0 clientes UDP)
+  - TheRaw.exe: **parado** (precisa lançar)
+- **Root cause do "erro após login" (00:30 Nov 22) — AINDA SEM DIAGNÓSTICO:**
+  - `server_host.log` ficou em tick=0, 0 clientes UDP — o jogo NUNCA conectou UDP
+  - HermitClientLog sempre 0 bytes (logging interno do jogo não escreve nada)
+  - Sem crash dump → saída graciosa, não AV
+  - Mock server anterior (PID 35756) NÃO tinha file logging → causa raiz invisível
+  - **Fix:** `b5008ca` adicionou `TeeLogger` → toda saída do mock server agora vai para `traffic/mock_server_live.log`
+- **Próximo teste ao vivo:**
+  1. Execute `.\launch_game.bat` (servidores já estão rodando, vai só lançar `TheRaw.exe`)
+  2. Faça login → Canal → Lobby → Create Room (Arrival) → F5 Başla
+  3. Se aparecer erro: consulte `targets/district-187/traffic/mock_server_live.log` imediatamente
+  4. Se entrar no mapa: consulte `targets/district-187/traffic/server_host.log` pela linha `[+] Assigned operator m_hModel=` para confirmar modelo real (não `base.`)
 
 ---
 
