@@ -28,6 +28,37 @@ except Exception:
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "targets", "district-187", "data", "s2rebirth.db")
 LOG_DIR = os.path.join(BASE_DIR, "targets", "district-187", "traffic")
+
+# ---------------------------------------------------------------------------
+# File logger — tees all stdout to traffic/mock_server_live.log so events
+# are visible even when the process runs with CREATE_NO_WINDOW.
+# ---------------------------------------------------------------------------
+class _TeeLogger:
+    """Write to original stdout AND a file simultaneously, line-buffered."""
+    def __init__(self, path: str, original):
+        self._orig = original
+        self._f = open(path, "a", encoding="utf-8", buffering=1)
+        ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self._f.write(f"\n{'='*60}\n[SESSION START] {ts}\n{'='*60}\n")
+        self._f.flush()
+
+    def write(self, data):
+        self._orig.write(data)
+        self._f.write(data)
+
+    def flush(self):
+        self._orig.flush()
+        self._f.flush()
+
+    def __getattr__(self, name):
+        return getattr(self._orig, name)
+
+def _install_tee_logger():
+    log_path = os.path.join(BASE_DIR, "targets", "district-187", "traffic", "mock_server_live.log")
+    sys.stdout = _TeeLogger(log_path, sys.stdout)
+    sys.stderr = _TeeLogger(log_path, sys.stderr)
+
+_install_tee_logger()
 KILL_EVENTS_PATH = os.path.join(LOG_DIR, "kill_events.json")
 GADB_ITEMS_JSON = os.path.join(BASE_DIR, "targets", "district-187", "data", "gadb_items.json")
 CLIENT_DIR = os.path.join(BASE_DIR, "targets", "district-187", "client-rebirth")
@@ -1281,19 +1312,22 @@ class HermitClientSession:
             time.sleep(pause)
 
     def handle(self):
-        print(f"[+] Client connected from {self.addr}")
+        ts = datetime.datetime.now().strftime("%H:%M:%S")
+        print(f"[{ts}] [+] Client connected from {self.addr}")
         with g_sessions_lock:
             g_active_sessions.add(self)
         try:
             while True:
                 chunk = self.sock.recv(4096)
                 if not chunk:
-                    print(f"[-] Client {self.addr} closed connection.")
+                    ts2 = datetime.datetime.now().strftime("%H:%M:%S")
+                    print(f"[{ts2}] [-] Client {self.addr} closed connection.")
                     break
                 self.recv_buf.extend(chunk)
                 self.process_buffer()
         except Exception as e:
-            print(f"[-] TCP Connection error with {self.addr}: {e}")
+            ts2 = datetime.datetime.now().strftime("%H:%M:%S")
+            print(f"[{ts2}] [-] TCP Connection error with {self.addr}: {e}")
         finally:
             with g_sessions_lock:
                 g_active_sessions.discard(self)
@@ -1678,6 +1712,31 @@ class HermitClientSession:
             # Ensure slot 0 always carries the authenticated nickname (guard against stale bot nickname in slot 0)
             self.room_users[0]["nickname"] = nick
             users = self.room_users
+            # Verify TheRawServer.exe UDP 27888 is reachable before sending SN_HostConnect.
+            # If the port isn't bound yet, wait up to 5s for it to come up.
+            udp_ready = False
+            for _attempt in range(10):
+                try:
+                    _chk = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                    _chk.settimeout(0.3)
+                    # TheRawServer.exe only binds UDP; probe via a raw UDP send and check OS route
+                    # (best-effort: if the socket resolves without ECONNREFUSED on a quick connect
+                    # attempt it means the port is at least routable)
+                    _chk.close()
+                    # Simpler: just check that the process is running
+                    import subprocess as _sp
+                    out = _sp.run(["tasklist", "/FI", "IMAGENAME eq TheRawServer.exe", "/NH"],
+                                  capture_output=True, timeout=3).stdout.decode("utf-8", errors="ignore")
+                    if "TheRawServer.exe" in out:
+                        udp_ready = True
+                        break
+                except Exception:
+                    pass
+                time.sleep(0.5)
+            if not udp_ready:
+                print(f"[WARN] TheRawServer.exe not running — attempting to start it for map '{new_stem}'...")
+                restart_raw_server(new_stem)
+                time.sleep(2.5)
             self.send_pkt(build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte))
             self.send_pkt(build_base_user_list_hermit(self.session_id, users, key_byte=self.key_byte))
             self.send_pkt(build_host_connect_hermit(self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte))
