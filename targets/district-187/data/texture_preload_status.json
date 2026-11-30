@@ -1,0 +1,101 @@
+{
+  "timestamp": 1796079155.66404,
+  "host": "Junin",
+  "total_files": 9,
+  "total_mb": 2800.16,
+  "total_seconds": 2.095,
+  "avg_throughput_mbps": 1336.6,
+  "strategy_summary": "PrefetchVirtualMemory",
+  "files": [
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\Game.ResDt",
+      "size_bytes": 1031940994,
+      "mb": 984.14,
+      "seconds": 0.791,
+      "throughput_mbps": 1243.7,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    },
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\HD1.ResDt",
+      "size_bytes": 291443019,
+      "mb": 277.94,
+      "seconds": 0.197,
+      "throughput_mbps": 1413.9,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    },
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\HD2.ResDt",
+      "size_bytes": 270080997,
+      "mb": 257.57,
+      "seconds": 0.181,
+      "throughput_mbps": 1419.2,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    },
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\HD3.ResDt",
+      "size_bytes": 338413404,
+      "mb": 322.74,
+      "seconds": 0.231,
+      "throughput_mbps": 1395.4,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    },
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\HD4.ResDt",
+      "size_bytes": 275157937,
+      "mb": 262.41,
+      "seconds": 0.188,
+      "throughput_mbps": 1395.9,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    },
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\HD5.ResDt",
+      "size_bytes": 384424912,
+      "mb": 366.62,
+      "seconds": 0.26,
+      "throughput_mbps": 1409.0,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    },
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\HD6.ResDt",
+      "size_bytes": 245610254,
+      "mb": 234.23,
+      "seconds": 0.171,
+      "throughput_mbps": 1367.9,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    },
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\Update_1.ResDt",
+      "size_bytes": 27973040,
+      "mb": 26.68,
+      "seconds": 0.021,
+      "throughput_mbps": 1254.5,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    },
+    {
+      "path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\client-rebirth\\Game\\Update_2.ResDt",
+      "size_bytes": 71124848,
+      "mb": 67.83,
+      "seconds": 0.052,
+      "throughput_mbps": 1305.8,
+      "strategy": "PrefetchVirtualMemory",
+      "locked": false,
+      "error": null
+    }
+  ]
+}
