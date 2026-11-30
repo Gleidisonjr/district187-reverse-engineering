@@ -1996,6 +1996,23 @@ class HermitClientSession:
             self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
             print(f"[+] Dispatched SN_UserList (0x220233, {len(self.room_users)} slots, '{nick}' leader) + SN_ChangeLeader (0x220319, user 1)!")
             print(f"[+] Wait room ready — aguardando F5 (CN_PlayStartButton 0x222103) do lider para iniciar batalha!")
+            # Prewarm TheRawServer.exe in background so UDP 27888 is already serving the requested
+            # map/bot-count by the time F5 arrives. The client closes TCP instantly on F5 and jumps
+            # straight to UDP — if the dedicated server is still booting we'd see "connection failed".
+            try:
+                _new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
+                _desired_bots = int(getattr(self, "bot_count", 0))
+                _cur_stem = detect_running_raw_server_stem()
+                if (_new_stem.lower() != _cur_stem.lower()) or (_desired_bots != g_raw_server_bots):
+                    import threading as _th
+                    def _prewarm(stem, bots):
+                        print(f"[+] [prewarm] TheRawServer map/bots differ — restarting for '{stem}' bots={bots}", flush=True)
+                        restart_raw_server(stem, bot_count=bots)
+                    _th.Thread(target=_prewarm, args=(_new_stem, _desired_bots), daemon=True).start()
+                else:
+                    print(f"[+] [prewarm] TheRawServer already serving '{_new_stem}' bots={_desired_bots} — no restart", flush=True)
+            except Exception as _e:
+                print(f"[!] prewarm exception (non-fatal): {_e}", flush=True)
 
         # 7b. CQ_EnterRoom (0x220231) -> SA_EnterRoom (0x220232) + SN_Info + SN_UserList + SN_ChangeLeader
         elif pkt_id == PACKET_CQ_ENTER_ROOM:
@@ -2192,27 +2209,23 @@ class HermitClientSession:
                                         police_slots=p_cur, gangster_slots=g_cur)
             except Exception as _e:
                 print(f"[!] sync_active_loadout_ipc failed (non-fatal): {_e}", flush=True)
-            # Kick the dedicated server restart in a background thread so we return quickly.
-            if map_changed or bots_changed:
-                import threading as _th
-                def _bg_restart(stem, bots):
-                    print(f"[+] [bg] Config mudou: map '{cur_srv_stem}'->'{stem}' bots {g_raw_server_bots}->{bots}. Reiniciando TheRawServer.exe...")
-                    restart_raw_server(stem, bot_count=bots)
-                _th.Thread(target=_bg_restart, args=(new_stem, desired_bots), daemon=True).start()
-            else:
-                # Server already matches requested map/bots; make sure it's alive.
+            # Do NOT restart TheRawServer here — it was already prewarmed at CQ_CreateRoom.
+            # A restart at F5 would kill the (possibly still-loading) prewarmed server and force
+            # the client's UDP connect to time out. If the prewarm failed to start a server at
+            # all, we only launch one here as a last-resort fallback (never a kill-and-restart).
+            try:
                 import subprocess as _sp
-                try:
-                    out = _sp.run(["tasklist", "/FI", "IMAGENAME eq TheRawServer.exe", "/NH"],
-                                  capture_output=True, timeout=2).stdout.decode("utf-8", errors="ignore")
-                    if "TheRawServer.exe" not in out:
-                        import threading as _th
-                        _th.Thread(target=restart_raw_server,
-                                   args=(new_stem,), kwargs={"bot_count": desired_bots},
-                                   daemon=True).start()
-                        print(f"[+] [bg] TheRawServer.exe nao esta rodando — iniciando em background (map={new_stem}, bots={desired_bots})")
-                except Exception:
-                    pass
+                _out = _sp.run(["tasklist", "/FI", "IMAGENAME eq TheRawServer.exe", "/NH"],
+                               capture_output=True, timeout=2).stdout.decode("utf-8", errors="ignore")
+                if "TheRawServer.exe" not in _out and g_raw_server_proc is None:
+                    import threading as _th
+                    _th.Thread(target=restart_raw_server, args=(new_stem,),
+                               kwargs={"bot_count": desired_bots}, daemon=True).start()
+                    print(f"[+] [bg] no TheRawServer.exe alive — last-resort launch (map={new_stem}, bots={desired_bots})", flush=True)
+                else:
+                    print(f"[+] TheRawServer.exe already running (prewarmed) — no restart at F5", flush=True)
+            except Exception:
+                pass
 
         # 8b. CQ_EquipOpen (0x240101, Inventory/Shop/LuckyShop @ 0x1011D610) -> SA_EquipOpen (0x240102 @ 0x10031770)
         elif pkt_id == PACKET_CQ_EQUIP_OPEN:
