@@ -17,10 +17,25 @@
 - **Resultado:** `python scripts/d187_autotest.py matrix --ingame-seconds 15` → **6/6 PASS** (Arrival+Inventário, Kill_Port, 10031_Hospital Gangster AK47 Gold, thebank Gangster feminina AWM Gold, twoway, DeadWood1 via UI).
 - **Nota:** [`notes/d187-inventory-protocol-loadout-sync-and-26-map-matrix.md`](../notes/d187-inventory-protocol-loadout-sync-and-26-map-matrix.md)
 
-### [OPEN] Preencher painel "Room Info" da sala (`mapName`/`content` placeholders)
+### [DOING:claude-agent-A] Preencher painel "Room Info" da sala (`mapName`/`content` placeholders)
 - **Contexto:** campos de `SN_Info (0x220203)` lidos por `ParseRoomInfo (0x10072640)` ainda não mapeados para nome do mapa/modo/tempo.
+- **Arquivos editáveis:** `scripts/d187-mock-server.py`, `scripts/test_client_handshake_smoke.py`.
+- **Iniciado:** 2026-11-30 claude-agent-A.
 
-### [OPEN] Bots server-side no `TheRawServer.exe` (PvE 3D)
+### [DOING:claude-agent-B] Hook Frida para áudio de combate FMOD ao vivo
+- **Contexto:** complementar a Fase 18 do FMOD — instrumentar `fmod_event.dll` + `PlaySoundEvent (0x10019CB0)` ao vivo em `TheRaw.exe` para capturar eventos de combate (tiros/recargas/impactos) em real-time.
+- **Arquivos a criar:** `scripts/d187_frida_combat_audio.py`.
+- **Iniciado:** 2026-11-30 claude-agent-B.
+
+### [DOING:outro-terminal] Bots server-side no `TheRawServer.exe` (PvE 3D)
+- **Contexto:** spawnar `CPlayerObj` / `CAIHuman` sintéticos dentro do processo `TheRawServer.exe` para combate PvE 3D no motor real.
+- **Arquivos editáveis:** `targets/district-187/server_host/d187_server_host.cpp`, `targets/district-187/server_host/build_server_host.bat`.
+- **Iniciado:** 2026-11-30 (outro terminal Claude).
+
+### [DOING:claude-agent-C] Faxina de documentação & auditoria de scripts órfãos
+- **Contexto:** pós-Fase 18, atualizar `projects/now.md`, `sessions/current.md`, `sessions/task-queue.md` e listar legacy launchers / scripts candidatos a remoção.
+- **Arquivos editáveis:** docs + `scripts/legacy_launchers/*` (apenas documentar candidatos, sem deletar).
+- **Iniciado:** 2026-11-30 claude-agent-C.
 
 ---
 

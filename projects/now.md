@@ -185,7 +185,14 @@ Duas frentes: (1) usar qlib como plataforma de econometria/quant com ML; (2) RE 
 - **Conexão:** complementa o backlog "Data Pipeline Format RE"
 - **Stack:** Python + qlib + REA (para RE dos formatos)
 
+### [TOOLING] fast-decomp — avaliar em 2026-12-30 se maturar
+Avaliar o descompilador experimental [`DimitriFourny/fast-decomp`](https://github.com/DimitriFourny/fast-decomp) como complemento ao Ghidra 12.1.4 / REA no pipeline de RE de `TheRaw.exe`, `GameClient.dll`, `Engine_Server.dll` e `GameServer.dll`.
+- **Status:** backlog — reavaliar em 30 dias (2026-12-30) para checar se o projeto amadureceu (releases estáveis, suporte x86 PE, qualidade da saída C).
+- **Critérios de adoção:** (1) suporte x86 32-bit PE; (2) saída C reconhecível vs Ghidra; (3) velocidade ≥ 2x Ghidra em funções isoladas; (4) tooling CLI reproduzível.
+- **Teste piloto quando maturar:** rodar contra `GameClient.dll::IsPacketerrorMessage (0x10191740)` e `CSoundEventEnv (TheRaw.exe @ 0x007F4D40)` e comparar com nossas descompilações já validadas.
+
 ---
 
 ## Concluídos
 - **2026-11-02:** Conclusão do mapeamento da cifra de rede Hermit (CRC32), handshake de login e lançamento do Control Center nativo LithTech no GitHub ([Gleidisonjr/district187-reverse-engineering](https://github.com/Gleidisonjr/district187-reverse-engineering)).
+- **2026-11-30 (commit `f4eb31d`):** Fase 18 — motor de áudio FMOD nativo de armas (`CSoundEventEnv @ 0x007F4D40` + `extract_fmod_runtime.py` 31 arquivos / 109.86 MB) e equip ao vivo `AK47 Gold` / `M4a1 Gold` validados E2E (`17/17 PASS`).

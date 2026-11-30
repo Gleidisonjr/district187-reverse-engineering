@@ -27,7 +27,14 @@
      - **Bancos Binários LithTech (`diff=0`):** `GADB` v3 (`.Gamdb00p` via [`scripts/inspect_gamdb00p.py`](..\scripts\inspect_gamdb00p.py) → [`notes/lithtech-gamdb00p-database-format.md`](..\notes\lithtech-gamdb00p-database-format.md)) e `SKDB` v2 (`.Strdb00p`/`.Strdb00e` via [`scripts/inspect_strdb00e.py`](..\scripts\inspect_strdb00e.py) → [`notes/lithtech-strdb00e-localization-binary-format.md`](..\notes\lithtech-strdb00e-localization-binary-format.md)).
      - **`GameServer.dll` & Scaleform GFx:** [`scripts/map_gameserver_internals.py`](..\scripts\map_gameserver_internals.py) (12 exports, 522 RTTI, vtables) e [`scripts/map_scaleform_flash_bridge.py`](..\scripts\map_scaleform_flash_bridge.py) (530 classes `CDispatch_Flash_*` resolvidas).
 
-## Estado Atual (atualizado 2026-11-30 agy 09:15) — LEIA PRIMEIRO
+## Estado Atual (atualizado 2026-11-30 claude-agent-C 19:40) — LEIA PRIMEIRO
+
+- **Último commit sincronizado:** `f4eb31d feat(d187): native FMOD audio extraction, live weapon equip/unequip & AK47 Gold/M4a1 Gold E2E validated` (Fase 18 concluída, `17/17 PASS`).
+- **Trabalhos em paralelo agora (2026-11-30):**
+  - **[DOING:claude-agent-A]** painel `Room Info` da sala — mapear campos textuais `mapName`/`content` de `SN_Info (0x220203)` além do `map_id` em `+0xBB` (edita `scripts/d187-mock-server.py` e `scripts/test_client_handshake_smoke.py`).
+  - **[DOING:claude-agent-B]** hook Frida para áudio de combate FMOD ao vivo (vai criar `scripts/d187_frida_combat_audio.py`).
+  - **[DOING:outro-terminal]** bots server-side reais (`CPlayerObj` / `CAIHuman` sintéticos) no `TheRawServer.exe` (edita `targets/district-187/server_host/d187_server_host.cpp`).
+  - **[DOING:claude-agent-C]** faxina cirúrgica deste handoff: documentação pós-Fase 18, inventário de scripts/legacy_launchers órfãos, backlog `fast-decomp` (este arquivo + `projects/now.md` + `sessions/task-queue.md`).
 
 - **Áudio FMOD de armas + Equip ao vivo no Inventário (`AK47 Gold` / `M4a1 Gold`) 100% RESOLVIDOS E VALIDADOS E2E (`17/17 PASS`):**
   - **Áudio FMOD (`CSoundEventEnv @ 0x007F4D40`):** extraídos os **31 arquivos (`109.86 MB`)** de `Game.Res00`/`Game.ResDt` (`TotalSound.fev`, `MainWeapon.fsb`, `SubWeapon.fsb`, `WeaponParts.fsb`, `Table/*.csv`, etc.) via [`scripts/extract_fmod_runtime.py`](../scripts/extract_fmod_runtime.py) (integrado automaticamente a `launch_game.bat` e `scripts/d187_launcher.py`). Validado com sonda Frida em `fmod_event.dll` + `PlaySoundEvent ("[MainWeapon][AK47][6][-1]", "[MainWeapon][M4A1][6][-1]")` retornando handles FMOD válidos e `FMOD_Event_start -> 0`.
