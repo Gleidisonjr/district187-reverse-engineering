@@ -210,7 +210,7 @@ def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
 
     cmd = [RAW_SERVER_EXE, "--map", map_stem,
            "--port", "27888", "--maxplayers", "16", "--mode", "tdm"]
-    bots_clamped = max(0, min(8, int(bot_count)))
+    bots_clamped = max(0, min(15, int(bot_count)))
     if bots_clamped > 0:
         cmd += ["--bots", str(bots_clamped)]
     try:
@@ -2152,16 +2152,11 @@ class HermitClientSession:
             self.match_deaths = 0
             self.match_headshots = 0
             self.match_map = self.active_map
-            # Restart TheRawServer.exe if the selected map OR bot count differs from the one currently loaded
             new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
             cur_srv_stem = detect_running_raw_server_stem()
             desired_bots = int(getattr(self, "bot_count", 0))
             map_changed = (new_stem.lower() != cur_srv_stem.lower())
             bots_changed = (desired_bots != g_raw_server_bots)
-            if map_changed or bots_changed:
-                print(f"[+] Config mudou: map '{cur_srv_stem}'->'{new_stem}' bots {g_raw_server_bots}->{desired_bots}. Reiniciando TheRawServer.exe...")
-                if restart_raw_server(new_stem, bot_count=desired_bots):
-                    time.sleep(2.5)  # Aguarda servidor carregar o mapa
             # Guarantee local player entry is always present in SN_BaseUserList even if room was not explicitly created.
             # Nickname MUST match the authenticated SN_UserInfo nickname to satisfy HUD::CUserInfo::GetMyInfo() (0x1018E180).
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
@@ -2169,42 +2164,40 @@ class HermitClientSession:
             uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
             if not self.room_users:
                 self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": ROOM_TEAM_A, "state": 1}]
-            # Ensure slot 0 always carries the authenticated nickname (guard against stale bot nickname in slot 0)
             self.room_users[0]["nickname"] = nick
             users = self.room_users
             p_cur, g_cur = self.cached_loadout if self.cached_loadout else get_user_loadout(uid_db)
             sync_active_loadout_ipc(user_id=uid_db, nickname=nick, team=users[0].get("team", ROOM_TEAM_A),
                                     police_slots=p_cur, gangster_slots=g_cur)
-            # Verify TheRawServer.exe UDP 27888 is reachable before sending SN_HostConnect.
-            # If the port isn't bound yet, wait up to 5s for it to come up.
-            udp_ready = False
-            for _attempt in range(10):
-                try:
-                    _chk = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                    _chk.settimeout(0.3)
-                    # TheRawServer.exe only binds UDP; probe via a raw UDP send and check OS route
-                    # (best-effort: if the socket resolves without ECONNREFUSED on a quick connect
-                    # attempt it means the port is at least routable)
-                    _chk.close()
-                    # Simpler: just check that the process is running
-                    import subprocess as _sp
-                    out = _sp.run(["tasklist", "/FI", "IMAGENAME eq TheRawServer.exe", "/NH"],
-                                  capture_output=True, timeout=3).stdout.decode("utf-8", errors="ignore")
-                    if "TheRawServer.exe" in out:
-                        udp_ready = True
-                        break
-                except Exception:
-                    pass
-                time.sleep(0.5)
-            if not udp_ready:
-                print(f"[WARN] TheRawServer.exe not running — attempting to start it for map '{new_stem}' (bots={desired_bots})...")
-                restart_raw_server(new_stem, bot_count=desired_bots)
-                time.sleep(2.5)
+            # IMPORTANT: Dispatch the 4 battle packets FIRST so the client transitions to the
+            # "connecting to host" scene and does not drop the TCP session while we wait for
+            # TheRawServer.exe to boot (restart can take 3-5s; client TCP idle timeout is ~3s).
             self.send_pkt(build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte))
             self.send_pkt(build_base_user_list_hermit(self.session_id, users, key_byte=self.key_byte))
             self.send_pkt(build_host_connect_hermit(self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte))
             self.send_pkt(build_battle_start_hermit(self.session_id, map_name=self.active_map, key_byte=self.key_byte))
             print(f"[+] SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112, {len(users)} users, local='{nick}' uid=0) + SN_HostConnect (0x420303) + SN_BattleStart (0x420310)!")
+            # Kick the dedicated server restart in a background thread so we return quickly.
+            if map_changed or bots_changed:
+                import threading as _th
+                def _bg_restart(stem, bots):
+                    print(f"[+] [bg] Config mudou: map '{cur_srv_stem}'->'{stem}' bots {g_raw_server_bots}->{bots}. Reiniciando TheRawServer.exe...")
+                    restart_raw_server(stem, bot_count=bots)
+                _th.Thread(target=_bg_restart, args=(new_stem, desired_bots), daemon=True).start()
+            else:
+                # Server already matches requested map/bots; make sure it's alive.
+                import subprocess as _sp
+                try:
+                    out = _sp.run(["tasklist", "/FI", "IMAGENAME eq TheRawServer.exe", "/NH"],
+                                  capture_output=True, timeout=2).stdout.decode("utf-8", errors="ignore")
+                    if "TheRawServer.exe" not in out:
+                        import threading as _th
+                        _th.Thread(target=restart_raw_server,
+                                   args=(new_stem,), kwargs={"bot_count": desired_bots},
+                                   daemon=True).start()
+                        print(f"[+] [bg] TheRawServer.exe nao esta rodando — iniciando em background (map={new_stem}, bots={desired_bots})")
+                except Exception:
+                    pass
 
         # 8b. CQ_EquipOpen (0x240101, Inventory/Shop/LuckyShop @ 0x1011D610) -> SA_EquipOpen (0x240102 @ 0x10031770)
         elif pkt_id == PACKET_CQ_EQUIP_OPEN:
