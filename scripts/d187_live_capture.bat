@@ -76,7 +76,7 @@ if %errorlevel% neq 0 (
 
 REM ---- 5) Start capture ----
 echo [3/5] Iniciando captura em ETL...
-pktmon start --capture --pkt-size 0 --file-name "%ETL_FILE%" --file-size 512 --comp udp,none,tcp
+pktmon start --capture --pkt-size 0 --file-name "%ETL_FILE%" --file-size 512 --comp nics
 if %errorlevel% neq 0 (
     echo [ERRO] Falha ao iniciar pktmon.
     pktmon filter remove >nul 2>&1
