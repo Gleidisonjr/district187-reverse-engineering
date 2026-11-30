@@ -1,0 +1,192 @@
+[
+  {
+    "stem": "10016_underworld",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10018_moonnight",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10023_GrandBazar",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10025_Heaven",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10026_UnderGround",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10029_DummyHouse",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10030_wolfandduck",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10031_Hospital",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10033_BlackOut",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10034_TheMetro",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10035_HeadHunting",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10036_WhiteNight",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "10039_UnderSiege",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "Arrival",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "DeadWood1",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "Ghost_Ship",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "Kill_Port",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "aim_redline",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": [
+      "[Engine] Error: Unable to open up file 'chars\\models\\soldier_gibs_arm_left.Model00p'",
+      "[Engine] Error: Unable to open up model file 'chars\\models\\soldier_gibs_arm_left.Model00p'",
+      "[Engine] Error: Unable to open up file 'chars\\models\\deltaforce_gibs_arm_left.Model00p'"
+    ]
+  },
+  {
+    "stem": "awm_lego_2",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": [
+      "[Engine] Error: Unable to open up file 'chars\\models\\soldier_gibs_arm_left.Model00p'",
+      "[Engine] Error: Unable to open up model file 'chars\\models\\soldier_gibs_arm_left.Model00p'",
+      "[Engine] Error: Unable to open up file 'chars\\models\\deltaforce_gibs_arm_left.Model00p'"
+    ]
+  },
+  {
+    "stem": "ghostcity",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "huntinghill",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "lostland",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "oldtown",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "thebank",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "twoway",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  },
+  {
+    "stem": "twoway_night",
+    "rc": 0,
+    "ok_world": true,
+    "ok_shut": true,
+    "errors": []
+  }
+]

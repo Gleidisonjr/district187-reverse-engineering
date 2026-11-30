@@ -42,21 +42,51 @@ except Exception:
 _CURATED_MAPS = [
     ("Arrival (Recomendado)", "Arrival.World00p"),
     ("Two Way (Çifte Yol)", "twoway.World00p"),
+    ("Two Way Night", "twoway_night.World00p"),
     ("The Bank (Banka)", "thebank.World00p"),
     ("Old Town (Eski Şehir)", "oldtown.World00p"),
     ("Kill Port (Ölüm Limanı)", "Kill_Port.World00p"),
     ("Ghost Ship (Hayalet Gemi)", "Ghost_Ship.World00p"),
+    ("Ghost City", "ghostcity.World00p"),
     ("Heaven (10025_Heaven)", "10025_Heaven.World00p"),
     ("Hospital (10031_Hospital)", "10031_Hospital.World00p"),
     ("Grand Bazar (10023_GrandBazar)", "10023_GrandBazar.World00p"),
+    ("DeadWood (DeadWood1)", "DeadWood1.World00p"),
+    ("Blackout (10033_BlackOut)", "10033_BlackOut.World00p"),
+    ("The Metro (10034_TheMetro)", "10034_TheMetro.World00p"),
+    ("Headhunting (10035_HeadHunting)", "10035_HeadHunting.World00p"),
+    ("White Night (10036_WhiteNight)", "10036_WhiteNight.World00p"),
+    ("Under Siege (10039_UnderSiege)", "10039_UnderSiege.World00p"),
+    ("Underground (10026_UnderGround)", "10026_UnderGround.World00p"),
+    ("Underworld (10016_underworld)", "10016_underworld.World00p"),
+    ("Moon Night (10018_moonnight)", "10018_moonnight.World00p"),
+    ("Wolf and Duck (10030_wolfandduck)", "10030_wolfandduck.World00p"),
+    ("Dummy House (10029_DummyHouse)", "10029_DummyHouse.World00p"),
+    ("Hunting Hill (huntinghill)", "huntinghill.World00p"),
+    ("Lost Land (lostland)", "lostland.World00p"),
+    ("AWM Lego 2 (awm_lego_2)", "awm_lego_2.World00p"),
+    ("Aim Redline (aim_redline)", "aim_redline.World00p"),
 ]
 
-MAPS = [
-    (label, fname)
-    for label, fname in _CURATED_MAPS
-    if os.path.exists(os.path.join(WORLDS_DIR, fname))
-    and os.path.getsize(os.path.join(WORLDS_DIR, fname)) > 100_000
-] or [("Arrival (Recomendado)", "Arrival.World00p")]
+def _discover_playable_maps():
+    seen = set()
+    items = []
+    for label, fname in _CURATED_MAPS:
+        full = os.path.join(WORLDS_DIR, fname)
+        if os.path.exists(full) and os.path.getsize(full) > 20_000:
+            items.append((label, fname))
+            seen.add(fname.lower())
+    if os.path.isdir(WORLDS_DIR):
+        for fn in sorted(os.listdir(WORLDS_DIR)):
+            if fn.lower().endswith(".world00p") and fn.lower() not in seen:
+                full = os.path.join(WORLDS_DIR, fn)
+                if os.path.getsize(full) > 20_000:
+                    stem = fn[:-len(".World00p")]
+                    items.append((stem, fn))
+                    seen.add(fn.lower())
+    return items or [("Arrival (Recomendado)", "Arrival.World00p")]
+
+MAPS = _discover_playable_maps()
 
 class D187Launcher(tk.Tk):
     def __init__(self):

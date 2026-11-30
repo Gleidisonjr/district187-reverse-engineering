@@ -26,7 +26,11 @@ def main():
     with open(os.path.join(DATA_DIR, "gamdb00p_catalog.json"), encoding="utf-8") as f:
         gcat = json.load(f)
 
-    world_files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(WORLDS_DIR, "*.World00p")))
+    world_files = sorted(
+        os.path.basename(p)
+        for p in glob.glob(os.path.join(WORLDS_DIR, "*.World00p"))
+        if os.path.getsize(p) > 20_000
+    )
     world_lower = {w.lower(): w for w in world_files}
 
     nav_dir = os.path.join(DATA_DIR, "navmeshes")
@@ -70,7 +74,7 @@ def main():
     lines = [
         "# Registro Mestre de Mapas & Modos — District 187: Sin Streets",
         "",
-        f"Gerado por: [`scripts/build_master_map_registry.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/build_master_map_registry.py) (2026-11-19).",
+        "Gerado por: [`scripts/build_master_map_registry.py`](../scripts/build_master_map_registry.py) (2026-11-29).",
         "",
         f"- **Arquivos `.World00p` em disco (`Game/Worlds/`):** `{len(world_files)}`",
         f"- **Registros ativos em `TheRaw.Gamdb00p` (`Missions/Level`):** `{len(matched_maps)}`",

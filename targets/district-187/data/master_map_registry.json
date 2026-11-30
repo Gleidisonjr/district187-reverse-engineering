@@ -1,15 +1,11 @@
 {
-  "total_world00p_on_disk": 33,
+  "total_world00p_on_disk": 26,
   "world00p_files": [
-    "10007_warload.World00p",
-    "10015_Paradise.World00p",
     "10016_underworld.World00p",
     "10018_moonnight.World00p",
     "10023_GrandBazar.World00p",
-    "10024_SandStorm.World00p",
     "10025_Heaven.World00p",
     "10026_UnderGround.World00p",
-    "10028_DeadCenter.World00p",
     "10029_DummyHouse.World00p",
     "10030_wolfandduck.World00p",
     "10031_Hospital.World00p",
@@ -18,25 +14,22 @@
     "10035_HeadHunting.World00p",
     "10036_WhiteNight.World00p",
     "10039_UnderSiege.World00p",
-    "10044_TwoWay_Round.World00p",
     "Arrival.World00p",
     "DeadWood1.World00p",
     "Ghost_Ship.World00p",
     "Kill_Port.World00p",
-    "Sky_Night_Stars.World00p",
     "aim_redline.World00p",
     "awm_lego_2.World00p",
     "ghostcity.World00p",
     "huntinghill.World00p",
     "lostland.World00p",
     "oldtown.World00p",
-    "oldtown_night.World00p",
     "thebank.World00p",
     "twoway.World00p",
     "twoway_night.World00p"
   ],
   "total_gamdb_active_levels": 156,
-  "matched_playable_levels": 28,
+  "matched_playable_levels": 23,
   "modes": [
     {
       "record": "000_TeamDeathMatch",
@@ -124,7 +117,7 @@
       "detail_info_id": 10000,
       "gamdb_record": "08_twoway",
       "display_name": "투 �?이",
-      "world_file": "10044_TwoWay_Round.World00p",
+      "world_file": "twoway.World00p",
       "playable_on_disk": true,
       "has_navmesh": true
     },
@@ -153,14 +146,6 @@
       "has_navmesh": true
     },
     {
-      "detail_info_id": 10007,
-      "gamdb_record": "10007_warload",
-      "display_name": "워로드",
-      "world_file": "10007_warload.World00p",
-      "playable_on_disk": true,
-      "has_navmesh": false
-    },
-    {
       "detail_info_id": 10008,
       "gamdb_record": "15_Ghost_Ship",
       "display_name": "고스트 쉽",
@@ -175,14 +160,6 @@
       "world_file": "twoway_night.World00p",
       "playable_on_disk": true,
       "has_navmesh": true
-    },
-    {
-      "detail_info_id": 10015,
-      "gamdb_record": "10015_Paradise",
-      "display_name": "파라다이스",
-      "world_file": "10015_Paradise.World00p",
-      "playable_on_disk": true,
-      "has_navmesh": false
     },
     {
       "detail_info_id": 10016,
@@ -217,14 +194,6 @@
       "has_navmesh": true
     },
     {
-      "detail_info_id": 10024,
-      "gamdb_record": "10024_SandStorm",
-      "display_name": "샌드스톰",
-      "world_file": "10024_SandStorm.World00p",
-      "playable_on_disk": true,
-      "has_navmesh": false
-    },
-    {
       "detail_info_id": 10025,
       "gamdb_record": "10025_Heaven",
       "display_name": "헤븐(폭설)",
@@ -239,14 +208,6 @@
       "world_file": "10026_UnderGround.World00p",
       "playable_on_disk": true,
       "has_navmesh": true
-    },
-    {
-      "detail_info_id": 10028,
-      "gamdb_record": "10028_DeadCenter",
-      "display_name": "데드센터",
-      "world_file": "10028_DeadCenter.World00p",
-      "playable_on_disk": true,
-      "has_navmesh": false
     },
     {
       "detail_info_id": 10029,
@@ -313,14 +274,6 @@
       "has_navmesh": true
     },
     {
-      "detail_info_id": 10044,
-      "gamdb_record": "10044_TwoWay_Round",
-      "display_name": "투 �?이",
-      "world_file": "10044_TwoWay_Round.World00p",
-      "playable_on_disk": true,
-      "has_navmesh": false
-    },
-    {
       "detail_info_id": 10053,
       "gamdb_record": "10053_Aim_Redline",
       "display_name": "AimRedline",
@@ -350,7 +303,7 @@
       "detail_info_id": 10000,
       "gamdb_record": "08_twoway",
       "display_name": "투 �?이",
-      "world_file": "10044_TwoWay_Round.World00p",
+      "world_file": "twoway.World00p",
       "playable_on_disk": true,
       "has_navmesh": true
     },
@@ -406,8 +359,8 @@
       "detail_info_id": 10007,
       "gamdb_record": "10007_warload",
       "display_name": "워로드",
-      "world_file": "10007_warload.World00p",
-      "playable_on_disk": true,
+      "world_file": null,
+      "playable_on_disk": false,
       "has_navmesh": false
     },
     {
@@ -470,8 +423,8 @@
       "detail_info_id": 10015,
       "gamdb_record": "10015_Paradise",
       "display_name": "파라다이스",
-      "world_file": "10015_Paradise.World00p",
-      "playable_on_disk": true,
+      "world_file": null,
+      "playable_on_disk": false,
       "has_navmesh": false
     },
     {
@@ -542,8 +495,8 @@
       "detail_info_id": 10024,
       "gamdb_record": "10024_SandStorm",
       "display_name": "샌드스톰",
-      "world_file": "10024_SandStorm.World00p",
-      "playable_on_disk": true,
+      "world_file": null,
+      "playable_on_disk": false,
       "has_navmesh": false
     },
     {
@@ -574,8 +527,8 @@
       "detail_info_id": 10028,
       "gamdb_record": "10028_DeadCenter",
       "display_name": "데드센터",
-      "world_file": "10028_DeadCenter.World00p",
-      "playable_on_disk": true,
+      "world_file": null,
+      "playable_on_disk": false,
       "has_navmesh": false
     },
     {
@@ -702,8 +655,8 @@
       "detail_info_id": 10044,
       "gamdb_record": "10044_TwoWay_Round",
       "display_name": "투 �?이",
-      "world_file": "10044_TwoWay_Round.World00p",
-      "playable_on_disk": true,
+      "world_file": null,
+      "playable_on_disk": false,
       "has_navmesh": false
     },
     {

@@ -60,62 +60,131 @@ def _install_tee_logger():
 
 _install_tee_logger()
 KILL_EVENTS_PATH = os.path.join(LOG_DIR, "kill_events.json")
+ACTIVE_LOADOUT_PATH = os.path.join(LOG_DIR, "active_loadout.json")
+SERVER_HOST_LOG_PATH = os.path.join(LOG_DIR, "server_host.log")
 GADB_ITEMS_JSON = os.path.join(BASE_DIR, "targets", "district-187", "data", "gadb_items.json")
 CLIENT_DIR = os.path.join(BASE_DIR, "targets", "district-187", "client-rebirth")
 RAW_SERVER_EXE = os.path.join(CLIENT_DIR, "TheRawServer.exe")
 
-# Map ID → World00p stem (uint32 LE at CQ_CreateRoom offset +18, empirically logged)
-# Classic maps use small IDs (1-10) or legacy 10001-10010 aliases.
-# Numbered maps use their filename prefix directly as the map ID (10031 → 10031_Hospital).
+# Authentic Map DetailInfo -> World00p stem table extracted from TheRaw.Gamdb00p (Missions/Level).
+# CQ_CreateRoom (0x220201) sends uint16 LE DetailInfo at packet offset +18 (0x12);
+# CQ_ChangeMapInfo (0x220221) sends uint16 LE DetailInfo at packet offset +17 (0x11);
+# SN_Info (0x220203) reads uint32 LE DetailInfo at packet offset +0xCB (payload +187).
+# All 26 shipped .World00p (>20KB) stems are mapped 1:1; unshipped event/round variants
+# alias cleanly to their matching shipped world geometry (TheRawServer dictates world via SMSG_LOADWORLD).
 MAP_ID_TO_STEM = {
-    # Classic maps (small IDs + 10000-offset aliases)
-    1: "Arrival",           10001: "Arrival",
-    2: "twoway",            10002: "twoway",
-    3: "thebank",           10003: "thebank",
-    4: "oldtown",           10004: "oldtown",
-    5: "10025_Heaven",      10005: "10025_Heaven",
-    6: "factory",           10006: "factory",
-    7: "terminal",          10007: "terminal",
-    8: "camp",              10008: "camp",
-    9: "train",             10009: "train",
-    10: "bridge",           10010: "bridge",
-    # Numbered maps — ID == filename numeric prefix
-    10007: "10007_warload",
-    10015: "10015_Paradise",
+    # Canonical 26 shipped .World00p worlds (1:1 from TheRaw.Gamdb00p Missions/Level)
+    10000: "twoway",
+    10001: "Kill_Port",
+    10002: "lostland",
+    10003: "huntinghill",
+    10004: "oldtown",
+    10005: "thebank",
+    10008: "Ghost_Ship",
+    10011: "ghostcity",
+    10013: "twoway_night",
     10016: "10016_underworld",
     10018: "10018_moonnight",
     10023: "10023_GrandBazar",
-    10024: "10024_SandStorm",
     10025: "10025_Heaven",
     10026: "10026_UnderGround",
-    10028: "10028_DeadCenter",
     10029: "10029_DummyHouse",
     10030: "10030_wolfandduck",
-    # 10031_Hospital: GameClient.dll crashes (toupper_l AV) — missing 'Controller' class
-    # in client registry. Keep entry so active_map is set correctly; warn on select.
     10031: "10031_Hospital",
     10033: "10033_BlackOut",
     10034: "10034_TheMetro",
     10035: "10035_HeadHunting",
     10036: "10036_WhiteNight",
     10039: "10039_UnderSiege",
-    10044: "10044_TwoWay_Round",
-    # Non-numbered maps (stem == filename without extension)
-    # These have no known numeric ID from CQ_CreateRoom yet — add when observed.
+    10052: "awm_lego_2",
+    10053: "aim_redline",
+    10054: "awm_lego_2",
+    10055: "DeadWood1",
+    20032: "DeadWood1",
+    10057: "Arrival",
+    # Event / Round / Stripped DetailInfo aliases -> matching shipped .World00p geometry
+    10006: "10035_HeadHunting",   # HeadHunting_Event
+    10007: "10023_GrandBazar",    # warload stub
+    10009: "10029_DummyHouse",    # DogHouse
+    10010: "oldtown",             # Old_Town_Night stub
+    10012: "10033_BlackOut",      # Officetel
+    10014: "Kill_Port",           # wharf
+    10015: "10025_Heaven",        # Paradise stub
+    10017: "10016_underworld",    # triplecore
+    10019: "10030_wolfandduck",   # wolfandpig
+    10020: "twoway",
+    10021: "oldtown",
+    10022: "10025_Heaven",        # 10022_Heaven
+    10024: "10023_GrandBazar",    # SandStorm stub
+    10027: "10036_WhiteNight",    # WhiteNight_Event
+    10028: "10031_Hospital",      # DeadCenter stub
+    10032: "10026_UnderGround",   # PrisonCage
+    10037: "oldtown",             # BackAlley
+    10038: "Arrival",             # Downtown
+    10040: "huntinghill",         # SecretVillage
+    10041: "10033_BlackOut",      # BlackClub
+    10042: "10039_UnderSiege",    # SignalTower
+    10043: "Ghost_Ship",          # Ghost_Ship_Event
+    10044: "twoway",              # TwoWay_Round stub
+    10045: "10026_UnderGround",   # UnderGround_Captain
+    10046: "10031_Hospital",      # Hospital_Capture
+    10047: "10036_WhiteNight",    # WhiteNight_Captain
+    10048: "oldtown",             # OldTown_Round
+    10049: "lostland",            # LostLand_Round
+    10051: "10029_DummyHouse",    # DummyHouse_Bomb
+    10056: "10023_GrandBazar",    # Dust2
+    # Legacy small-integer aliases (smoke tests & /map convenience)
+    1: "Arrival", 2: "twoway", 3: "thebank", 4: "oldtown", 5: "10025_Heaven",
+    6: "Kill_Port", 7: "10034_TheMetro", 8: "Ghost_Ship", 9: "10031_Hospital", 10: "DeadWood1",
 }
 
-# Maps known to crash GameClient.dll due to unregistered object classes.
-# Server loads them fine; crash is client-side when GameClient tries toupper(classPtr->name)
-# on a NULL class handle. Don't use these until GameClient.dll is patched.
-MAP_KNOWN_CRASHERS = {"10031_Hospital"}
+STEM_TO_MAP_ID = {
+    "twoway": 10000, "kill_port": 10001, "lostland": 10002, "huntinghill": 10003,
+    "oldtown": 10004, "thebank": 10005, "ghost_ship": 10008, "ghostcity": 10011,
+    "twoway_night": 10013, "10016_underworld": 10016, "10018_moonnight": 10018,
+    "10023_grandbazar": 10023, "10025_heaven": 10025, "10026_underground": 10026,
+    "10029_dummyhouse": 10029, "10030_wolfandduck": 10030, "10031_hospital": 10031,
+    "10033_blackout": 10033, "10034_themetro": 10034, "10035_headhunting": 10035,
+    "10036_whitenight": 10036, "10039_undersiege": 10039, "awm_lego_2": 10052,
+    "aim_redline": 10053, "deadwood1": 20032, "arrival": 10057,
+}
+
+# Commit 23f66d6 (toupper_l locale fix) resolved the 10031_Hospital client Controller crash;
+# all 26 shipped .World00p maps load cleanly on both server and client.
+MAP_KNOWN_CRASHERS: set = set()
 
 # Global session registry — all active HermitClientSession instances
 g_sessions_lock = threading.Lock()
 g_active_sessions: set = set()
 
 # Tracks the map stem loaded by the currently-running TheRawServer.exe instance
-g_raw_server_stem = "Arrival"
+g_raw_server_stem = ""
 g_raw_server_proc = None   # subprocess.Popen handle (None if externally launched)
+g_force_map = False        # When True (--force-map), ignore UI room map dropdown overrides
+
+
+def detect_running_raw_server_stem() -> str:
+    """Return the map stem currently loaded by TheRawServer.exe (tracked or parsed from server_host.log)."""
+    global g_raw_server_stem, g_raw_server_proc
+    if g_raw_server_proc is not None and g_raw_server_proc.poll() is None and g_raw_server_stem:
+        return g_raw_server_stem
+    if os.path.exists(SERVER_HOST_LOG_PATH):
+        try:
+            with open(SERVER_HOST_LOG_PATH, "r", encoding="utf-8", errors="ignore") as f:
+                log_text = f.read()
+            import re as _re
+            matches = _re.findall(r"StartWorld\('([^']+)'\)\s*->\s*OK\?\s*OK", log_text)
+            if matches:
+                stem = matches[-1].replace("/", "\\")
+                for pfx in ("Game\\Worlds\\", "Worlds\\"):
+                    if stem.lower().startswith(pfx.lower()):
+                        stem = stem[len(pfx):]
+                stem = stem.replace(".World00p", "").replace(".world00p", "")
+                g_raw_server_stem = stem
+                return stem
+        except Exception:
+            pass
+    return g_raw_server_stem
 
 
 def restart_raw_server(map_stem: str) -> bool:
@@ -140,7 +209,11 @@ def restart_raw_server(map_stem: str) -> bool:
     cmd = [RAW_SERVER_EXE, "--map", map_stem,
            "--port", "27888", "--maxplayers", "16", "--mode", "tdm"]
     try:
-        g_raw_server_proc = subprocess.Popen(cmd, cwd=CLIENT_DIR)
+        g_raw_server_proc = subprocess.Popen(
+            cmd, cwd=CLIENT_DIR,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+        )
         g_raw_server_stem = map_stem
         print(f"[+] TheRawServer.exe reiniciado com --map {map_stem} (PID {g_raw_server_proc.pid})")
         return True
@@ -263,7 +336,9 @@ PACKET_CN_START_BUTTON = 0x220301
 PACKET_CQ_CHANGE_TEAM = 0x220311      # Send_CQ_ChangeTeam @ 0x1013B970
 PACKET_SA_CHANGE_TEAM = 0x220312      # CDispatch_NMatchup_NTeam_SA_Change     -> 0x10138B80
 PACKET_SN_CHANGE_TEAM = 0x220313      # CDispatch_NMatchup_NTeam_SN_Change     -> 0x10138CB0
-PACKET_CQ_START_GAME = 0x220314
+PACKET_CQ_TEAM_SWAP = 0x220314        # Send_CQ_TeamSwap ('<-> Team change' button @ 0x10136860)
+PACKET_SA_TEAM_SWAP = 0x220315        # CDispatch_NMatchup_NTeam_SA_TeamSwap   -> 0x10138C40
+PACKET_SN_TEAM_SWAP = 0x220316        # CDispatch_NMatchup_NTeam_SN_TeamSwap   -> 0x10138C60
 PACKET_CQ_CHANGE_LEADER = 0x220317    # HostDelegateBtnClick @ 0x101381A2
 PACKET_SN_CHANGE_LEADER = 0x220319    # CDispatch_NMatchup_NRoom_SN_ChangeLeader -> 0x101396C0
 PACKET_SN_USER_STATE = 0x220401       # CDispatch_NMatchup_NUser_SN_State      -> 0x10138D50
@@ -271,6 +346,8 @@ PACKET_CN_PLAY_READY_BUTTON = 0x222101 # ReadyBtnClick (non-leader) @ 0x1013B6E0
 PACKET_CN_PLAY_START_BUTTON = 0x222103 # ReadyBtnClick (leader F5 Basla) @ 0x1013B779
 PACKET_SN_BASE_ROOM_INFO = 0x222111   # CDispatch_NMatchup_NPlay_SN_BaseRoomInfo -> 0x10138BA0 -> ParseBaseRoomInfo@0x10070240
 PACKET_SN_BASE_USER_LIST = 0x222112   # CDispatch_NMatchup_NPlay_SN_BaseUserList -> 0x100CB7B0
+PACKET_CN_EXIT_BUTTON = 0x222131      # NPlay_CN_ExitButton (ESC -> Exit in-game)
+PACKET_SN_EXIT_BUTTON = 0x222132      # CDispatch_NMatchup_NPlay_SN_ExitButton   -> 0x10138BC0
 
 # Team indices written to SN_Info +0x6A/+0x6C/+0x6E (ParseRoomInfo 0x10072640 -> TeamMgr+0x30/+0x31/+0x32).
 # Every SN_UserList entry team MUST match one of these, or the client shows "Missing nTeamIndex error!".
@@ -511,11 +588,21 @@ def ensure_users_table_and_seed(db_path: str):
                 INSERT INTO users (username, nickname, rank_level, exp, gold, cash, kills, deaths, headshots, wins, losses)
                 VALUES ('gleidison', 'Gleidison', 58, 50000000, 9999999, 9999999, 2450, 180, 1620, 310, 15)
             """)
-            # Seed user_id=1 with default weapons (top 8 by damage)
-            c.execute("SELECT group_id FROM weapons ORDER BY damage DESC LIMIT 8")
-            weapon_ids = [row[0] for row in c.fetchall()]
-            for idx, gid in enumerate(weapon_ids):
-                c.execute("INSERT INTO user_inventory (user_id, item_group_id, slot_index) VALUES (1, ?, ?)", (gid, idx))
+        # Ensure user_loadout table exists and user_id=1 always has all starter items + default loadouts
+        c.execute("""
+            CREATE TABLE IF NOT EXISTS user_loadout (
+                user_id INTEGER,
+                team INTEGER,
+                slots_json TEXT NOT NULL,
+                PRIMARY KEY (user_id, team)
+            )
+        """)
+        for idx, gid in enumerate(STARTER_INVENTORY_GROUPS):
+            c.execute("INSERT OR IGNORE INTO user_inventory (user_id, item_group_id, slot_index) VALUES (1, ?, ?)", (gid, idx))
+        c.execute("INSERT OR IGNORE INTO user_loadout (user_id, team, slots_json) VALUES (1, 0, ?)",
+                  (json.dumps(DEFAULT_POLICE_SLOTS),))
+        c.execute("INSERT OR IGNORE INTO user_loadout (user_id, team, slots_json) VALUES (1, 1, ?)",
+                  (json.dumps(DEFAULT_GANGSTER_SLOTS),))
         conn.commit()
         conn.close()
     except Exception as e:
@@ -669,49 +756,208 @@ def process_buy_item(db_path: str, user_id: int, item_group_id: int, use_cash: b
         return {"success": False, "error_code": 99, "remaining_gold": 0, "remaining_cash": 0}
 
 
-def build_shop_item_list_hermit(session_id: int, user_id: int = 1, key_byte: int = 0x0F) -> bytes:
-    """
-    Extended SN_ItemList (0x210111) for shop mode — returns ALL items in user_inventory.
-    Same wire format as build_item_list_hermit() but pulls from user_inventory table.
-    Capped at 8 items per packet (TheRaw.exe recv buffer limit: 0x400 bytes).
-    """
+# Curated starter inventory (52 items) verified present in BOTH TotalItem.csv (ShopItemMgr [edi+0x30])
+# AND TheRaw.Gamdb00p (Arsenal/Weapons/Multiplayer & Character/PlayerPiece):
+#   - Default set (ChrDefaultSet.csv + DefaultItem.csv)
+#   - Primary Rifles / SMGs / Snipers (M4a1, M4a1-Gold, AK47, AK47-Gold, AWM300, AWM300-Gold, SVD, DSR-E1, AUG, SCAR, FAMAS, P90)
+#   - Secondary Pistols (G19C3, DE Crane, DE Crane-Gold, Colt Anaconda, Glock, M93R)
+#   - Melee (M9 Knife, Combat Knife, Hand Axe, HandAxe-Gold) & Grenades (M67, M67 mk2, Flash Bang)
+#   - All 4 Faction/Gender Operator Avatars & Costumes:
+#       Police Male (Igor, Lawrence, Baraz + GIGN/GM T-9), Police Female (Gloria + Tactical set),
+#       Gangster Male (Joan, Jackson, Besnik + Prisoner/Skull Mask), Gangster Female (Emilia + Chic set)
+STARTER_INVENTORY_GROUPS = [
+    # Defaults (ChrDefaultSet + DefaultItem)
+    1110099, 1140099, 1210099, 1310099, 1410099,
+    2111099, 2311002, 2411002, 2211002,
+    2113099, 2313002, 2413005, 2213002,
+    # Primary Weapons (Rifles, SMGs, Snipers)
+    1110035, 1110036, 1120006, 1120007, 1140018, 1140019,
+    1140014, 1140017, 1110026, 1110027, 1110049, 1150017,
+    # Secondary Pistols, Melee & Grenades
+    1210011, 1210012, 1210015, 1210017, 1210007,
+    1310008, 1320006, 1320007,
+    1410005, 1410008,
+    # Police Male & Female Operators + Costumes
+    2111004, 2111007, 2311001, 2411001, 2211001, 2621001,
+    2112001, 2312001, 2412001, 2222001,
+    # Gangster Male & Female Operators + Costumes
+    2113004, 2113007, 2313001, 2413001, 2213001, 2613003,
+    2114001, 2314001, 2414001, 2224001,
+]
+
+# Canonical 11-dword slot order shared by SN_SlotInfo (0x210113 @ 0x100312B0) and CQ_ChangePart (0x240107 @ 0x101551D6):
+#   [0]=Character(00_Avatar), [1]=Primary, [2]=Secondary, [3]=Melee, [4]=Grenade1,
+#   [5]=Hair, [6]=Body, [7]=Leg, [8]=Eye, [9]=Mask, [10]=Grenade2
+DEFAULT_POLICE_SLOTS   = [2111099, 1110099, 1210099, 1310099, 1410099, 0, 0, 0, 0, 0, 0]
+DEFAULT_GANGSTER_SLOTS = [2113099, 1120006, 1210099, 1310099, 1410099, 0, 0, 0, 0, 0, 0]
+
+
+def get_user_loadout(user_id: int = 1) -> tuple[list[int], list[int]]:
+    """Fetch (police_slots[11], gangster_slots[11]) for user_id from SQLite."""
     import sqlite3
-    gids = []
+    p_slots = list(DEFAULT_POLICE_SLOTS)
+    g_slots = list(DEFAULT_GANGSTER_SLOTS)
     if os.path.exists(DB_PATH):
         try:
             conn = sqlite3.connect(DB_PATH)
             c = conn.cursor()
-            c.execute("""
-                SELECT ui.item_group_id, ui.slot_index
-                FROM user_inventory ui
-                WHERE ui.user_id = ?
-                ORDER BY ui.slot_index ASC, ui.id ASC
-                LIMIT 8
-            """, (user_id,))
-            gids = [(int(row[0]), int(row[1])) for row in c.fetchall()]
+            c.execute("SELECT team, slots_json FROM user_loadout WHERE user_id = ?", (user_id,))
+            for team, sj in c.fetchall():
+                arr = json.loads(sj)
+                if isinstance(arr, list) and len(arr) >= 11:
+                    if int(team) == 0:
+                        p_slots = [int(x) for x in arr[:11]]
+                    elif int(team) == 1:
+                        g_slots = [int(x) for x in arr[:11]]
             conn.close()
         except Exception:
             pass
+    if not p_slots[0]:
+        p_slots[0] = 2111099
+    if not g_slots[0]:
+        g_slots[0] = 2113099
+    return p_slots, g_slots
 
-    if not gids:
-        # Fallback: load top 8 weapons by damage
-        if os.path.exists(DB_PATH):
+
+def save_user_loadout(user_id: int, police_slots: list[int], gangster_slots: list[int]) -> None:
+    """Persist 11-slot Police & Gangster loadouts to SQLite."""
+    import sqlite3
+    p_clean = [int(x) for x in (police_slots + [0] * 11)[:11]]
+    g_clean = [int(x) for x in (gangster_slots + [0] * 11)[:11]]
+    if not p_clean[0]:
+        p_clean[0] = 2111099
+    if not g_clean[0]:
+        g_clean[0] = 2113099
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute("INSERT OR REPLACE INTO user_loadout (user_id, team, slots_json) VALUES (?, 0, ?)",
+                  (user_id, json.dumps(p_clean)))
+        c.execute("INSERT OR REPLACE INTO user_loadout (user_id, team, slots_json) VALUES (?, 1, ?)",
+                  (user_id, json.dumps(g_clean)))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"[!] save_user_loadout error: {e}")
+
+
+def sync_active_loadout_ipc(user_id: int = 1, nickname: str = "Gleidison", team: int | None = None) -> dict:
+    """Write active_loadout.json so standalone TheRawServer.exe applies the exact equipped character & weapons in 3D."""
+    if team is None:
+        team = 0
+        if os.path.exists(ACTIVE_LOADOUT_PATH):
             try:
-                conn = sqlite3.connect(DB_PATH)
-                c = conn.cursor()
-                c.execute("SELECT group_id FROM weapons ORDER BY damage DESC LIMIT 8")
-                gids = [(int(row[0]), -1) for row in c.fetchall()]
-                conn.close()
+                with open(ACTIVE_LOADOUT_PATH, "r", encoding="utf-8") as f:
+                    team = int(json.load(f).get("team", 0))
             except Exception:
-                pass
-    if not gids:
-        gids = [(1110001, -1), (1120001, -1), (1130001, 0), (1140001, 1)]
+                team = 0
+    p_slots, g_slots = get_user_loadout(user_id)
+    data = {
+        "user_id": int(user_id),
+        "nickname": nickname,
+        "team": 1 if int(team) == 1 else 0,
+        "police_slots": p_slots,
+        "gangster_slots": g_slots,
+        "updated_at": time.time(),
+    }
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        tmp_path = ACTIVE_LOADOUT_PATH + ".tmp"
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        os.replace(tmp_path, ACTIVE_LOADOUT_PATH)
+    except Exception as e:
+        print(f"[!] sync_active_loadout_ipc error: {e}")
+    return data
 
-    count = min(len(gids), 8)
-    payload = bytearray(struct.pack("<BB", 0, count))
-    for idx, (gid, slot) in enumerate(gids[:count], start=1):
-        payload += struct.pack("<QBIIIHI", idx, 1, 100, 0, 0, 1, gid)
+
+def _load_user_inventory_gids(user_id: int = 1) -> list[int]:
+    """Return ordered distinct 7-digit ItemGroups owned by user_id (starter set + shop purchases)."""
+    import sqlite3
+    seen = set()
+    ordered = []
+    # Put currently equipped items first so single-packet refreshes always include active gear
+    p_slots, g_slots = get_user_loadout(user_id)
+    for gid in p_slots + g_slots:
+        if gid > 0 and gid not in seen:
+            seen.add(gid)
+            ordered.append(gid)
+    if os.path.exists(DB_PATH):
+        try:
+            conn = sqlite3.connect(DB_PATH)
+            c = conn.cursor()
+            c.execute("SELECT item_group_id FROM user_inventory WHERE user_id = ? ORDER BY id DESC", (user_id,))
+            for (gid,) in c.fetchall():
+                gid_i = int(gid)
+                if gid_i > 0 and gid_i not in seen:
+                    seen.add(gid_i)
+                    ordered.append(gid_i)
+            conn.close()
+        except Exception:
+            pass
+    for gid in STARTER_INVENTORY_GROUPS:
+        if gid not in seen:
+            seen.add(gid)
+            ordered.append(gid)
+    return ordered
+
+
+def _pack_sn_item_list_chunk(session_id: int, gids_chunk: list[int], page_idx: int = 0,
+                             uid_offset: int = 1, key_byte: int = 0x0F) -> bytes:
+    """
+    Pack one SN_ItemList (0x210111) packet (<= 35 items = 963B <= 0x400 recv buffer & <= 0x3EE BitStream).
+    Disassembled @ GameClient.dll 0x10031000..0x100310EC:
+      +0x00 uint32 item_group_id  -> MakeItemIndex(group_id, period) @ 0x100087D0 -> ShopItemMgr::FindItemByIndex
+      +0x04 uint32 period_minutes -> 0 selects permanent '%d%02d'(group_id, 0) clone inserted @ 0x101F7533!
+      +0x08 uint8  equip_active   -> [esi+0x166c] (1 = active/ready to equip immediately)
+      +0x09 uint32 f9c            -> [esi+0xf9c]  (durability/gauge = 100)
+      +0x0D uint32 fa0            -> [esi+0xfa0]  (0)
+      +0x11 uint32 fa4            -> [esi+0xfa4]  (0)
+      +0x15 uint16 fa8            -> [esi+0xfa8]  (count = 1)
+      +0x17 uint32 item_uid       -> [esi+0x15a8] (unique non-zero inventory UID)
+    Total entry size: 27 bytes (<IIBIIIHI).
+    """
+    chunk = gids_chunk[:35]
+    payload = bytearray(struct.pack("<BB", page_idx & 0xFF, len(chunk)))
+    for i, gid in enumerate(chunk):
+        uid = uid_offset + i
+        payload += struct.pack("<IIBIIIHI", int(gid), 0, 1, 100, 0, 0, 1, uid)
     return build_hermit_packet(PACKET_SN_ITEM_LIST, session_id, bytes(payload), key_byte)
+
+
+def build_shop_item_list_hermit(session_id: int, user_id: int = 1, key_byte: int = 0x0F) -> bytes:
+    """Single-packet SN_ItemList (up to 35 items, prioritizing equipped & newest purchases) for CQ_EquipOpen/Buy."""
+    gids = _load_user_inventory_gids(user_id)
+    return _pack_sn_item_list_chunk(session_id, gids[:35], page_idx=0, uid_offset=1, key_byte=key_byte)
+
+
+def build_item_list_packets_hermit(session_id: int, user_id: int = 1, key_byte: int = 0x0F) -> list[bytes]:
+    """Multi-page SN_ItemList (0x210111) packets (30 items/packet) delivering the full inventory on Login."""
+    gids = _load_user_inventory_gids(user_id)
+    pkts = []
+    page_size = 30
+    for page_idx, start in enumerate(range(0, len(gids), page_size)):
+        pkts.append(_pack_sn_item_list_chunk(
+            session_id, gids[start:start + page_size],
+            page_idx=page_idx, uid_offset=start + 1, key_byte=key_byte
+        ))
+    return pkts or [_pack_sn_item_list_chunk(session_id, STARTER_INVENTORY_GROUPS[:30], 0, 1, key_byte)]
+
+
+def build_slot_info_hermit(session_id: int, user_id: int = 1, slot_idx: int = 0, key_byte: int = 0x0F) -> bytes:
+    """
+    SN_SlotInfo / SN_PartList (0x210113): Handler @ GameClient.dll 0x100312B0.
+    Populates EquipMgr Police (g_pPlayerMgr+0x31C) and Gangster (g_pPlayerMgr+0x320) 11-slot arrays:
+      - Team 0 (Police):   11 uint32 ItemGroups at packet offset +0x14 (payload +4..+47)
+      - Team 1 (Gangster): 11 uint32 ItemGroups at packet offset +0x8C (payload +124..+167)
+    Total payload: 244 bytes (4 + 120 + 120).
+    """
+    p_slots, g_slots = get_user_loadout(user_id)
+    payload = bytearray(244)
+    payload[0] = slot_idx & 0xFF
+    struct.pack_into("<11I", payload, 4, *p_slots[:11])
+    struct.pack_into("<11I", payload, 124, *g_slots[:11])
+    return build_hermit_packet(PACKET_SN_SLOT_INFO, session_id, bytes(payload), key_byte)
 
 
 def build_user_score_hermit(session_id: int, user_data: dict, key_byte: int = 0x0F) -> bytes:
@@ -881,55 +1127,29 @@ def build_ranking_info_hermit(session_id: int, user_data: dict, key_byte: int = 
     struct.pack_into("<II", payload, 6, rank, exp)
     return build_hermit_packet(PACKET_SN_RANKING_INFO, session_id, bytes(payload), key_byte)
 
-def build_item_list_hermit(session_id: int, key_byte: int = 0x0F) -> bytes:
-    """
-    SN_ItemList (0x210111): Handler at 0x10031000 -> 0x10082B20.
-    - Offset 0x10 (payload +0): uint8 page_flag (0 = clear & populate)
-    - Offset 0x11 (payload +1): uint8 item_count
-    - Offset 0x12 (payload +2): 27-byte (0x1B) item entries: <QBIIIHI
-      (uint64 uid, uint8 flag, uint32 f9c, uint32 fa0, uint32 fa4, uint16 fa8, uint32 item_id)
-    """
-    import sqlite3
-    db_path = DB_PATH
-    gids = []
-    if os.path.exists(db_path):
-        try:
-            conn = sqlite3.connect(db_path)
-            c = conn.cursor()
-            c.execute("SELECT group_id FROM weapons ORDER BY damage DESC LIMIT 32")
-            gids = [int(row[0]) for row in c.fetchall() if row[0] is not None]
-            conn.close()
-        except Exception:
-            pass
-
-    if not gids:
-        gids = [1110001, 1120001, 1130001, 1140001]
-
-    # Keep SN_ItemList compact (<= 8 items = 234B) so it never fragments TheRaw.exe's 0x400-byte recv buffer
-    count = min(len(gids), 8)
-    payload = bytearray(struct.pack("<BB", 0, count))
-    for idx, gid in enumerate(gids[:count], start=1):
-        # 27 bytes: uid(Q=8) + flag(B=1) + f9c(I=4) + fa0(I=4) + fa4(I=4) + fa8(H=2) + item_id(I=4) = 27B
-        payload += struct.pack("<QBIIIHI", idx, 1, 100, 0, 0, 1, gid)
-    return build_hermit_packet(PACKET_SN_ITEM_LIST, session_id, bytes(payload), key_byte)
+def build_item_list_hermit(session_id: int, user_id: int = 1, key_byte: int = 0x0F) -> bytes:
+    """Single-packet SN_ItemList (0x210111) wrapper for backward compatibility."""
+    return build_item_list_packets_hermit(session_id, user_id=user_id, key_byte=key_byte)[0]
 
 def build_record_hermit(session_id: int, user_data: dict, key_byte: int = 0x0F) -> bytes:
     """
-    SN_Record (0x210103): Handler at 0x10031140 -> 0x100836E0.
-    Reads user combat and economy stats up to packet offset 0xD6 (payload +198).
+    SN_Record (0x210103): Handler at 0x10031140.
+      - packet + 0xCA..0xD1 (payload + 0xBA): uint64 Gold64 -> [user + 0x78..0x7F]
+      - packet + 0xD2..0xD9 (payload + 0xC2): uint64 Cash64 -> [user + 0x80..0x87]
+      - invokes RefreshCurrencyUI (0x10157760 -> _i64toa).
     """
     kills = user_data.get("kills", 2450)
     deaths = user_data.get("deaths", 180)
     headshots = user_data.get("headshots", 1620)
     wins = user_data.get("wins", 310)
     losses = user_data.get("losses", 15)
-    gold = user_data.get("gold", 9999999)
-    cash = user_data.get("cash", 9999999)
+    gold = int(user_data.get("gold", 9999999))
+    cash = int(user_data.get("cash", 9999999))
     exp = user_data.get("exp", 50000000)
 
     payload = bytearray(224)
-    # Populate core stats across the record block read by 0x100836E0
-    struct.pack_into("<IIIIIIII", payload, 0, wins, losses, kills, deaths, headshots, gold, cash, exp)
+    struct.pack_into("<IIIIIIII", payload, 0, wins, losses, kills, deaths, headshots, gold & 0xFFFFFFFF, cash & 0xFFFFFFFF, exp)
+    struct.pack_into("<QQ", payload, 0xBA, max(0, gold), max(0, cash))
     return build_hermit_packet(PACKET_SN_RECORD, session_id, bytes(payload), key_byte)
 
 def build_lock_end_hermit(session_id: int, key_byte: int = 0x0F) -> bytes:
@@ -1100,6 +1320,9 @@ def build_room_info_hermit(session_id: int, room_id: int = 1, room_name: str = "
     payload[29 : 29 + len(rname_b)] = rname_b
     half_slots = max(1, (max_players & 0xFF) // 2)
     struct.pack_into("<HHHHHH", payload, 90, ROOM_TEAM_A, ROOM_TEAM_B, ROOM_TEAM_OBSERVER, half_slots, half_slots, 0)
+    # Offset 0xCB (payload +187 = 0xBB): uint32 DetailInfo map_id (ParseRoomInfo @ 0x100726DD -> [room+0x40])
+    # Offset 0xCF (payload +191 = 0xBF): uint32 kill_limit/goal (100 kills)
+    struct.pack_into("<II", payload, 0xBB, int(map_id) & 0xFFFFFFFF, 100)
     return build_hermit_packet(PACKET_SN_ROOM_INFO, session_id, bytes(payload), key_byte)
 
 def build_room_user_list_hermit(session_id: int, users: list, key_byte: int = 0x0F) -> bytes:
@@ -1169,17 +1392,18 @@ def build_change_team_hermit(session_id: int, user_id: int, new_team: int, key_b
 
 def build_equip_open_hermit(session_id: int, gold: int = 9999999, cash: int = 999999, target_mode: int = 1, key_byte: int = 0x0F) -> bytes:
     """
-    NEquipment_SA_Open (0x240102): 0x10031770.
-    - Offset 0x10 (payload +0): uint16 origin (0)
-    - Offset 0x12 (payload +2): uint32 error_code (0)
-    - Offset 0x16 (payload +6): uint32 gold ([user + 0x80])
-    - Offset 0x1A (payload +10): uint32 cash ([user + 0x84])
+    NEquipment_SA_Open (0x240102): Disassembled @ GameClient.dll 0x10031770..0x100317D8.
+    - Offset 0x10 (payload +0):  uint16 origin (0)
+    - Offset 0x12 (payload +2):  uint32 error_code (0)
+    - Offset 0x16 (payload +6):  uint64 cash64 ([user + 0x80..0x87], formatted via _i64toa @ 0x10157791)
     - Offset 0x1E (payload +14): uint32 target_mode (1=Inven Weapons, 2=Inven Char, 3=Inven Items -> ChangeScene(4);
       4=Shop -> ChangeScene(5); 5=LuckyShop -> ChangeScene(13)).
+    (Note: Gold64 at [user + 0x78..0x7F] is populated by SN_Record 0x210103 at payload +0xBA.)
     """
+    _ = gold
     if target_mode not in (1, 2, 3, 4, 5):
         target_mode = 1
-    payload = struct.pack("<HIIII", 0, 0, gold & 0xFFFFFFFF, cash & 0xFFFFFFFF, target_mode)
+    payload = struct.pack("<HIQI", 0, 0, max(0, int(cash)), target_mode)
     return build_hermit_packet(PACKET_SA_EQUIP_OPEN, session_id, payload, key_byte)
 
 def build_base_room_info_hermit(session_id: int, room_id: int = 1, key_byte: int = 0x0F) -> bytes:
@@ -1228,8 +1452,11 @@ def build_base_user_list_hermit(session_id: int, users: list, key_byte: int = 0x
         # Embed avatar HRECORD in the NetClientData section of the entry.
         # Police (teamIdx=0): HRECORD at entry offset 0x70 (= 0x04 + 0x6C + 0*0x48)
         # Gangster (teamIdx=1): HRECORD at entry offset 0xB8 (= 0x04 + 0x6C + 1*0x48)
-        police_hrecord   = GADB_HRECORDS.get("police_male", 0)
-        gangster_hrecord = GADB_HRECORDS.get("gangster_male", 0)
+        p_slots, g_slots = get_user_loadout(int(u.get("user_id", 1)))
+        pol_key = "police_female" if (p_slots[0] // 1000 == 2112) else "police_male"
+        gng_key = "gangster_female" if (g_slots[0] // 1000 == 2114) else "gangster_male"
+        police_hrecord   = GADB_HRECORDS.get(pol_key, 0) or GADB_HRECORDS.get("police_male", 0)
+        gangster_hrecord = GADB_HRECORDS.get(gng_key, 0) or GADB_HRECORDS.get("gangster_male", 0)
         if police_hrecord:
             struct.pack_into("<I", entry, 0x70, police_hrecord)
         if gangster_hrecord:
@@ -1451,10 +1678,15 @@ class HermitClientSession:
             self.send_pkt(rinfo)
             print(f"[+] Dispatched SN_RankingInfo 0x210105 (Rank {user_data['rank']}, Exp {user_data['exp']:,})!")
 
-            # 4. Dispatch Item List (0x210111: 27-byte item entries from s2rebirth.db)
-            ilist = build_item_list_hermit(self.session_id, key_byte=self.key_byte)
-            self.send_pkt(ilist)
-            print(f"[+] Dispatched SN_ItemList 0x210111 ({len(ilist)} bytes, 27B/item)!")
+            # 4. Dispatch Item List (0x210111: multi-page <IIBIIIHI 27B/item) + Slot/Part List (0x210113: equipped Police & Gangster sets)
+            uid_db = int(user_data.get("id", 1))
+            ilist_pkts = build_item_list_packets_hermit(self.session_id, user_id=uid_db, key_byte=self.key_byte)
+            for ipkt in ilist_pkts:
+                self.send_pkt(ipkt)
+            slist_eq = build_slot_info_hermit(self.session_id, user_id=uid_db, slot_idx=0, key_byte=self.key_byte)
+            self.send_pkt(slist_eq)
+            sync_active_loadout_ipc(user_id=uid_db, nickname=user_data.get("nickname", "Gleidison"), team=None)
+            print(f"[+] Dispatched {len(ilist_pkts)}x SN_ItemList 0x210111 (<IIBIIIHI) + SN_SlotInfo 0x210113 (equipped Police & Gangster loadouts)!")
 
             # 5. Dispatch Record Stats (0x210103: 224-byte stats block)
             rec = build_record_hermit(self.session_id, user_data, key_byte=self.key_byte)
@@ -1511,6 +1743,12 @@ class HermitClientSession:
             self.send_pkt(rlist)
             print(f"[+] Dispatched SA_EnterUser 0x220112 (Channel {channel_id}) + SN_RoomList 0x220204!")
 
+        # 6b. CQ_LeaveChannel (0x220114, Back button in Lobby) -> SA_LeaveChannel (0x220115) + SN_ChannelList (0x220102)
+        elif pkt_id == 0x220114:
+            self.send_pkt(build_hermit_packet(0x220115, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
+            self.send_pkt(build_channel_list_hermit(self.session_id, key_byte=self.key_byte))
+            print(f"[+] CQ_LeaveChannel (0x220114) -> Dispatched SA_LeaveChannel (0x220115) + SN_ChannelList (0x220102)!")
+
         # CQ_RoomList (0x220103) -> SN_RoomList (0x220204) [Lobby Browser]
         elif pkt_id == PACKET_CQ_ROOM_LIST:
             print(f"[+] CQ_RoomList (0x220103) received! Sending available rooms...")
@@ -1520,45 +1758,39 @@ class HermitClientSession:
 
         # 7. CQ_CreateRoom (0x220201) -> SA_CreateRoom (0x220202) + SN_Info (0x220203 -> ChangeScene(3) CRoomScene!)
         elif pkt_id == PACKET_CQ_CREATE_ROOM:
-            # Log hex to discover map field offset (useful for future protocol mapping)
             print(f"    [DBG] CQ_CreateRoom raw [{len(plain_packet)}B]: {plain_packet[:80].hex(' ')}")
             req_name = "Sala1"
             req_mode = 2
             req_max = 16
-            # Try to extract selected map: uint32 LE at offset +18 (empirical; adjust from DBG log if wrong)
-            req_map_id = 0
-            if len(plain_packet) >= 22:
-                req_map_id = struct.unpack_from("<I", plain_packet, 18)[0]
-            if req_map_id in MAP_ID_TO_STEM:
-                selected_stem = MAP_ID_TO_STEM[req_map_id]
+            # CQ_CreateRoom @ 0x10131F70 stores uint16 LE DetailInfo map_id at packet offset +18 (0x12);
+            # offset +20 (0x14) is uint16 time_limit (e.g. 20 min = 0x0014).
+            req_map_id16 = struct.unpack_from("<H", plain_packet, 18)[0] if len(plain_packet) >= 20 else 0
+            req_map_id32 = struct.unpack_from("<I", plain_packet, 18)[0] if len(plain_packet) >= 22 else 0
+            cand_id = req_map_id16 if req_map_id16 in MAP_ID_TO_STEM else (req_map_id32 if req_map_id32 in MAP_ID_TO_STEM else 0)
+            if cand_id and not g_force_map:
+                selected_stem = MAP_ID_TO_STEM[cand_id]
                 self.active_map = f"{selected_stem}.World00p"
-                if selected_stem in MAP_KNOWN_CRASHERS:
-                    print(f"    [WARN] map_id={req_map_id} → {selected_stem} está em MAP_KNOWN_CRASHERS (GameClient.dll crash: toupper_l/Controller class). Use Arrival para teste seguro.")
-                else:
-                    print(f"    [DBG] map_id={req_map_id} → {self.active_map}")
+                print(f"    [DBG] map_id={cand_id} → {self.active_map}")
+            elif g_force_map:
+                print(f"    [DBG] --force-map active → keeping {self.active_map} (client sent map_id={req_map_id16})")
             else:
-                # Try uint16 at offset +18 (alternative layout)
-                if len(plain_packet) >= 20:
-                    req_map_id16 = struct.unpack_from("<H", plain_packet, 18)[0]
-                    if req_map_id16 in MAP_ID_TO_STEM:
-                        selected_stem = MAP_ID_TO_STEM[req_map_id16]
-                        self.active_map = f"{selected_stem}.World00p"
-                        if selected_stem in MAP_KNOWN_CRASHERS:
-                            print(f"    [WARN] map_id16={req_map_id16} → {selected_stem} está em MAP_KNOWN_CRASHERS (GameClient.dll crash).")
-                        else:
-                            print(f"    [DBG] map_id16={req_map_id16} → {self.active_map}")
-                    else:
-                        print(f"    [DBG] map_id={req_map_id}/map_id16={req_map_id16} não mapeado → usando {self.active_map}")
+                print(f"    [DBG] map_id16={req_map_id16} unmapped → keeping {self.active_map}")
             if len(plain_packet) >= 40:
                 req_mode = plain_packet[16] if plain_packet[16] in (2, 3, 6) else 2
                 req_max = plain_packet[17] if 2 <= plain_packet[17] <= 16 else 16
                 raw_rn = plain_packet[34:66].split(b"\x00")[0].decode("utf-8", errors="ignore").strip()
                 if raw_rn:
                     req_name = raw_rn
-            print(f"[+] CQ_CreateRoom (0x220201) received! Creating Match Room '{req_name}' (mode={req_mode}, max={req_max})...")
+            cur_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
+            room_map_id = cand_id if (cand_id and not g_force_map) else STEM_TO_MAP_ID.get(cur_stem.lower(), 10057)
+            print(f"[+] CQ_CreateRoom (0x220201) received! Creating Match Room '{req_name}' (mode={req_mode}, max={req_max}, map={self.active_map} [id={room_map_id}])...")
+            self.room_name = req_name
+            self.room_mode = req_mode
+            self.room_max = req_max
+            self.room_map_id = room_map_id
             resp = build_create_room_response(self.session_id, room_id=1, room_name=req_name, key_byte=self.key_byte)
             self.send_pkt(resp)
-            rinfo = build_room_info_hermit(self.session_id, room_id=1, room_name=req_name, max_players=req_max, mode=req_mode, key_byte=self.key_byte)
+            rinfo = build_room_info_hermit(self.session_id, room_id=1, room_name=req_name, map_id=room_map_id, max_players=req_max, mode=req_mode, key_byte=self.key_byte)
             self.send_pkt(rinfo, pause=0.4)
             # Populate wait-room slot 0 with the local player (state=1 Waiting, rank from DB) and make him leader (F5 Basla enabled).
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
@@ -1630,16 +1862,24 @@ class HermitClientSession:
             self.send_pkt(build_room_list_hermit(self.session_id, key_byte=self.key_byte))
             print(f"[+] Dispatched SA_LeaveUser (0x220235) + SN_LeaveUser (0x220236) + SN_RoomList (0x220204)!")
 
-        # 7e. CQ_ChangeTeam (0x220311, Red/Blue button @ 0x1013B970) -> SA_Change (0x220312) + SN_Change (0x220313)
-        elif pkt_id == PACKET_CQ_CHANGE_TEAM:
-            new_team = struct.unpack_from("<H", plain_packet, 16)[0] if len(plain_packet) >= 18 else ROOM_TEAM_B
-            if new_team not in (ROOM_TEAM_A, ROOM_TEAM_B, ROOM_TEAM_OBSERVER):
-                new_team = ROOM_TEAM_B
+        # 7e. CQ_ChangeTeam (0x220311) / CQ_TeamSwap (0x220314, '<-> Team change' button @ 0x10136860)
+        elif pkt_id in (PACKET_CQ_CHANGE_TEAM, PACKET_CQ_TEAM_SWAP):
+            cur_team = self.room_users[0].get("team", ROOM_TEAM_A) if self.room_users else ROOM_TEAM_A
+            if pkt_id == PACKET_CQ_TEAM_SWAP:
+                new_team = ROOM_TEAM_B if cur_team == ROOM_TEAM_A else ROOM_TEAM_A
+            else:
+                new_team = struct.unpack_from("<H", plain_packet, 16)[0] if len(plain_packet) >= 18 else ROOM_TEAM_B
+                if new_team not in (ROOM_TEAM_A, ROOM_TEAM_B, ROOM_TEAM_OBSERVER):
+                    new_team = ROOM_TEAM_B
             if self.room_users:
                 self.room_users[0]["team"] = new_team
-            self.send_pkt(build_hermit_packet(PACKET_SA_CHANGE_TEAM, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
+            uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
+            nick_db = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
+            sync_active_loadout_ipc(user_id=uid_db, nickname=nick_db, team=new_team)
+            ack_op = PACKET_SA_TEAM_SWAP if pkt_id == PACKET_CQ_TEAM_SWAP else PACKET_SA_CHANGE_TEAM
+            self.send_pkt(build_hermit_packet(ack_op, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
             self.send_pkt(build_change_team_hermit(self.session_id, user_id=1, new_team=new_team, key_byte=self.key_byte))
-            print(f"[+] CQ_ChangeTeam (0x220311) -> Dispatched SA_Change (0x220312) + SN_Change (0x220313, user=1 team={new_team})!")
+            print(f"[+] TeamSwitch (0x{pkt_id:X}) -> Dispatched SA (0x{ack_op:X}) + SN_Change (0x220313, user=1 team={new_team})!")
 
         # 7f. CQ_ChangeLeader (0x220317, Delegate Host @ 0x101381A2) -> SN_ChangeLeader (0x220319)
         elif pkt_id == PACKET_CQ_CHANGE_LEADER:
@@ -1650,6 +1890,13 @@ class HermitClientSession:
         # 7g. CQ_ChangeMapInfo (0x220221) / CQ_ChangeBoundary (0x220211) / CQ_ChangeOption (0x220215) / CQ_ChangeName (0x220218)
         elif pkt_id == PACKET_CQ_CHANGE_MAP_INFO:
             req_body = plain_packet[16:30].ljust(14, b"\x00")
+            # CQ_ChangeMapInfo @ 0x1013B812 stores uint16 LE DetailInfo map_id at packet offset +17 (0x11)
+            chg_map_id = struct.unpack_from("<H", plain_packet, 17)[0] if len(plain_packet) >= 19 else 0
+            if chg_map_id in MAP_ID_TO_STEM and not g_force_map:
+                selected_stem = MAP_ID_TO_STEM[chg_map_id]
+                self.active_map = f"{selected_stem}.World00p"
+                self.room_map_id = chg_map_id
+                print(f"    [DBG] CQ_ChangeMapInfo map_id={chg_map_id} → {self.active_map}")
             self.send_pkt(build_hermit_packet(PACKET_SA_CHANGE_MAP_INFO, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
             self.send_pkt(build_hermit_packet(PACKET_SN_CHANGE_MAP_INFO, self.session_id, req_body, self.key_byte))
             print(f"[+] CQ_ChangeMapInfo (0x220221) -> Dispatched SA_ChangeMapInfo (0x220222) + SN_ChangeMapInfo (0x220223)!")
@@ -1682,7 +1929,7 @@ class HermitClientSession:
             self.send_pkt(build_user_state_hermit(self.session_id, user_id=1, state=new_state, key_byte=self.key_byte))
             print(f"[+] CN_PlayReadyButton (0x222101) -> Dispatched SN_UserState (0x220401, user=1 state={new_state})!")
 
-        # 8. CN_PlayStartButton (0x222103, F5 Basla @ 0x1013B779) / CN_StartButton (0x220301) / CQ_StartGame (0x220314)
+        # 8. CN_PlayStartButton (0x222103, F5 Basla @ 0x1013B779) / CN_StartButton (0x220301)
         # Verified in GameClient.dll assembly:
         #   - SN_BaseRoomInfo (0x222111 @ 0x10138BA0 -> 0x10070240) populates TeamMgr[+0x30/+0x31/+0x32] via RoomMgr.
         #   - SN_BaseUserList (0x222112 @ 0x100CB7B0) populates BattleUserMgr ([0x10515708+0x84]) used in OnEnterWorld.
@@ -1690,7 +1937,7 @@ class HermitClientSession:
         #     exactly, so HUD::CUserInfo::GetMyInfo() (0x1018E180) returns non-NULL and unlocks Render/InGameLoad.
         #   - SN_HostConnect  (0x420303 @ 0x10138EE0) reads TeamMgr[+0x30] at 0x10138FA1 and calls StartGameAsClient.
         #   - SN_BattleStart  (0x420310 @ 0x10138B60) is a NO-OP (ret 4), kept for protocol completeness.
-        elif pkt_id in (PACKET_CN_PLAY_START_BUTTON, PACKET_CN_START_BUTTON, PACKET_CQ_START_GAME):
+        elif pkt_id in (PACKET_CN_PLAY_START_BUTTON, PACKET_CN_START_BUTTON):
             print(f"[+] F5/StartButton (0x{pkt_id:X}) — disparando sequencia de batalha...")
             # Reset per-match progression counters for kills/deaths/headshots tracking
             self.match_kills = 0
@@ -1699,19 +1946,22 @@ class HermitClientSession:
             self.match_map = self.active_map
             # Restart TheRawServer.exe if the selected map differs from the one currently loaded
             new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
-            if new_stem.lower() != g_raw_server_stem.lower():
-                print(f"[+] Mapa mudou: '{g_raw_server_stem}' → '{new_stem}'. Reiniciando TheRawServer.exe...")
+            cur_srv_stem = detect_running_raw_server_stem()
+            if new_stem.lower() != cur_srv_stem.lower():
+                print(f"[+] Mapa mudou: '{cur_srv_stem}' → '{new_stem}'. Reiniciando TheRawServer.exe...")
                 if restart_raw_server(new_stem):
                     time.sleep(2.5)  # Aguarda servidor carregar o mapa
             # Guarantee local player entry is always present in SN_BaseUserList even if room was not explicitly created.
             # Nickname MUST match the authenticated SN_UserInfo nickname to satisfy HUD::CUserInfo::GetMyInfo() (0x1018E180).
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
             rank = int(self.user_data.get("rank", 58)) if self.user_data else 58
+            uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
             if not self.room_users:
                 self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": ROOM_TEAM_A, "state": 1}]
             # Ensure slot 0 always carries the authenticated nickname (guard against stale bot nickname in slot 0)
             self.room_users[0]["nickname"] = nick
             users = self.room_users
+            sync_active_loadout_ipc(user_id=uid_db, nickname=nick, team=users[0].get("team", ROOM_TEAM_A))
             # Verify TheRawServer.exe UDP 27888 is reachable before sending SN_HostConnect.
             # If the port isn't bound yet, wait up to 5s for it to come up.
             udp_ready = False
@@ -1754,11 +2004,12 @@ class HermitClientSession:
             resp = build_equip_open_hermit(self.session_id, gold=gold, cash=cash, target_mode=req_mode, key_byte=self.key_byte)
             self.send_pkt(resp)
             print(f"[+] CQ_EquipOpen (0x240101, mode={req_mode}) -> Dispatched SA_EquipOpen (0x240102, gold={gold}, cash={cash})!")
-            # After SA_EquipOpen, re-send the user's item list so the shop/inventory UI populates
+            # After SA_EquipOpen, re-send all pages of SN_ItemList so all weapons, operators & costumes populate
             user_id = int(self.user_data.get("id", 1)) if self.user_data else 1
-            ilist = build_shop_item_list_hermit(self.session_id, user_id=user_id, key_byte=self.key_byte)
-            self.send_pkt(ilist)
-            print(f"[+] -> Also dispatched SN_ItemList (0x210111) for shop/inventory mode={req_mode} (user_id={user_id})!")
+            ilist_pkts = build_item_list_packets_hermit(self.session_id, user_id=user_id, key_byte=self.key_byte)
+            for ipkt in ilist_pkts:
+                self.send_pkt(ipkt)
+            print(f"[+] -> Also dispatched {len(ilist_pkts)}x SN_ItemList (0x210111) for shop/inventory mode={req_mode} (user_id={user_id})!")
 
         # 8c. CQ_EquipClose (0x240103) -> SA_EquipClose (0x240104 @ 0x10031890 -> ChangeScene(3) or ChangeScene(2))
         elif pkt_id == PACKET_CQ_EQUIP_CLOSE:
@@ -1766,8 +2017,18 @@ class HermitClientSession:
             self.send_pkt(resp)
             print(f"[+] CQ_EquipClose (0x240103) -> Dispatched SA_EquipClose (0x240104)!")
 
-        # 8d. CQ_ChangePart (0x240107) -> SA_ChangePart (0x240108 @ 0x10030F80)
+        # 8d. CQ_ChangePart (0x240107 @ 0x101551D6, 104B = 16B hdr + 22 uint32 ItemGroups) -> SA_ChangePart (0x240108 @ 0x10030F80)
         elif pkt_id == PACKET_CQ_CHANGE_PART:
+            uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
+            nick_db = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
+            cur_team = self.room_users[0].get("team", ROOM_TEAM_A) if self.room_users else ROOM_TEAM_A
+            if len(plain_packet) >= 104:
+                all_slots = list(struct.unpack_from("<22I", plain_packet, 16))
+                p_slots = all_slots[:11]
+                g_slots = all_slots[11:22]
+                save_user_loadout(uid_db, p_slots, g_slots)
+                sync_active_loadout_ipc(user_id=uid_db, nickname=nick_db, team=cur_team)
+                print(f"[+] CQ_ChangePart (0x240107) saved -> Police={p_slots[:5]} Gangster={g_slots[:5]}!")
             resp = build_hermit_packet(PACKET_SA_CHANGE_PART, self.session_id, struct.pack("<HI", 0, 0), self.key_byte)
             self.send_pkt(resp)
             print(f"[+] CQ_ChangePart (0x240107) -> Dispatched SA_ChangePart (0x240108)!")
@@ -1804,20 +2065,47 @@ class HermitClientSession:
             print(f"[+] Buy Item (0x{pkt_id:X}, group_id={item_group_id}) -> 0x{resp_op:X} "
                   f"(err={error_code}, gold={gold}, cash={cash})!")
             if purchase_result["success"]:
-                # Re-send updated item list so inventory UI reflects the new purchase
-                ilist = build_shop_item_list_hermit(self.session_id, user_id=user_id, key_byte=self.key_byte)
-                self.send_pkt(ilist)
-                print(f"[+] -> Purchase OK (item {item_group_id} added to inventory). Re-sent SN_ItemList!")
+                # Re-send full multi-page item list so inventory UI reflects the new purchase without truncating tail items
+                for ipkt in build_item_list_packets_hermit(self.session_id, user_id=user_id, key_byte=self.key_byte):
+                    self.send_pkt(ipkt)
+                print(f"[+] -> Purchase OK (item {item_group_id} added to inventory). Re-sent full SN_ItemList!")
 
-        # 8d. NPlay_CN_ExitButton (0x222131, ESC -> Exit in-game) -> NPlay_SN_ExitButton (0x222132 @ 0x10138BC0)
-        elif pkt_id == 0x222131:
-            self.send_pkt(build_hermit_packet(0x222132, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
-            print("[+] NPlay_CN_ExitButton (0x222131) -> Dispatched NPlay_SN_ExitButton (0x222132, ok=0)!")
+        # 8g. NPlay_CN_ExitButton (0x222131, ESC -> Exit in-game) -> NPlay_SN_ExitButton (0x222132 @ 0x10138BC0)
+        #     Followed after 0.4s (after 0x10138BC0 verifies IsConnected()==true and tears down 3D UDP)
+        #     by SN_Info (0x220203 -> ChangeScene(3)) + SN_UserList + SN_ChangeLeader so UI returns to Wait Room.
+        elif pkt_id == PACKET_CN_EXIT_BUTTON:
+            self.send_pkt(build_hermit_packet(PACKET_SN_EXIT_BUTTON, self.session_id, struct.pack("<HI", 0, 0), self.key_byte), pause=0.4)
+            nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
+            rank = int(self.user_data.get("rank", 58)) if self.user_data else 58
+            if not self.room_users:
+                self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": ROOM_TEAM_A, "state": 1}]
+            rname = getattr(self, "room_name", "Arrival 8v8")
+            rmax = getattr(self, "room_max", 16)
+            rmode = getattr(self, "room_mode", 2)
+            rmapid = getattr(self, "room_map_id", 10057)
+            self.send_pkt(build_room_info_hermit(self.session_id, room_id=1, room_name=rname, map_id=rmapid, max_players=rmax, mode=rmode, key_byte=self.key_byte), pause=0.2)
+            self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
+            self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
+            print(f"[+] NPlay_CN_ExitButton (0x222131) -> Dispatched NPlay_SN_ExitButton (0x222132) + WaitRoom Scene[3] ('{rname}')!")
 
-        # 9. CQ_Chat (0x210151) -> Slash Command Processor (/map, /bots, /give, /mmr, /loadout, /clan) + SN_Chat (0x210152)
+        # 9. CQ_Chat (0x210151) -> Slash Command Processor (/inven, /chars, /shop, /map, /bots, /give, /mmr, /loadout, /clan) + SN_Chat (0x210152)
         elif pkt_id == PACKET_CQ_CHAT:
             raw_msg = plain_packet[16:].split(b"\x00")[0].decode("utf-8", errors="ignore").strip() or "/help"
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
+            low_cmd = raw_msg.lower()
+            if low_cmd in ("/inven", "/chars", "/shop"):
+                eq_mode = 1 if low_cmd == "/inven" else (2 if low_cmd == "/chars" else 4)
+                uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
+                gold = int(self.user_data.get("gold", 9999999)) if self.user_data else 9999999
+                cash = int(self.user_data.get("cash", 999999)) if self.user_data else 999999
+                self.send_pkt(build_equip_open_hermit(self.session_id, gold=gold, cash=cash, target_mode=eq_mode, key_byte=self.key_byte))
+                self.send_pkt(build_shop_item_list_hermit(self.session_id, user_id=uid_db, key_byte=self.key_byte))
+                print(f"[+] Chat '{raw_msg}' -> Dispatched SA_EquipOpen (0x240102, mode={eq_mode}) + SN_ItemList!")
+                return
+            elif low_cmd == "/lobby":
+                self.send_pkt(build_hermit_packet(PACKET_SA_EQUIP_CLOSE, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
+                print(f"[+] Chat '/lobby' -> Dispatched SA_EquipClose (0x240104)!")
+                return
             try:
                 if self.lobby_ext is None:
                     from d187_lobby_extensions import LobbyExtensionService
@@ -1925,9 +2213,8 @@ class HermitClientSession:
             slot_idx = plain_packet[16] if len(plain_packet) > 16 else 0
             if self.lobby_ext is not None:
                 self.lobby_ext.active_slot = max(0, min(2, slot_idx))
-            slot_payload = bytearray(244)
-            struct.pack_into("<B", slot_payload, 0, slot_idx)
-            resp = build_hermit_packet(PACKET_SN_SLOT_INFO, self.session_id, bytes(slot_payload), self.key_byte)
+            uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
+            resp = build_slot_info_hermit(self.session_id, user_id=uid_db, slot_idx=slot_idx, key_byte=self.key_byte)
             self.send_pkt(resp)
             print(f"[+] Processed CQ_EquipSlot (Slot {slot_idx}) -> Dispatched SN_SlotInfo (0x210113)!")
 
@@ -2041,15 +2328,19 @@ def start_udp_listener(port=12000):
             break
 
 def main():
+    global g_force_map
     import argparse
     parser = argparse.ArgumentParser(description="District 187 Hermit Protocol Dedicated Server")
     parser.add_argument("--port", type=int, default=12000, help="Server port (default: 12000)")
     parser.add_argument("--map", default="Arrival.World00p", help="Active battle map (default: Arrival.World00p)")
+    parser.add_argument("--force-map", action="store_true", help="Lock active map to --map (ignore CreateRoom UI dropdown)")
     args = parser.parse_args()
+    g_force_map = bool(args.force_map)
 
-    # Ensure users, user_inventory, and match_results tables exist in s2rebirth.db
+    # Ensure users, user_inventory, user_loadout, and match_results tables exist in s2rebirth.db
     ensure_users_table_and_seed(DB_PATH)
-    print(f"[+] DB schema verified (users / user_inventory / match_results): {DB_PATH}")
+    sync_active_loadout_ipc(user_id=1, nickname="Gleidison", team=0)
+    print(f"[+] DB schema verified (users / user_inventory / user_loadout / match_results): {DB_PATH}")
 
     active_map = args.map if args.map.endswith(".World00p") else f"{args.map}.World00p"
     udp_thread = threading.Thread(target=start_udp_listener, args=(args.port,), daemon=True)
