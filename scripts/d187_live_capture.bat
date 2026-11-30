@@ -67,7 +67,7 @@ pktmon filter remove >nul 2>&1
 
 REM ---- 4) Add filter pelo IP alvo ----
 echo [2/5] Adicionando filtro para %TARGET_IP%...
-pktmon filter add "D187_Live" -i %TARGET_IP%
+pktmon filter add "D187_Live" -i %TARGET_IP% -p 6
 if %errorlevel% neq 0 (
     echo [ERRO] Falha ao adicionar filtro pktmon.
     pause
@@ -76,7 +76,7 @@ if %errorlevel% neq 0 (
 
 REM ---- 5) Start capture ----
 echo [3/5] Iniciando captura em ETL...
-pktmon start --capture --pkt-size 0 --file-name "%ETL_FILE%" --file-size 512 --comp nics
+pktmon start --capture --pkt-size 0 --file-name "%ETL_FILE%" --file-size 512 --comp all --flags 0x1F
 if %errorlevel% neq 0 (
     echo [ERRO] Falha ao iniciar pktmon.
     pktmon filter remove >nul 2>&1
