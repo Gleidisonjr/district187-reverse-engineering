@@ -1,0 +1,188 @@
+{
+  "total": 6,
+  "passed": 6,
+  "all_passed": true,
+  "results": [
+    {
+      "passed": true,
+      "map": "Arrival",
+      "loadout_preset": "default",
+      "run_dir": "targets/district-187/autotest-runs/20261129-234559-e2e",
+      "ingame_seconds": 15,
+      "inven_count": 55,
+      "cam_pos": [
+        -3077.0,
+        165.1,
+        -970.0
+      ],
+      "checks": {
+        "client_alive": true,
+        "crc_ok": true,
+        "user_inven_populated": true,
+        "equip_mgr_populated": true,
+        "net_client_data_populated": true,
+        "player_model_synced": true,
+        "weapon_world_model_synced": true,
+        "no_default_player_model": true,
+        "in_world": true,
+        "respawn_triggered": true,
+        "client_udp_updates_streaming": true,
+        "client_viewmodel_ready": true,
+        "client_camera_eye_socket_ok": true,
+        "no_udp_disconnect": true,
+        "no_auto_exit_222131": true
+      }
+    },
+    {
+      "passed": true,
+      "map": "Kill_Port",
+      "loadout_preset": "female_gold",
+      "run_dir": "targets/district-187/autotest-runs/20261129-234729-e2e",
+      "ingame_seconds": 15,
+      "inven_count": 55,
+      "cam_pos": [
+        1258.0,
+        165.1,
+        -2673.2
+      ],
+      "checks": {
+        "client_alive": true,
+        "crc_ok": true,
+        "user_inven_populated": true,
+        "equip_mgr_populated": true,
+        "net_client_data_populated": true,
+        "player_model_synced": true,
+        "weapon_world_model_synced": true,
+        "no_default_player_model": true,
+        "in_world": true,
+        "respawn_triggered": true,
+        "client_udp_updates_streaming": true,
+        "client_viewmodel_ready": true,
+        "client_camera_eye_socket_ok": true,
+        "no_udp_disconnect": true,
+        "no_auto_exit_222131": true
+      }
+    },
+    {
+      "passed": true,
+      "map": "10031_Hospital",
+      "loadout_preset": "gangster_ak",
+      "run_dir": "targets/district-187/autotest-runs/20261129-234828-e2e",
+      "ingame_seconds": 15,
+      "inven_count": 55,
+      "cam_pos": [
+        -772.8,
+        -734.9,
+        755.3
+      ],
+      "checks": {
+        "client_alive": true,
+        "crc_ok": true,
+        "user_inven_populated": true,
+        "equip_mgr_populated": true,
+        "net_client_data_populated": true,
+        "player_model_synced": true,
+        "weapon_world_model_synced": true,
+        "no_default_player_model": true,
+        "in_world": true,
+        "respawn_triggered": true,
+        "client_udp_updates_streaming": true,
+        "client_viewmodel_ready": true,
+        "client_camera_eye_socket_ok": true,
+        "no_udp_disconnect": true,
+        "no_auto_exit_222131": true
+      }
+    },
+    {
+      "passed": true,
+      "map": "thebank",
+      "loadout_preset": "gangster_female_awm",
+      "run_dir": "targets/district-187/autotest-runs/20261129-234925-e2e",
+      "ingame_seconds": 15,
+      "inven_count": 55,
+      "cam_pos": [
+        2742.8,
+        165.1,
+        -2248.2
+      ],
+      "checks": {
+        "client_alive": true,
+        "crc_ok": true,
+        "user_inven_populated": true,
+        "equip_mgr_populated": true,
+        "net_client_data_populated": true,
+        "player_model_synced": true,
+        "weapon_world_model_synced": true,
+        "no_default_player_model": true,
+        "in_world": true,
+        "respawn_triggered": true,
+        "client_udp_updates_streaming": true,
+        "client_viewmodel_ready": true,
+        "client_camera_eye_socket_ok": true,
+        "no_udp_disconnect": true,
+        "no_auto_exit_222131": true
+      }
+    },
+    {
+      "passed": true,
+      "map": "twoway",
+      "loadout_preset": "default",
+      "run_dir": "targets/district-187/autotest-runs/20261129-235021-e2e",
+      "ingame_seconds": 15,
+      "inven_count": 55,
+      "cam_pos": [
+        -6084.0,
+        -34.9,
+        -151.9
+      ],
+      "checks": {
+        "client_alive": true,
+        "crc_ok": true,
+        "user_inven_populated": true,
+        "equip_mgr_populated": true,
+        "net_client_data_populated": true,
+        "player_model_synced": true,
+        "weapon_world_model_synced": true,
+        "no_default_player_model": true,
+        "in_world": true,
+        "respawn_triggered": true,
+        "client_udp_updates_streaming": true,
+        "client_viewmodel_ready": true,
+        "client_camera_eye_socket_ok": true,
+        "no_udp_disconnect": true,
+        "no_auto_exit_222131": true
+      }
+    },
+    {
+      "passed": true,
+      "map": "DeadWood1",
+      "loadout_preset": "female_gold",
+      "run_dir": "targets/district-187/autotest-runs/20261129-235120-e2e",
+      "ingame_seconds": 15,
+      "inven_count": 55,
+      "cam_pos": [
+        5184.2,
+        624.2,
+        -6117.4
+      ],
+      "checks": {
+        "client_alive": true,
+        "crc_ok": true,
+        "user_inven_populated": true,
+        "equip_mgr_populated": true,
+        "net_client_data_populated": true,
+        "player_model_synced": true,
+        "weapon_world_model_synced": true,
+        "no_default_player_model": true,
+        "in_world": true,
+        "respawn_triggered": true,
+        "client_udp_updates_streaming": true,
+        "client_viewmodel_ready": true,
+        "client_camera_eye_socket_ok": true,
+        "no_udp_disconnect": true,
+        "no_auto_exit_222131": true
+      },
+      "ui_map_routed": true
+    }
+  ]
+}

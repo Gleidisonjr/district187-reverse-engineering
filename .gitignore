@@ -25,6 +25,7 @@ targets/*/downloads/
 targets/*/client/
 targets/*/client-rebirth/
 targets/*/traffic/
+targets/*/autotest-runs/
 targets/*/*.exe
 targets/*/*.dll
 *.rar
@@ -55,8 +56,8 @@ dist/
 *.obj
 
 # Agent state files (voláteis, não versionar)
-sessions/agent-claude.md
-sessions/agent-agy.md
+sessions/agent-*.md
+targets/district-187/data/bots_ipc.json
 
 # craft-anything (clone externo, não versionar no repo principal)
 craft-anything/

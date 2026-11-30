@@ -130,7 +130,9 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     assert 0x210105 in received_opcodes, "Missing SN_RankingInfo (0x210105)"
     print("  [OK] SN_RankingInfo (0x210105) verified -> Rank 58 & Exp delivered!")
     assert 0x210111 in received_opcodes, "Missing SN_ItemList (0x210111)"
-    print("  [OK] SN_ItemList (0x210111) verified -> 27B/item VIP arsenal delivered!")
+    print("  [OK] SN_ItemList (0x210111) verified -> <IIBIIIHI 27B/item VIP arsenal & operators delivered!")
+    assert 0x210113 in received_opcodes, "Missing SN_SlotInfo (0x210113)"
+    print("  [OK] SN_SlotInfo (0x210113) verified -> 244B Police & Gangster 11-slot loadouts delivered!")
     assert 0x210103 in received_opcodes, "Missing SN_Record (0x210103)"
     print("  [OK] SN_Record (0x210103) verified -> 224B stats record delivered!")
     assert 0x220107 in received_opcodes, "Missing SN_GroupList (0x220107)"
@@ -169,8 +171,8 @@ def run_smoke_test(host="127.0.0.1", port=12000):
                 pkts.append((op_code, dec_p))
         return pkts
 
-    def recv_opcodes(sock, min_count=1):
-        return [op for op, _ in recv_packets(sock, min_count)]
+    def recv_opcodes(sock, min_count=1, timeout=1.5):
+        return [op for op, _ in recv_packets(sock, min_count, timeout=timeout)]
 
     # 4. Channel Navigation (CQ_EnterUser 0x220111 -> SA_EnterUser 0x220112 + SN_RoomList 0x220204)
     enter_ch = build_pkt(0x220111, session_id, struct.pack("<B", 1))
@@ -211,13 +213,18 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     assert leader_id == user_id and leader_state == 1, f"SN_ChangeLeader mismatch: id={leader_id} state={leader_state}"
     print(f"  [OK] SN_ChangeLeader -> leader user_id={leader_id} state={leader_state} (room+0x60)")
 
-    # 5b. Waiting Room Interactions: Team Change (0x220311) & Map Change (0x220221) & Shop/Inven Open/Close (0x240101/0x240103)
+    # 5b. Waiting Room Interactions: Team Change (0x220311), Team Swap button (0x220314), Map Change (0x220221) & Shop/Inven
     sock.sendall(build_pkt(0x220311, session_id, struct.pack("<H", 1)))
     team_pkts = dict(recv_packets(sock, min_count=2))
     assert 0x220312 in team_pkts and 0x220313 in team_pkts, f"Expected 0x220312/0x220313 in {[hex(o) for o in team_pkts]}"
     chg_uid, chg_team = struct.unpack_from("<HH", team_pkts[0x220313], 0x10)
     assert chg_uid == 1 and chg_team == 1, f"SN_ChangeTeam mismatch: uid={chg_uid} team={chg_team}"
-    print("  [OK] CQ_ChangeTeam (0x220311) -> SA_Change (0x220312) + SN_Change (0x220313, team=1) verified!")
+    sock.sendall(build_pkt(0x220314, session_id, b""))
+    swap_pkts = dict(recv_packets(sock, min_count=2))
+    assert 0x220315 in swap_pkts and 0x220313 in swap_pkts, f"Expected 0x220315/0x220313 in {[hex(o) for o in swap_pkts]}"
+    sw_uid, sw_team = struct.unpack_from("<HH", swap_pkts[0x220313], 0x10)
+    assert sw_uid == 1 and sw_team == 0, f"CQ_TeamSwap toggle mismatch: uid={sw_uid} team={sw_team}"
+    print("  [OK] CQ_ChangeTeam (0x220311) & CQ_TeamSwap (0x220314 -> 0x220315 + 0x220313) verified!")
 
     sock.sendall(build_pkt(0x220221, session_id, struct.pack("<BHHBHHBBBB", 0, 10002, 100, 10, 0, 0, 0, 0, 0, 0)))
     map_ops = recv_opcodes(sock, min_count=2)
@@ -225,26 +232,55 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     print("  [OK] CQ_ChangeMapInfo (0x220221) -> SA_ChangeMapInfo (0x220222) + SN_ChangeMapInfo (0x220223) verified!")
 
     sock.sendall(build_pkt(0x240101, session_id, struct.pack("<I", 4)))  # 4 = Shop (ChangeScene(5))
-    eq_pkts = dict(recv_packets(sock, min_count=1))
-    assert 0x240102 in eq_pkts, "Missing SA_EquipOpen (0x240102)"
-    _, _, eq_gold, eq_cash, eq_mode = struct.unpack_from("<HIIII", eq_pkts[0x240102], 0x10)
-    assert eq_mode == 4 and eq_gold > 0, f"SA_EquipOpen mismatch: mode={eq_mode} gold={eq_gold}"
+    eq_pkts = dict(recv_packets(sock, min_count=3, timeout=3.0))
+    assert 0x240102 in eq_pkts and 0x210111 in eq_pkts, f"Missing SA_EquipOpen/SN_ItemList in {[hex(o) for o in eq_pkts]}"
+    _, _, eq_cash, eq_mode = struct.unpack_from("<HIQI", eq_pkts[0x240102], 0x10)
+    assert eq_mode == 4 and eq_cash > 0, f"SA_EquipOpen mismatch: mode={eq_mode} cash={eq_cash}"
+    # Validate <IIBIIIHI 27B item entry inside SN_ItemList (0x210111)
+    il_pkt = eq_pkts[0x210111]
+    il_cnt = il_pkt[0x11]
+    assert il_cnt >= 8 and len(il_pkt) == 0x12 + il_cnt * 27, f"SN_ItemList len mismatch: cnt={il_cnt} len={len(il_pkt)}"
+    first_gid, first_period, first_active, _, _, _, first_cnt, first_uid = struct.unpack_from("<IIBIIIHI", il_pkt, 0x12)
+    assert first_gid >= 1000000 and first_period == 0 and first_active == 1 and first_uid >= 1, (
+        f"SN_ItemList <IIBIIIHI entry invalid: gid={first_gid} period={first_period} active={first_active} uid={first_uid}"
+    )
+    # Test CQ_ChangePart (0x240107, 22 uint32 slots) -> SA_ChangePart (0x240108) & restore defaults
+    test_police = [2112001, 1110036, 1210012, 1320007, 1410099, 0, 0, 0, 0, 0, 0]
+    test_gang   = [2114001, 1140019, 1210012, 1320007, 1410099, 0, 0, 0, 0, 0, 0]
+    sock.sendall(build_pkt(0x240107, session_id, struct.pack("<22I", *(test_police + test_gang))))
+    assert 0x240108 in recv_opcodes(sock, min_count=1, timeout=2.0), "Missing SA_ChangePart (0x240108)"
+    # Restore canonical default slots + Team 0
+    def_police = [2111099, 1110099, 1210099, 1310099, 1410099, 0, 0, 0, 0, 0, 0]
+    def_gang   = [2113099, 1120006, 1210099, 1310099, 1410099, 0, 0, 0, 0, 0, 0]
+    sock.sendall(build_pkt(0x240107, session_id, struct.pack("<22I", *(def_police + def_gang))))
+    assert 0x240108 in recv_opcodes(sock, min_count=1, timeout=2.0), "Missing SA_ChangePart restore (0x240108)"
     sock.sendall(build_pkt(0x240103, session_id, b""))
-    assert 0x240104 in recv_opcodes(sock, min_count=1), "Missing SA_EquipClose (0x240104)"
-    print(f"  [OK] CQ_EquipOpen/Close (0x240101..0x240104) verified -> mode={eq_mode} (Shop), gold={eq_gold}, cash={eq_cash}!")
+    assert 0x240104 in recv_opcodes(sock, min_count=1, timeout=2.0), "Missing SA_EquipClose (0x240104)"
+    sock.sendall(build_pkt(0x220311, session_id, struct.pack("<H", 0)))
+    recv_packets(sock, min_count=2, timeout=2.0)
+    print(f"  [OK] CQ_EquipOpen/ChangePart/Close (0x240101..0x240108) verified -> cnt={il_cnt} items, first_gid={first_gid}!")
 
     # 6. Start Match via authentic Leader F5 Basla opcode (CN_PlayStartButton 0x222103 @ 0x1013B779)
     #    -> SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112) + SN_HostConnect (0x420303) + SN_BattleStart (0x420310)
     start_btn = build_pkt(0x222103, session_id, struct.pack("<IB", 1, 0))
     sock.sendall(start_btn)
     print("  [->] Sent CN_PlayStartButton (0x222103, authentic Leader F5 Basla @ 0x1013B779)")
-    battle_ops = recv_opcodes(sock, min_count=4)
+    battle_ops = recv_opcodes(sock, min_count=4, timeout=6.0)
     for op, name in [(0x222111, "SN_BaseRoomInfo"), (0x222112, "SN_BaseUserList"),
                      (0x420303, "SN_HostConnect"), (0x420310, "SN_BattleStart")]:
         assert op in battle_ops, f"Expected {name} 0x{op:X} in {[hex(o) for o in battle_ops]}"
     assert battle_ops.index(0x222111) < battle_ops.index(0x420303), "SN_BaseRoomInfo must precede SN_HostConnect"
     assert battle_ops.index(0x222112) < battle_ops.index(0x420303), "SN_BaseUserList must precede SN_HostConnect"
     print(f"  [<-] Received SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112) + SN_HostConnect (0x420303) + SN_BattleStart (0x420310) -> UDP 127.0.0.1:27888!")
+
+    # 6a. ESC -> Exit in-game (NPlay_CN_ExitButton 0x222131 -> NPlay_SN_ExitButton 0x222132 + WaitRoom Scene[3])
+    sock.sendall(build_pkt(0x222131, session_id, b""))
+    exit_ops = recv_opcodes(sock, min_count=4, timeout=3.0)
+    for op, name in [(0x222132, "NPlay_SN_ExitButton"), (0x220203, "SN_Info"),
+                     (0x220233, "SN_UserList"), (0x220319, "SN_ChangeLeader")]:
+        assert op in exit_ops, f"Expected {name} 0x{op:X} after 0x222131, got {[hex(o) for o in exit_ops]}"
+    assert exit_ops.index(0x222132) < exit_ops.index(0x220203), "NPlay_SN_ExitButton must precede SN_Info"
+    print("  [OK] NPlay_CN_ExitButton (0x222131) -> NPlay_SN_ExitButton (0x222132) + WaitRoom Scene[3] verified!")
 
     # 6b. Exit Room (CQ_LeaveRoom 0x220234 @ 0x1013B670) -> SA_LeaveUser (0x220235) + SN_LeaveUser (0x220236) + SN_RoomList (0x220204)
     sock.sendall(build_pkt(0x220234, session_id, b""))
