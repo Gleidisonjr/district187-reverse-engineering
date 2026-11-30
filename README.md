@@ -19,10 +19,10 @@
 | **Boot Direct3D 9 (GPU moderna AMD/Win11)** | ✅ **100% Funcional** | DXVK v3.1.1 x86 (`d3d9.dll` → Vulkan 1920x1080) + 2.673 arquivos Scaleform Flash extraídos em `Interface\Flash\`. |
 | **Remoção do Anticheat ApexGuard** | ✅ **100% Funcional** | `ApexGuard.dll` desativado, DLLs limpas restauradas, `.s2kl` (`0x1058C0A0`) e `CApexMgr::Start` (`0x10010750`) neutralizados. |
 | **Handshake Hermit TCP + Login (`TCP 12000`)** | ✅ **100% Funcional** | Cifra de fluxo CRC32 (`0x802A58`, chave `0x0F`), seq monotônico `+4` (`Hermit::Session::Waiter::TCP @ 0x0050BB10`), `SA_JoyGameLogin (0x110112)` + `SN_LockEnd (0x210121)`. |
-| **Canais → Lobby → Create Room → Sala de Espera** | ✅ **100% Funcional** | `SN_ServerInfo (0x220101)`, `SN_ChannelList (0x220102)`, patch de mapas (`0x10408C7E: 74 3f → 74 27`), `SN_Info (0x220203)`, `SN_UserList (0x220233)`, `SN_ChangeLeader (0x220319)`, Inventário/Loja (`0x240101..0x240104`), `/bots <N>`. |
-| **Servidor Dedicado Nativo (`UDP 27888`)** | ✅ **100% Funcional** | `TheRawServer.exe` (MSVC x86) carregando `Engine_Server.dll` + `GameServer.dll`, `HostGame` slot `[25]`, `LTGUID {DF560590-D918-4A51-9CB1-38EBBE3879AD}`, `StartWorld('Worlds\Arrival.World00p')` com `req.m_pGameInfo = &pOpts` a 60Hz. |
-| **Conexão UDP 3D (`F5` → `TheRawServer.exe`)** | ✅ **100% Funcional** | `CN_PlayStartButton (0x222103)` → `SN_BaseRoomInfo (0x222111)` → `SN_BaseUserList (0x222112, base_uid=0)` → `SN_HostConnect (0x420303)`. Partida completa de 10 minutos validada a 60Hz até `eClientConnectionState_GameEnd` com zero erros após fix do `Default.archcfg` (`\r\r\n` → `\r\n`). |
-| **Render 3D & Loading Screen (`Scene 8 → 0xC`)** | 🔄 **Pronto para Validação ao Vivo** | Corrigidos em assembly: `CGameServerShell::SetCurLevel("Worlds\Arrival")` (`RVA 0x55D80`, sem `.World00p` → elimina `"Missing LoadingImage String"`), `GameServerNetMgr::m_bStandalone = 1` (`RVA 0x334D0`), `CServerMissionMgr::SetMissionState(1, true)` (`RVA 0xDEAA0`) e `base_uid = 0` em `SN_BaseUserList` (desbloqueia `HUD::CUserInfo::GetMyInfo()` em `CGameClientShell::Render @ 0x10234F60` e `CInGameLoadingHandler::Update @ 0x1016D520`). Ver [`notes/d187-black-screen-loading-scene-and-render3d-analysis.md`](notes/d187-black-screen-loading-scene-and-render3d-analysis.md) e [`notes/d187-gameserver-player-spawn-and-mission-state.md`](notes/d187-gameserver-player-spawn-and-mission-state.md). |
+| **Canais → Lobby → Create Room → Sala de Espera** | ✅ **100% Funcional** | `SN_ServerInfo (0x220101)`, `SN_ChannelList (0x220102)`, patch de mapas (`0x10408C7E: 74 3f → 74 27`), `SN_Info (0x220203, map_id +0xBB)`, `SN_UserList (0x220233)`, `SN_ChangeLeader (0x220319)`, `CQ_ChangeTeam (0x220311)` & `CQ_TeamSwap (0x220314)`, `/bots <N>`. |
+| **Inventário 3D, Loja & Loadout Persistente** | ✅ **100% Funcional** | `SN_ItemList (0x210111 @ 0x10031000, <IIBIIIHI 27B)` + clones permanentes `ShopItemMgr (...00 @ 0x101F7533)`, `SN_SlotInfo (0x210113, 244B)`, `SA_EquipOpen (0x240102, <HIQI)` + `SN_Record` `Gold64`/`Cash64` (`_i64toa @ 0x10157760`), `CQ_ChangePart (0x240107, 22×uint32)` persistido em SQLite + `active_loadout.json`. |
+| **Servidor Dedicado Nativo & 26/26 Mapas (`UDP 27888`)** | ✅ **100% Funcional** | `TheRawServer.exe` (MSVC x86) carregando `Engine_Server.dll` + `GameServer.dll`, `HostGame` slot `[25]`, `LTGUID {DF560590-D918-4A51-9CB1-38EBBE3879AD}`, **26 / 26** mapas `.World00p` reais validados em `StartWorld` (`targets/district-187/data/map_server_sweep.json`) e roteamento dinâmico `MAP_ID_TO_STEM` (`uint16` `DetailInfo`). |
+| **Partida 3D Completa, Braços 1ª Pessoa & Armas/Personagens** | ✅ **100% Validado E2E (`6/6`)** | Ordem canônica `Costume[0..5]` (`[0]=00_Avatar, [1]=02_Body` → `PVArmRenderDataChange @ 0x1001EC00` renderizando mãos/braços masculinos e femininos), facção autêntica (`0x1040EB00`: `team=0` Gangster / `team=1` SWAT), resolução de armas via `CWeaponDB::GetWeaponData @ 0x118BA0`, `Player` vs `Player_f` (`base_f.Model00p` @ `0x74D50`), `StartPointMgr` multi-time, streaming UDP `ID 11` a 60Hz sem timeout, `ESC -> Exit (0x222131)`, e matriz zero-touch **`6/6 PASS` (`90/90` checks)** via [`scripts/d187_autotest.py`](scripts/d187_autotest.py). |
 
 ---
 
@@ -168,16 +168,41 @@ python scripts/test_client_handshake_smoke.py 12199
 # 3. Recompilação e validação bit-exata do Mod Bundle PT-BR (925 strings) + CleanMaps
 python scripts/build_d187_mod_bundle.py
 
-# 4. Self-test dos dissectores binários ML/Data (zero dependências externas)
+# 4. Suíte E2E Zero-Touch no Cliente 3D Real (Win32 + Frida + ReadProcessMemory, 6 cenários)
+python scripts/d187_autotest.py matrix --ingame-seconds 15
+
+# 5. Self-test dos dissectores binários ML/Data (zero dependências externas)
 python scripts/parse_onnx_binary.py --self-test
 ```
 
 | Suíte | Resultado | Cobertura |
 |---|---|---|
+| `scripts/d187_autotest.py matrix` | **6 / 6 PASS (`90/90` checks)** | 6 cenários 3D reais (`Arrival`, `Kill_Port`, `10031_Hospital`, `thebank`, `twoway`, `DeadWood1` via UI `map_id=20032`), UI de Inventário (`55` itens), operadores Masculinos/Femininos (SWAT & Gangster), braços 1ª pessoa e armas (`XM177-EX`, `M4a1 Gold`, `AK47 Gold`, `AWM 300 Gold`). |
 | `scripts/test_re_toolchain.py` | **8 / 8 PASS** | 326 opcodes, 530 `CDispatch_Flash_*`, 522 RTTI `GameServer.dll`, 5 bancos `GADB v3` (`diff=0`), `SKDB v2` SHA-256 round-trip, balística, `MID_*`, `ClientShell`/CVars. |
-| `scripts/test_client_handshake_smoke.py` | **100% PASS** | Ciclo completo Login → Canal → Lobby → Sala → Time/Mapa/Loja → `F5` (`0x222111` + `0x222112` + `0x420303` + `0x420310`) → LeaveRoom → `/bots 3` & `/mmr`. |
+| `scripts/test_client_handshake_smoke.py` | **100% PASS** | Ciclo completo Login (`16` pacotes incl. `<IIBIIIHI` `SN_ItemList` + `SN_SlotInfo`) → Canal → Lobby → Sala → `CQ_ChangeTeam` (`0x220311`) & `CQ_TeamSwap` (`0x220314`) → `CQ_EquipOpen`/`CQ_ChangePart` (`0x240107`) → `F5` (`0x222103`) → `ESC -> Exit` (`0x222131`) → `/bots 3` & `/mmr`. |
 | `scripts/build_d187_mod_bundle.py` | **PASS (`diff=0`)** | 925/925 traduções PT-BR (`SKDB v2`) + 6 correções CleanMaps (`GADB v3`) com manifesto SHA-256. |
 | GitHub Actions CI (`re-toolchain-ci.yml`) | **PASS** | Executado automaticamente em todo push para `main`. |
+
+---
+
+## 🤖 Guia Rápido para Agentes Autônomos & IAs Contribuidoras (AI Onboarding)
+
+Este repositório foi estruturado como um *Second Brain* determinístico para que qualquer agente autônomo (Claude Code, Antigravity, Codex, Cursor, etc.) ou pesquisador possa contribuir imediatamente sem adivinhações:
+
+1. **Pontos de Entrada e Contexto Obrigatório:**
+   - [`AGENTS.md`](AGENTS.md) — Convenções do repositório, princípios Karpathy e roteamento de skills.
+   - [`targets/district-187/README.md`](targets/district-187/README.md) — Inventário completo de scripts, bancos e notas do alvo.
+   - [`sessions/current.md`](sessions/current.md) & [`sessions/task-queue.md`](sessions/task-queue.md) — Estado vivo de handoff e fila de tarefas multi-agente.
+2. **Invariantes Críticos de Engenharia Reversa (Não Quebrar!):**
+   - **Heaps Separados (`TheRaw.exe` vs `TheRawServer.exe`):** Mesmo quando `ILTServer::GetClientData` retorna `orig=1`, os ponteiros `HRECORD` dentro do buffer UDP `NetClientData` pertencem ao heap do cliente. `HookedGetNetClientData` (`RVA 0x4CFD0`) e `HookedGetModelRecord` (`RVA 0x4D020` → `0x74D50`) em [`d187_server_host.cpp`](targets/district-187/server_host/d187_server_host.cpp) **sempre** resolvem `HRECORD`s no `pLTDB` local do servidor.
+   - **Ordem Canônica de `Costume[0..5]` (`PVArmRenderDataChange @ 0x1001EC00`):** `[0]=00_Avatar (+0xA8)`, **`[1]=02_Body (+0xAC)`** *(fornece malha/material dos braços em 1ª pessoa!)*, `[2]=03_Leg`, `[3]=01_Hair`, `[4]=04_Eye`, `[5]=05_Mask`.
+   - **Mapeamento de Facção (`0x1040EB00` / `0x10110750`):** `Match Team 0` = Gangster (`Costume[1]`, HUD Caveira Vermelha); `Match Team 1` = Police/SWAT (`Costume[0]`, HUD Estrela Azul).
+   - **Layout de `SN_ItemList (0x210111 @ 0x10031000)`:** 27 bytes `<IIBIIIHI` com `period_minutes = 0` casando com o clone permanente `ItemGroup * 100` (`...00`) criado por `ShopItemMgr` (`0x101F7533`).
+   - **Sub-registro de Armas (`CWeaponDB::GetWeaponData @ 0x118BA0`):** O `DetailInfo` de 7 dígitos das armas vive no sub-registro `Arsenal/Weapons/Multiplayer` (e não no registro pai `Arsenal/Weapons`).
+3. **Fluxo Recomendado de Validação Antes de Commitar:**
+   - Protocolo Hermit & Toolchain estática: `python scripts/test_client_handshake_smoke.py` + `python scripts/test_re_toolchain.py`
+   - Recompilação x86 do host dedicado: `targets\district-187\server_host\build_server_host.bat`
+   - Verificação 3D real em tela + memória viva: `python scripts/d187_autotest.py e2e --map Arrival --ingame-seconds 20` (ou `matrix --ingame-seconds 15`)
 
 ---
 
@@ -185,6 +210,8 @@ python scripts/parse_onnx_binary.py --self-test
 
 ### Manuais & Referências Master
 - [`docs/MODDING_AND_ARCHITECTURE.md`](docs/MODDING_AND_ARCHITECTURE.md) — **Manual Unificado (Front-End, Back-End, Compiladores & Modding)**
+- [`notes/d187-inventory-protocol-loadout-sync-and-26-map-matrix.md`](notes/d187-inventory-protocol-loadout-sync-and-26-map-matrix.md) — **Inventário `<IIBIIIHI`, Loadout 3D Masculino/Feminino, Braços 1ª Pessoa (`PVArmRenderDataChange`), Facções (`0x1040EB00`), 26 Mapas & Matriz E2E `6/6`**
+- [`notes/d187-3d-spawn-viewmodel-costume-and-udp-stability.md`](notes/d187-3d-spawn-viewmodel-costume-and-udp-stability.md) — **Spawn 3D, Viewmodel 1ª Pessoa, `NetClientData` Costume, Estabilidade UDP 85s+ & `ESC -> Exit (0x222131)`**
 - [`notes/d187-native-server-host-and-lobby-protocol-breakthroughs.md`](notes/d187-native-server-host-and-lobby-protocol-breakthroughs.md) — **Referência Master:** `Hermit::Session::Waiter::TCP`, `SN_Info`, `SN_HostConnect`, patch `0x10408C7E`, ABI `Engine_Server.dll` (`TheRawServer.exe`) e `LTGUID`
 - [`notes/d187-3d-world-entry-and-onenterworld-analysis.md`](notes/d187-3d-world-entry-and-onenterworld-analysis.md) — **Entrada 3D & `OnEnterWorld`:** validação assembly de `0x222111`/`0x222112`/`0x420303`/`0x420310`, fix `StartWorld` (`req.m_pGameInfo`), `SMSG_UPDATE (0x0047DB2D)` e `ReadObjectUpdates (0x004806DA)`
 - [`notes/d187-black-screen-loading-scene-and-render3d-analysis.md`](notes/d187-black-screen-loading-scene-and-render3d-analysis.md) — **Tela Preta & Render 3D (`GameClient.dll`):** causa raiz de `"Missing LoadingImage String"` (`0x1016D820`, `_splitpath` sem `.World00p`), gates de `CGameClientShell::Render (0x10234F60)` e `CInGameLoadingHandler::Update (0x1016D520)` (`HUD::CUserInfo::GetMyInfo()` exigindo `user_id = 0`)

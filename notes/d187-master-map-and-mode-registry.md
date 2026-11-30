@@ -1,10 +1,10 @@
 # Registro Mestre de Mapas & Modos — District 187: Sin Streets
 
-Gerado por: [`scripts/build_master_map_registry.py`](file:///C:/Users/dopamine/Desktop/Projetos/Reverse%20Engineering/scripts/build_master_map_registry.py) (2026-11-19).
+Gerado por: [`scripts/build_master_map_registry.py`](../scripts/build_master_map_registry.py) (2026-11-29).
 
-- **Arquivos `.World00p` em disco (`Game/Worlds/`):** `33`
+- **Arquivos `.World00p` em disco (`Game/Worlds/`):** `26`
 - **Registros ativos em `TheRaw.Gamdb00p` (`Missions/Level`):** `156`
-- **Mapas correlacionados prontos para uso (`.World00p` + `DetailInfo` ID):** `28`
+- **Mapas correlacionados prontos para uso (`.World00p` + `DetailInfo` ID):** `23`
 - **Modos de Jogo (`Missions/Mode`):** `20`
 
 ---
@@ -12,22 +12,18 @@ Gerado por: [`scripts/build_master_map_registry.py`](file:///C:/Users/dopamine/D
 ## 1. Mapas Jogáveis em Disco (`.World00p` ↔ `DetailInfo` ID)
 | `DetailInfo` ID | Registro `Gamdb00p` | Arquivo `.World00p` | NavMesh A* |
 |---:|---|---|---|
-| `10000` | `08_twoway` | `10044_TwoWay_Round.World00p` | ✅ |
+| `10000` | `08_twoway` | `twoway.World00p` | ✅ |
 | `10001` | `09_Kill_Port` | `Kill_Port.World00p` | ✅ |
 | `10002` | `10_lostland` | `lostland.World00p` | ✅ |
 | `10003` | `07_huntinghill` | `huntinghill.World00p` | ✅ |
-| `10007` | `10007_warload` | `10007_warload.World00p` | — |
 | `10008` | `15_Ghost_Ship` | `Ghost_Ship.World00p` | ✅ |
 | `10013` | `19_twoway_night` | `twoway_night.World00p` | ✅ |
-| `10015` | `10015_Paradise` | `10015_Paradise.World00p` | — |
 | `10016` | `10016_underworld` | `10016_underworld.World00p` | ✅ |
 | `10018` | `10018_moonnight` | `10018_moonnight.World00p` | ✅ |
 | `10022` | `10022_Heaven` | `10025_Heaven.World00p` | ✅ |
 | `10023` | `10023_GrandBazar` | `10023_GrandBazar.World00p` | ✅ |
-| `10024` | `10024_SandStorm` | `10024_SandStorm.World00p` | — |
 | `10025` | `10025_Heaven` | `10025_Heaven.World00p` | ✅ |
 | `10026` | `10026_UnderGround` | `10026_UnderGround.World00p` | ✅ |
-| `10028` | `10028_DeadCenter` | `10028_DeadCenter.World00p` | — |
 | `10029` | `10029_DummyHouse` | `10029_DummyHouse.World00p` | ✅ |
 | `10030` | `10030_wolfandduck` | `10030_wolfandduck.World00p` | ✅ |
 | `10031` | `10031_Hospital` | `10031_Hospital.World00p` | ✅ |
@@ -36,7 +32,6 @@ Gerado por: [`scripts/build_master_map_registry.py`](file:///C:/Users/dopamine/D
 | `10035` | `10035_HeadHunting` | `10035_HeadHunting.World00p` | ✅ |
 | `10036` | `10036_WhiteNight` | `10036_WhiteNight.World00p` | ✅ |
 | `10039` | `10039_UnderSiege` | `10039_UnderSiege.World00p` | ✅ |
-| `10044` | `10044_TwoWay_Round` | `10044_TwoWay_Round.World00p` | — |
 | `10053` | `10053_Aim_Redline` | `aim_redline.World00p` | ✅ |
 | `10057` | `10057_Arrival` | `Arrival.World00p` | ✅ |
 | `20032` | `10055_DeadWood` | `DeadWood1.World00p` | — |

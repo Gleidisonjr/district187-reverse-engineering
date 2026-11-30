@@ -53,15 +53,20 @@ flowchart LR
 | **Sala de Espera, Líder & Loja** | [`notes/d187-wait-room-user-list-and-leader-protocol.md`](../notes/d187-wait-room-user-list-and-leader-protocol.md) + [`scripts/d187-mock-server.py`](../scripts/d187-mock-server.py) | `SN_Info (+0x1A=16)`, `SN_UserList (0x220233)`, `SN_ChangeLeader (0x220319)`, `CN_PlayStartButton (0x222103)`, `NEquipment_SA_Open (0x240102)` |
 | **Arquitetura `GameServer.dll`** | [`scripts/map_gameserver_internals.py`](../scripts/map_gameserver_internals.py) → [`notes/d187-gameserver-dll-architecture-and-message-dispatch.md`](../notes/d187-gameserver-dll-architecture-and-message-dispatch.md) | **12 exports**, **522 classes RTTI**, vtable `CGameServerShell` (`0x1019220C`), checks `0x10034B92` e `0x10034C13` |
 | **UDP Combate 3D (`MID_*`)** | [`scripts/map_lithtech_udp_messages.py`](../scripts/map_lithtech_udp_messages.py) → [`notes/d187-lithtech-udp-mid-protocol.md`](../notes/d187-lithtech-udp-mid-protocol.md) | Despachante `CGameServerShell::OnMessage` (`0x1004FD70`) |
-| **Registro Mestre de Mapas** | [`scripts/build_master_map_registry.py`](../scripts/build_master_map_registry.py) → [`notes/d187-master-map-and-mode-registry.md`](../notes/d187-master-map-and-mode-registry.md) | **33 `.World00p`** em disco, **28 mapas pareados** com `DetailInfo` IDs e **20 modos** |
+| **Inventário, Loadout 3D & Viewmodel** | [`notes/d187-inventory-protocol-loadout-sync-and-26-map-matrix.md`](../notes/d187-inventory-protocol-loadout-sync-and-26-map-matrix.md) + [`targets/district-187/server_host/d187_server_host.cpp`](../targets/district-187/server_host/d187_server_host.cpp) | `SN_ItemList <IIBIIIHI`, `SN_SlotInfo`, `CQ_ChangePart`, braços 1ª pessoa (`02_Body`), operadores M/F e matriz E2E `6/6` |
+| **Registro Mestre de Mapas** | [`scripts/build_master_map_registry.py`](../scripts/build_master_map_registry.py) → [`notes/d187-master-map-and-mode-registry.md`](../notes/d187-master-map-and-mode-registry.md) | **26 `.World00p` jogáveis** em disco (`26/26 StartWorld -> OK`), pareados com `DetailInfo` IDs e **20 modos** |
 
 ---
 
 ## 4. Comandos Rápidos da Toolchain (Modding, Testes & Explorer)
 
 ```powershell
-# 1. Rodar a suíte completa de regressão RE (8 testes, ~0.4s)
+# 1. Rodar a suíte completa de regressão RE (8 testes, ~0.4s) + Smoke Test Hermit TCP
 python scripts\test_re_toolchain.py
+python scripts\test_client_handshake_smoke.py
+
+# 2. Rodar a matriz E2E zero-touch em tela 3D real (6 cenários: mapas, inventário, M/F SWAT & Gangster)
+python scripts\d187_autotest.py matrix --ingame-seconds 15
 
 # 2. Compilar o pacote de Mod (PT-BR + CleanMaps) sem alterar client-rebirth/
 python scripts\build_d187_mod_bundle.py
