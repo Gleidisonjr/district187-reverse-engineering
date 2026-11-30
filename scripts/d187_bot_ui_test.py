@@ -66,8 +66,10 @@ UI_STEPS = [
     ("click", 757, 32), ("sleep", 3),      # open Create Room dialog
     ("shot", "06_create_room_opened"),
     # Dialog opens with gambleRoomBtn ("vs Bots") pre-selected by the SWF patch.
-    ("click", 589, 574), ("sleep", 3),     # confirm — triggers CQ_CreateRoom
-    ("shot", "07_after_confirm"),
+    ("click", 589, 574), ("sleep", 4),     # confirm — triggers CQ_CreateRoom
+    ("shot", "07_wait_room"),
+    ("key", 0x74), ("sleep", 10),          # VK_F5 — start match
+    ("shot", "08_after_f5"),
 ]
 
 CQ_CREATEROOM_RE = re.compile(
@@ -220,6 +222,11 @@ def run_step(hwnd, run: str, step):
         click(hwnd, int(step[1]), int(step[2]), double=True)
     elif op == "type":
         type_text(hwnd, step[1])
+    elif op == "key":
+        vk = int(step[1])
+        win32gui.PostMessage(hwnd, win32con.WM_KEYDOWN, vk, 1)
+        time.sleep(0.05)
+        win32gui.PostMessage(hwnd, win32con.WM_KEYUP, vk, 0xC0000001)
     elif op == "shot":
         screenshot(hwnd, os.path.join(run, f"{step[1]}.png"))
     logw(run, "step: " + " ".join(str(s) for s in step))
@@ -319,6 +326,8 @@ def main() -> int:
     createroom_events = []
     seen_login = False
     seen_lobby = False
+    seen_battle_start = False
+    seen_disconnect = False
     screen_warn = False
 
     while time.time() - t_start < args.seconds:
@@ -335,6 +344,12 @@ def main() -> int:
             elif "CQ_EnterUser" in line and not seen_lobby:
                 seen_lobby = True
                 logw(run, "[STAGE] entered lobby")
+            elif "SN_BattleStart" in line and not seen_battle_start:
+                seen_battle_start = True
+                logw(run, "[STAGE] battle start dispatched to client")
+            elif "WinError 10054" in line and not seen_disconnect:
+                seen_disconnect = True
+                logw(run, "[WARN] client dropped TCP (10054)")
             m = CQ_CREATEROOM_RE.search(line)
             if m:
                 raw = m.group(2).strip()
@@ -379,12 +394,14 @@ def main() -> int:
     lines = [
         "=" * 70,
         f"RUN: {run}",
-        f"login seen   : {seen_login}",
-        f"lobby seen   : {seen_lobby}",
-        f"CreateRoom   : {len(createroom_events)} total",
-        f"  with D187  : {patch_hits}",
-        f"  vanilla    : {len(createroom_events) - patch_hits}",
-        f"screenshots  : {shots} periodic + {len(createroom_events)} event",
+        f"login seen    : {seen_login}",
+        f"lobby seen    : {seen_lobby}",
+        f"CreateRoom    : {len(createroom_events)} total",
+        f"  with D187   : {patch_hits}",
+        f"  vanilla     : {len(createroom_events) - patch_hits}",
+        f"battle start  : {seen_battle_start}",
+        f"tcp disconnect: {seen_disconnect}",
+        f"screenshots   : {shots} periodic + {len(createroom_events)} event",
         "=" * 70,
     ]
     for ln in lines:
