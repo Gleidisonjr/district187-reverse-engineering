@@ -121,7 +121,447 @@ static uint8_t g_LastPlayerState = 255; // 255=untracked; 0=PS_ALIVE; 4=PS_DEAD
 static int   g_KillCount = 0;
 static const int KILL_LIMIT = 30;
 
+// Hook CClientData::GetModelRecord (GameServer.dll RVA 0x4D020, 6-byte prologue: 81 EC DC 00 00 00)
+// Called by CPlayerObj::PreCreateSpecialFX (+0x7B85B) BEFORE Engine_Server creates the LTObject!
+// Returning Character/Models[1] ("Player" -> 'animations\characters\base.Model00p', Skeleton=2293760,
+// SkeletonPV=2293761, ViewModelFile='animations\characters\base_select.Model00p', HP=100) ensures
+// LTObject gets the real player model, standing height/PlayerDims, camera socket, and MID 0x6D from tick 0.
+typedef void* (__thiscall* GetModelRecordFn)(void* pClientData);
+static GetModelRecordFn g_OrigGetModelRecord = nullptr;
+static uint8_t* g_GetModelRecordTrampoline = nullptr;
+
+static void* SelectFallbackPlayerModel(HMODULE hGS) {
+    if (!hGS) return nullptr;
+    void* pModelsDB = *(void**)((uint8_t*)hGS + 0x1F2A18);
+    if (!pModelsDB) return nullptr;
+    typedef uint32_t    (__thiscall* GetNumModelsFn)(void*);
+    typedef void*       (__thiscall* GetModelFn)(void*, uint32_t);
+    typedef float       (__thiscall* GetModelHPFn)(void*, void*);
+    typedef const char* (__thiscall* GetModelFileFn)(void*, void*);
+
+    auto pGetNumModels = (GetNumModelsFn)((uint8_t*)hGS + 0x10B9D0);
+    auto pGetModel     = (GetModelFn)((uint8_t*)hGS + 0x10B9F0);
+    auto pGetModelHP   = (GetModelHPFn)((uint8_t*)hGS + 0x10BF70);
+    auto pGetModelFile = (GetModelFileFn)((uint8_t*)hGS + 0x10C1E0);
+
+    uint32_t nModels = pGetNumModels(pModelsDB);
+    // Pass 1: prefer canonical male operator record ("animations\characters\base.Model00p")
+    for (uint32_t i = 0; i < nModels; ++i) {
+        void* hMdl = pGetModel(pModelsDB, i);
+        if (!hMdl) continue;
+        const char* mfile = pGetModelFile(pModelsDB, hMdl);
+        if (mfile && (strstr(mfile, "\\base.Model00p") || strstr(mfile, "/base.Model00p"))) {
+            return hMdl;
+        }
+    }
+    // Pass 2: any non-default, non-NPC playable model with HP >= 50
+    for (uint32_t i = 0; i < nModels; ++i) {
+        void* hMdl = pGetModel(pModelsDB, i);
+        if (!hMdl) continue;
+        float hp = pGetModelHP(pModelsDB, hMdl);
+        const char* mfile = pGetModelFile(pModelsDB, hMdl);
+        if (hp >= 50.0f && mfile && mfile[0] &&
+            strstr(mfile, "default") == nullptr && strstr(mfile, "Default") == nullptr &&
+            strstr(mfile, "\\npc\\") == nullptr && strstr(mfile, "/npc/") == nullptr) {
+            return hMdl;
+        }
+    }
+    return nullptr;
+}
+
+struct ActiveLoadoutIPC {
+    uint8_t  team;
+    wchar_t  nickname[16];
+    uint32_t policeSlots[11];
+    uint32_t gangsterSlots[11];
+};
+
+static void ParseJsonUintArray(const char* json, const char* key, uint32_t* outArr, size_t maxCount) {
+    const char* p = strstr(json, key);
+    if (!p) return;
+    p = strchr(p, '[');
+    if (!p) return;
+    ++p;
+    size_t idx = 0;
+    while (*p && *p != ']' && idx < maxCount) {
+        while (*p && (*p < '0' || *p > '9') && *p != ']') ++p;
+        if (!*p || *p == ']') break;
+        outArr[idx++] = (uint32_t)strtoul(p, (char**)&p, 10);
+    }
+}
+
+static uint8_t MatchTeamToCostumeFaction(uint8_t matchTeam) {
+    // Verified in GameClient.dll (0x1040EB00) and GameServer.dll (0x10110750):
+    //   cmp byte ptr [esp+4], 0; sete al; ret 4
+    // Match Team 0 (WaitRoom left / Red Skull HUD)  -> Costume[1] (01_Gangster)
+    // Match Team 1 (WaitRoom right / Blue Star HUD) -> Costume[0] (00_Police / SWAT)
+    return (matchTeam == 0) ? 1u : 0u;
+}
+
+static ActiveLoadoutIPC LoadActiveLoadoutIPC() {
+    static bool s_HasCache = false;
+    static FILETIME s_LastWrite = {0, 0};
+    static ActiveLoadoutIPC s_Cached;
+
+    char ipcPath[MAX_PATH] = "..\\traffic\\active_loadout.json";
+    char exePath[MAX_PATH] = {0};
+    if (GetModuleFileNameA(nullptr, exePath, MAX_PATH) > 0) {
+        char* slash = strrchr(exePath, '\\');
+        if (slash) {
+            *slash = '\0';
+            char candidate[MAX_PATH] = {0};
+            snprintf(candidate, sizeof(candidate), "%s\\..\\traffic\\active_loadout.json", exePath);
+            if (GetFileAttributesA(candidate) != INVALID_FILE_ATTRIBUTES) {
+                strncpy_s(ipcPath, candidate, _TRUNCATE);
+            }
+        }
+    }
+
+    WIN32_FILE_ATTRIBUTE_DATA fad;
+    bool hasAttr = (GetFileAttributesExA(ipcPath, GetFileExInfoStandard, &fad) != 0);
+    if (s_HasCache && hasAttr &&
+        CompareFileTime(&fad.ftLastWriteTime, &s_LastWrite) == 0) {
+        return s_Cached;
+    }
+
+    ActiveLoadoutIPC cfg;
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.team = 1; // default matchTeam=1 (SWAT / Police) when no IPC file is present
+    wcsncpy_s(cfg.nickname, 16, L"Gleidison", _TRUNCATE);
+    cfg.policeSlots[0]   = 2111099u; cfg.policeSlots[1]   = 1110099u;
+    cfg.policeSlots[2]   = 1210099u; cfg.policeSlots[3]   = 1310099u; cfg.policeSlots[4]   = 1410099u;
+    cfg.gangsterSlots[0] = 2113099u; cfg.gangsterSlots[1] = 1120006u;
+    cfg.gangsterSlots[2] = 1210099u; cfg.gangsterSlots[3] = 1310099u; cfg.gangsterSlots[4] = 1410099u;
+
+    FILE* f = fopen(ipcPath, "rb");
+    if (!f) return cfg;
+    char buf[4096] = {0};
+    size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    if (n == 0) return cfg;
+    buf[n] = '\0';
+
+    const char* pTeam = strstr(buf, "\"team\"");
+    if (pTeam) {
+        const char* c = strchr(pTeam, ':');
+        if (c) {
+            while (*c && (*c < '0' || *c > '9')) ++c;
+            if (*c) cfg.team = (strtoul(c, nullptr, 10) == 1) ? 1 : 0;
+        }
+    }
+    const char* pNick = strstr(buf, "\"nickname\"");
+    if (pNick) {
+        const char* q1 = strchr(pNick + 10, '"');
+        const char* q2 = q1 ? strchr(q1 + 1, '"') : nullptr;
+        if (q1 && q2 && q2 > q1 + 1) {
+            char asciiNick[16] = {0};
+            size_t len = (size_t)(q2 - (q1 + 1));
+            if (len > 15) len = 15;
+            memcpy(asciiNick, q1 + 1, len);
+            MultiByteToWideChar(CP_UTF8, 0, asciiNick, -1, cfg.nickname, 16);
+        }
+    }
+    ParseJsonUintArray(buf, "\"police_slots\"", cfg.policeSlots, 11);
+    ParseJsonUintArray(buf, "\"gangster_slots\"", cfg.gangsterSlots, 11);
+    if (cfg.policeSlots[0] == 0)   cfg.policeSlots[0]   = 2111099u;
+    if (cfg.gangsterSlots[0] == 0) cfg.gangsterSlots[0] = 2113099u;
+    if (hasAttr) {
+        s_LastWrite = fad.ftLastWriteTime;
+        s_Cached = cfg;
+        s_HasCache = true;
+    }
+    return cfg;
+}
+
+static int32_t GetDBRecordInt32(HMODULE hGS, void* hRec, const char* attrName, int32_t defVal = 0) {
+    if (!hGS || !hRec) return defVal;
+    void* pLTDB = *(void**)((uint8_t*)hGS + 0x1F2A00);
+    if (!pLTDB) return defVal;
+    void** dbVtbl = *(void***)pLTDB;
+    typedef void*   (__thiscall* GetAttrFn)(void*, void*, const char*);
+    typedef int32_t (__thiscall* GetInt32Fn)(void*, void*, uint32_t, int32_t);
+    void* hAttr = ((GetAttrFn)dbVtbl[0x58 / 4])(pLTDB, hRec, attrName);
+    if (!hAttr) return defVal;
+    return ((GetInt32Fn)dbVtbl[0x7C / 4])(pLTDB, hAttr, 0, defVal);
+}
+
+static void* FindRecordInCatByDetailInfo(HMODULE hGS, const char* catPath, uint32_t detailInfo) {
+    if (!hGS || detailInfo == 0) return nullptr;
+    void* pLTDB     = *(void**)((uint8_t*)hGS + 0x1F2A00);
+    void* pModelsDB = *(void**)((uint8_t*)hGS + 0x1F2A18);
+    if (!pLTDB || !pModelsDB) return nullptr;
+    void* hDB = *(void**)((uint8_t*)pModelsDB + 0x20);
+    if (!hDB) return nullptr;
+
+    void** dbVtbl = *(void***)pLTDB;
+    typedef void*    (__thiscall* GetCategoryFn)(void*, void*, const char*);
+    typedef uint32_t (__thiscall* GetNumRecsFn)(void*, void*);
+    typedef void*    (__thiscall* GetRecByIdxFn)(void*, void*, uint32_t);
+
+    void* hCat = ((GetCategoryFn)dbVtbl[0x1C / 4])(pLTDB, hDB, catPath);
+    if (!hCat) return nullptr;
+    uint32_t n = ((GetNumRecsFn)dbVtbl[0x3C / 4])(pLTDB, hCat);
+    auto pGetRec = (GetRecByIdxFn)dbVtbl[0x40 / 4];
+    for (uint32_t i = 0; i < n; ++i) {
+        void* hRec = pGetRec(pLTDB, hCat, i);
+        if (hRec && (uint32_t)GetDBRecordInt32(hGS, hRec, "DetailInfo", 0) == detailInfo) {
+            return hRec;
+        }
+    }
+    return nullptr;
+}
+
+static void* FindPieceRecordByDetailInfo(HMODULE hGS, int teamIdx, const char* subPiece, uint32_t detailInfo) {
+    if (!hGS || detailInfo == 0) return nullptr;
+    const char* teamDir = (teamIdx == 1) ? "01_Gangster" : "00_Police";
+    char pathMan[128], pathWoman[128];
+    snprintf(pathMan,   sizeof(pathMan),   "Character/PlayerPiece/%s/Man/%s",   teamDir, subPiece);
+    snprintf(pathWoman, sizeof(pathWoman), "Character/PlayerPiece/%s/Woman/%s", teamDir, subPiece);
+    void* hRec = FindRecordInCatByDetailInfo(hGS, pathMan, detailInfo);
+    if (!hRec) hRec = FindRecordInCatByDetailInfo(hGS, pathWoman, detailInfo);
+    return hRec;
+}
+
+static void* FindWeaponRecordByDetailInfo(HMODULE hGS, uint32_t detailInfo) {
+    if (!hGS || detailInfo == 0) return nullptr;
+    void* pLTDB     = *(void**)((uint8_t*)hGS + 0x1F2A00);
+    void* pWeaponDB = *(void**)((uint8_t*)hGS + 0x1F2E78);
+    if (!pLTDB || !pWeaponDB) return nullptr;
+    void* hWeaponsCat = *(void**)((uint8_t*)pWeaponDB + 0x24);
+    if (!hWeaponsCat) return nullptr;
+
+    void** dbVtbl = *(void***)pLTDB;
+    typedef uint32_t (__thiscall* GetNumRecsFn)(void*, void*);
+    typedef void*    (__thiscall* GetRecByIdxFn)(void*, void*, uint32_t);
+    typedef void*    (__thiscall* GetWpnDataFn)(void*, void*, uint8_t);
+    uint32_t nWpns = ((GetNumRecsFn)dbVtbl[0x3C / 4])(pLTDB, hWeaponsCat);
+    auto pGetRec     = (GetRecByIdxFn)dbVtbl[0x40 / 4];
+    auto pGetWpnData = (GetWpnDataFn)((uint8_t*)hGS + 0x118BA0);
+
+    // DetailInfo (7-digit ItemGroup) lives on the Multiplayer WeaponData sub-record returned by 0x10118BA0!
+    for (uint32_t i = 0; i < nWpns; ++i) {
+        void* hWpn = pGetRec(pLTDB, hWeaponsCat, i);
+        if (!hWpn) continue;
+        void* hWpnData = pGetWpnData(pWeaponDB, hWpn, 0);
+        if (hWpnData && (uint32_t)GetDBRecordInt32(hGS, hWpnData, "DetailInfo", 0) == detailInfo) {
+            return hWpn;
+        }
+        if ((uint32_t)GetDBRecordInt32(hGS, hWpn, "DetailInfo", 0) == detailInfo) {
+            return hWpn;
+        }
+    }
+    return nullptr;
+}
+
+static void EnsureClientFallbackLoadout(HMODULE hGS, void* hClient) {
+    if (!hGS || !hClient) return;
+    void* pLTDB     = *(void**)((uint8_t*)hGS + 0x1F2A00);
+    void* pWeaponDB = *(void**)((uint8_t*)hGS + 0x1F2E78);
+    if (!pLTDB || !pWeaponDB) return;
+
+    typedef void* (__cdecl* GetClientDataMgrFn)();
+    typedef void* (__thiscall* GetClientDataFn)(void*, void*);
+    auto pCDM = ((GetClientDataMgrFn)((uint8_t*)hGS + 0x33470))();
+    uint8_t* pCD = pCDM ? (uint8_t*)((GetClientDataFn)((uint8_t*)hGS + 0x95D90))(pCDM, hClient) : nullptr;
+    if (!pCD) return;
+
+    void** pSlots = (void**)(pCD + 0x80);
+    ActiveLoadoutIPC ipc = LoadActiveLoadoutIPC();
+    uint8_t factionIdx = MatchTeamToCostumeFaction(ipc.team);
+    const uint32_t* activeSlots = (factionIdx == 1) ? ipc.gangsterSlots : ipc.policeSlots;
+
+    typedef void*    (__thiscall* GetWpnDataFn)(void*, void*, uint8_t);
+    typedef uint32_t (__thiscall* GetWpnSlotFn)(void*, void*);
+    auto pGetWpnData = (GetWpnDataFn)((uint8_t*)hGS + 0x118BA0);
+    auto pGetWpnSlot = (GetWpnSlotFn)((uint8_t*)hGS + 0x11F020);
+
+    // Always honor equipped Primary [1], Secondary [2], Melee [3], Grenade [4] from active_loadout.json
+    for (int s = 0; s < 4; ++s) {
+        uint32_t gid = activeSlots[s + 1];
+        void* hWpn = FindWeaponRecordByDetailInfo(hGS, gid);
+        if (hWpn && pGetWpnData(pWeaponDB, hWpn, 0)) {
+            uint32_t wSlot = pGetWpnSlot(pWeaponDB, hWpn);
+            if (wSlot < 4) pSlots[wSlot] = hWpn;
+        }
+    }
+
+    // Fill any remaining empty slot with canonical defaults
+    void* hWeaponsCat = *(void**)((uint8_t*)pWeaponDB + 0x24);
+    void** dbVtbl = *(void***)pLTDB;
+    typedef uint32_t (__thiscall* GetNumRecsFn)(void*, void*);
+    typedef void*    (__thiscall* GetRecByIdxFn)(void*, void*, uint32_t);
+    auto pGetNumRecs = (GetNumRecsFn)dbVtbl[0x3C / 4];
+    auto pGetRecIdx  = (GetRecByIdxFn)dbVtbl[0x40 / 4];
+
+    uint32_t nWpns = pGetNumRecs(pLTDB, hWeaponsCat);
+    for (uint32_t i = 0; i < nWpns; ++i) {
+        void* hWpn = pGetRecIdx(pLTDB, hWeaponsCat, i);
+        if (!hWpn || !pGetWpnData(pWeaponDB, hWpn, 0)) continue;
+        uint32_t slot = pGetWpnSlot(pWeaponDB, hWpn);
+        if (slot < 4 && pSlots[slot] == nullptr) {
+            pSlots[slot] = hWpn;
+        }
+        if (pSlots[0] && pSlots[1] && pSlots[2] && pSlots[3]) break;
+    }
+    LogLine("[+] Applied loadout slots (team=%u, reqPrimary=%u) on pClientData=%p: [0]=%p [1]=%p [2]=%p [3]=%p\n",
+            (unsigned)ipc.team, activeSlots[1], (void*)pCD, pSlots[0], pSlots[1], pSlots[2], pSlots[3]);
+}
+
+static bool __fastcall HookedGetNetClientData(void* pClientData, void* /*edx*/, uint8_t* pOut);
+
+static void* __fastcall HookedGetModelRecord(void* pClientData, void* /*edx*/) {
+    void* hRec = nullptr;
+    if (g_hGameServer) {
+        // Always resolve BaseModel (Player male vs Player_f female) from server-side Avatar HRECORD
+        // rather than calling g_OrigGetModelRecord, which reads raw client-process pointers from ILTServer::GetClientData!
+        uint8_t netData[0xE0];
+        memset(netData, 0, sizeof(netData));
+        HookedGetNetClientData(pClientData, nullptr, netData);
+        uint8_t factionIdx = MatchTeamToCostumeFaction(netData[0x38]);
+        void** pCostume = (void**)(netData + 0x6C + factionIdx * 0x48);
+        if (pCostume[0]) {
+            typedef void* (__stdcall* GetBaseModelFn)(void* hAvatar);
+            auto pGetBaseModel = (GetBaseModelFn)((uint8_t*)g_hGameServer + 0x74D50);
+            hRec = pGetBaseModel(pCostume[0]);
+        }
+        if (!hRec && g_OrigGetModelRecord) {
+            hRec = g_OrigGetModelRecord(pClientData);
+        }
+        if (!hRec) {
+            hRec = SelectFallbackPlayerModel(g_hGameServer);
+        }
+        if (hRec) {
+            void* pModelsDB = *(void**)((uint8_t*)g_hGameServer + 0x1F2A18);
+            typedef const char* (__thiscall* GetModelFileFn)(void*, void*);
+            auto pGetModelFile = (GetModelFileFn)((uint8_t*)g_hGameServer + 0x10C1E0);
+            const char* mfile = pModelsDB ? pGetModelFile(pModelsDB, hRec) : "";
+            LogLine("[+] GetModelRecord(pClientData=%p, matchTeam=%u, faction=%u) -> assigned player m_hModel=%p (file='%s')\n",
+                    pClientData, (unsigned)netData[0x38], (unsigned)factionIdx, hRec, mfile ? mfile : "");
+        }
+    }
+    return hRec;
+}
+
+// Hook CClientData::GetNetClientData (GameServer.dll RVA 0x4CFD0, 6-byte prologue: 56 57 8B 7C 24 0C).
+// In standalone mode ILTServer::GetClientData returns false, which previously caused:
+//   1) SendPlayerInfo (0x1005352B) to abort BEFORE sending MID 0x6D to the client, and
+//   2) CPlayerObj::PreCreateSpecialFX (0x1007B8BC) to leave Costume[0..1] (+0x54..+0xE3) NULL,
+//      causing client CCharacterFX::InitSFXType (0x101A7DBA) to overwrite m_cs.hModel with NULL
+//      and abort CPlayerBodyMgr::Init (no 1st-person hands/weapon, camera stuck at floor Y!).
+typedef bool (__thiscall* GetNetClientDataFn)(void* pClientData, uint8_t* pOut);
+static GetNetClientDataFn g_OrigGetNetClientData = nullptr;
+static uint8_t* g_GetNetClientDataTrampoline = nullptr;
+static bool g_LoggedNetClientDataFallback = false;
+
+static void* LookupDBRecord(HMODULE hGS, const char* catPath, uint32_t recIdx) {
+    if (!hGS) return nullptr;
+    void* pLTDB     = *(void**)((uint8_t*)hGS + 0x1F2A00);
+    void* pModelsDB = *(void**)((uint8_t*)hGS + 0x1F2A18);
+    if (!pLTDB || !pModelsDB) return nullptr;
+    void* hDB = *(void**)((uint8_t*)pModelsDB + 0x20);
+    if (!hDB) return nullptr;
+
+    void** dbVtbl = *(void***)pLTDB;
+    typedef void*    (__thiscall* GetCategoryFn)(void*, void*, const char*);
+    typedef uint32_t (__thiscall* GetNumRecsFn)(void*, void*);
+    typedef void*    (__thiscall* GetRecByIdxFn)(void*, void*, uint32_t);
+
+    auto pGetCat     = (GetCategoryFn)dbVtbl[0x1C / 4];
+    auto pGetNumRecs = (GetNumRecsFn)dbVtbl[0x3C / 4];
+    auto pGetRecIdx  = (GetRecByIdxFn)dbVtbl[0x40 / 4];
+
+    void* hCat = pGetCat(pLTDB, hDB, catPath);
+    if (!hCat) return nullptr;
+    uint32_t n = pGetNumRecs(pLTDB, hCat);
+    if (n == 0) return nullptr;
+    return pGetRecIdx(pLTDB, hCat, (recIdx < n) ? recIdx : 0);
+}
+
+static void PopulateTeamCostume(HMODULE hGS, int teamIdx, const uint32_t* teamSlots11,
+                                uint32_t* outIds, void** outRecs) {
+    uint32_t defAvatar = (teamIdx == 1) ? 2113099u : 2111099u;
+    uint32_t avatarGid = teamSlots11[0] ? teamSlots11[0] : defAvatar;
+    void* hAvatar = FindPieceRecordByDetailInfo(hGS, teamIdx, "00_Avatar", avatarGid);
+    if (!hAvatar) {
+        avatarGid = defAvatar;
+        hAvatar = LookupDBRecord(hGS, (teamIdx == 1)
+            ? "Character/PlayerPiece/01_Gangster/Man/00_Avatar"
+            : "Character/PlayerPiece/00_Police/Man/00_Avatar", 0);
+    }
+
+    // Start from the Avatar record's own default Body/Leg/Hair/Eye/Mask (handles Male & Female operators natively!)
+    uint32_t bodyGid = (uint32_t)GetDBRecordInt32(hGS, hAvatar, "DefaultBody", 0);
+    uint32_t legGid  = (uint32_t)GetDBRecordInt32(hGS, hAvatar, "DefaultLeg",  0);
+    uint32_t hairGid = (uint32_t)GetDBRecordInt32(hGS, hAvatar, "DefaultHair", 0);
+    uint32_t eyeGid  = (uint32_t)GetDBRecordInt32(hGS, hAvatar, "DefaultEye",  0);
+    uint32_t maskGid = (uint32_t)GetDBRecordInt32(hGS, hAvatar, "DefaultMask", 0);
+
+    // Apply any explicit costume overrides from slots[5..9] (prefix 22=Hair, 23=Body, 24=Leg, 25=Eye, 26=Mask)
+    for (int i = 5; i <= 9; ++i) {
+        uint32_t gid = teamSlots11[i];
+        if (!gid) continue;
+        uint32_t pfx = gid / 100000u;
+        if      (pfx == 23 && FindPieceRecordByDetailInfo(hGS, teamIdx, "02_Body", gid)) bodyGid = gid;
+        else if (pfx == 24 && FindPieceRecordByDetailInfo(hGS, teamIdx, "03_Leg",  gid)) legGid  = gid;
+        else if (pfx == 22 && FindPieceRecordByDetailInfo(hGS, teamIdx, "01_Hair", gid)) hairGid = gid;
+        else if (pfx == 25 && FindPieceRecordByDetailInfo(hGS, teamIdx, "04_Eye",  gid)) eyeGid  = gid;
+        else if (pfx == 26 && FindPieceRecordByDetailInfo(hGS, teamIdx, "05_Mask", gid)) maskGid = gid;
+    }
+
+    if (!bodyGid) bodyGid = (teamIdx == 1) ? 2313002u : 2311002u;
+    if (!legGid)  legGid  = (teamIdx == 1) ? 2413005u : 2411002u;
+
+    void* hBody = FindPieceRecordByDetailInfo(hGS, teamIdx, "02_Body", bodyGid);
+    void* hLeg  = FindPieceRecordByDetailInfo(hGS, teamIdx, "03_Leg",  legGid);
+    void* hHair = hairGid ? FindPieceRecordByDetailInfo(hGS, teamIdx, "01_Hair", hairGid) : nullptr;
+    void* hEye  = eyeGid  ? FindPieceRecordByDetailInfo(hGS, teamIdx, "04_Eye",  eyeGid)  : nullptr;
+    void* hMask = maskGid ? FindPieceRecordByDetailInfo(hGS, teamIdx, "05_Mask", maskGid) : nullptr;
+
+    // Canonical Costume[0..5] order verified in CPlayerWeaponPV::Select -> PVArmRenderDataChange (0x1001EC00):
+    //   [0]=00_Avatar (+0xA8), [1]=02_Body (+0xAC -> PVModelFile & PVMaterial for 1st-person arms/hands!),
+    //   [2]=03_Leg (+0xB0), [3]=01_Hair (+0xB4), [4]=04_Eye (+0xB8), [5]=05_Mask (+0xBC).
+    outIds[0]  = avatarGid * 100u; outRecs[0] = hAvatar;
+    outIds[1]  = hBody ? (bodyGid * 100u) : 0u; outRecs[1] = hBody;
+    outIds[2]  = hLeg  ? (legGid  * 100u) : 0u; outRecs[2] = hLeg;
+    outIds[3]  = hHair ? (hairGid * 100u) : 0u; outRecs[3] = hHair;
+    outIds[4]  = hEye  ? (eyeGid  * 100u) : 0u; outRecs[4] = hEye;
+    outIds[5]  = hMask ? (maskGid * 100u) : 0u; outRecs[5] = hMask;
+}
+
+static bool __fastcall HookedGetNetClientData(void* pClientData, void* /*edx*/, uint8_t* pOut) {
+    bool ok = g_OrigGetNetClientData ? g_OrigGetNetClientData(pClientData, pOut) : false;
+    if (!pOut || !g_hGameServer) return ok;
+
+    uint32_t* pPoliceIds     = (uint32_t*)(pOut + 0x54);
+    void**    pPoliceCostume = (void**)(pOut + 0x6C);
+    uint32_t* pGangsterIds     = (uint32_t*)(pOut + 0x9C);
+    void**    pGangsterCostume = (void**)(pOut + 0xB4);
+
+    // Always resolve server-side HRECORD pointers via PopulateTeamCostume (raw client UDP buffer
+    // contains client-process pointers in pPoliceCostume/pGangsterCostume due to separate process heaps).
+    ActiveLoadoutIPC ipc = LoadActiveLoadoutIPC();
+    if (*(wchar_t*)pOut == 0) {
+        wcsncpy_s((wchar_t*)pOut, 16, ipc.nickname, _TRUNCATE);
+    }
+    pOut[0x38] = (ipc.team == 1) ? 1 : 0; // active team (0=Police/SWAT, 1=Gangster)
+    *(uint16_t*)(pOut + 0x3A) = 0;        // nUserUID = 0 (matches SN_BaseUserList local uid=0)
+
+    PopulateTeamCostume(g_hGameServer, 0, ipc.policeSlots,   pPoliceIds,   pPoliceCostume);
+    PopulateTeamCostume(g_hGameServer, 1, ipc.gangsterSlots, pGangsterIds, pGangsterCostume);
+
+    if (!g_LoggedNetClientDataFallback) {
+        g_LoggedNetClientDataFallback = true;
+        LogLine("[+] GetNetClientData(orig=%d, team=%u) -> populated Police(id0=%u,Body=%u,Avatar=%p,Body=%p) & Gangster(id0=%u,Body=%u,Avatar=%p,Body=%p)\n",
+                (int)ok, (unsigned)pOut[0x38],
+                pPoliceIds[0], pPoliceIds[1], pPoliceCostume[0], pPoliceCostume[1],
+                pGangsterIds[0], pGangsterIds[1], pGangsterCostume[0], pGangsterCostume[1]);
+    }
+    return true;
+}
+
 static void* __fastcall HookedOnClientEnterWorld(void* pShell, void* /*edx*/, void* hClient) {
+    g_LoggedNetClientDataFallback = false; // log fresh loadout on each client connection
+    EnsureClientFallbackLoadout(g_hGameServer, hClient);
     void* pPlayer = g_OrigOnClientEnterWorld ? g_OrigOnClientEnterWorld(pShell, hClient) : nullptr;
     LogLine("[HOOK] OnClientEnterWorld(hClient=%p) -> CPlayerObj=%p\n", hClient, pPlayer);
     if (pPlayer) {
@@ -163,7 +603,31 @@ static LTRESULT __cdecl HookedKickClient(void* hClient) {
     return g_OrigKickClient ? g_OrigKickClient(hClient) : 0;
 }
 
-// Engine_Server.dll RVA 0x5DD7D: void __cdecl sm_WriteModelFiles(LTObject* pObj, CPacket_Write* pPacket)
+static bool InstallDetour6(uint8_t* fn, const uint8_t expected[6], void* hookFn,
+                           uint8_t** outTrampoline, const char* label) {
+    if (memcmp(fn, expected, 6) != 0) {
+        LogLine("[-] %s prologue mismatch at %p\n", label, (void*)fn);
+        return false;
+    }
+    uint8_t* tramp = (uint8_t*)VirtualAlloc(nullptr, 32, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!tramp) return false;
+    memcpy(tramp, fn, 6);
+    tramp[6] = 0xE9;
+    int32_t backRel = (int32_t)((fn + 6) - (tramp + 11));
+    memcpy(tramp + 7, &backRel, 4);
+    *outTrampoline = tramp;
+
+    DWORD oldProt = 0;
+    if (!VirtualProtect(fn, 6, PAGE_EXECUTE_READWRITE, &oldProt)) return false;
+    fn[0] = 0xE9;
+    int32_t rel = (int32_t)((uint8_t*)hookFn - (fn + 5));
+    memcpy(fn + 1, &rel, 4);
+    fn[5] = 0x90;
+    VirtualProtect(fn, 6, oldProt, &oldProt);
+    FlushInstructionCache(GetCurrentProcess(), fn, 6);
+    LogLine("[+] Installed %s hook at %p\n", label, (void*)fn);
+    return true;
+}
 // Prologue is 9 bytes: 55 8B EC 81 EC 0C 01 00 00 (push ebp; mov ebp, esp; sub esp, 0x10c)
 typedef void (__cdecl* WriteModelFilesFn)(void* pObj, void* pPacket);
 static WriteModelFilesFn g_OrigWriteModelFiles = nullptr;
@@ -249,6 +713,17 @@ static void InstallGameServerLogHook(HMODULE hGS) {
             VirtualProtect(pSlot, sizeof(void*), oldProt, &oldProt);
             LogLine("[+] Installed KickClient hook at %p (orig=%p)\n", (void*)pSlot, (void*)g_OrigKickClient);
         }
+    }
+    // Hook CClientData::GetModelRecord (RVA 0x4D020) and CClientData::GetNetClientData (RVA 0x4CFD0)
+    static const uint8_t expectedGetMdl[6] = { 0x81, 0xEC, 0xDC, 0x00, 0x00, 0x00 };
+    if (InstallDetour6((uint8_t*)hGS + 0x4D020, expectedGetMdl, (void*)&HookedGetModelRecord,
+                       &g_GetModelRecordTrampoline, "CClientData::GetModelRecord (RVA 0x4D020)")) {
+        g_OrigGetModelRecord = (GetModelRecordFn)g_GetModelRecordTrampoline;
+    }
+    static const uint8_t expectedGetNCD[6] = { 0x56, 0x57, 0x8B, 0x7C, 0x24, 0x0C };
+    if (InstallDetour6((uint8_t*)hGS + 0x4CFD0, expectedGetNCD, (void*)&HookedGetNetClientData,
+                       &g_GetNetClientDataTrampoline, "CClientData::GetNetClientData (RVA 0x4CFD0)")) {
+        g_OrigGetNetClientData = (GetNetClientDataFn)g_GetNetClientDataTrampoline;
     }
 }
 
@@ -629,79 +1104,98 @@ int main(int argc, char** argv) {
             if (g_RespawnDelayTicks == 0) {
                 uint8_t* pPlr = (uint8_t*)g_LastPlayerObj;
                 if (hGS) {
-                    void* pLTDB     = *(void**)((uint8_t*)hGS + 0x1F2A00);
-                    void* pModelsDB = *(void**)((uint8_t*)hGS + 0x1F2A18);
-                    void* pWeaponDB = *(void**)((uint8_t*)hGS + 0x1F2E78);
-
-                    // 1. Ensure valid operator m_hModel (+0x100) (skip 'default.Model00p' at idx=0!)
-                    //    -> fixes HP=100, real character skeleton, standing camera height & PlayerDims!
-                    if (pModelsDB && *(void**)(pPlr + 0x100) == nullptr) {
-                        typedef uint32_t    (__thiscall* GetNumModelsFn)(void*);
-                        typedef void*       (__thiscall* GetModelFn)(void*, uint32_t);
-                        typedef float       (__thiscall* GetModelHPFn)(void*, void*);
-                        typedef const char* (__thiscall* GetModelFileFn)(void*, void*);
-                        typedef void        (__thiscall* SetModelFn)(void*, void*);
-
-                        auto pGetNumModels = (GetNumModelsFn)((uint8_t*)hGS + 0x10B9D0);
-                        auto pGetModel     = (GetModelFn)((uint8_t*)hGS + 0x10B9F0);
-                        auto pGetModelHP   = (GetModelHPFn)((uint8_t*)hGS + 0x10BF70);
-                        auto pGetModelFile = (GetModelFileFn)((uint8_t*)hGS + 0x10C1E0);
-                        auto pSetModel     = (SetModelFn)((uint8_t*)hGS + 0x176B0);
-
-                        uint32_t nModels = pGetNumModels(pModelsDB);
-                        for (uint32_t i = 0; i < nModels; ++i) {
-                            void* hMdl = pGetModel(pModelsDB, i);
-                            if (!hMdl) continue;
-                            float hp = pGetModelHP(pModelsDB, hMdl);
-                            const char* mfile = pGetModelFile(pModelsDB, hMdl);
-                            if (hp >= 50.0f && mfile && mfile[0] &&
-                                strstr(mfile, "default") == nullptr && strstr(mfile, "Default") == nullptr &&
-                                strstr(mfile, "\\npc\\") == nullptr && strstr(mfile, "/npc/") == nullptr &&
-                                strstr(mfile, "base.") == nullptr) {
-                                pSetModel(pPlr, hMdl);
-                                LogLine("[+] Assigned operator m_hModel=%p (idx=%u, HP=%.1f, file='%s')\n",
-                                        hMdl, i, hp, mfile);
-                                break;
-                            }
+                    // 1. Ensure valid operator m_hModel (+0x100) and fallback loadout slots (+0x80..+0x8C)
+                    if (*(void**)(pPlr + 0x100) == nullptr) {
+                        void* hMdl = SelectFallbackPlayerModel(hGS);
+                        if (hMdl) {
+                            typedef void (__thiscall* SetModelFn)(void*, void*);
+                            ((SetModelFn)((uint8_t*)hGS + 0x176B0))(pPlr, hMdl);
+                            LogLine("[+] Assigned fallback operator m_hModel=%p on Respawn\n", hMdl);
                         }
                     }
+                    EnsureClientFallbackLoadout(hGS, *(void**)(pPlr + 0x7D8));
 
-                    // 2. Populate pClientData + 0x80..0x8C (slots 0..3) -> equips Primary/Secondary/Melee/Grenade in AddDefaultWeapons
-                    void* hClient = *(void**)(pPlr + 0x7D8);
-                    if (hClient && pLTDB && pWeaponDB) {
-                        typedef void* (__cdecl* GetClientDataMgrFn)();
-                        typedef void* (__thiscall* GetClientDataFn)(void*, void*);
-                        auto pCDM = ((GetClientDataMgrFn)((uint8_t*)hGS + 0x33470))();
-                        uint8_t* pCD = pCDM ? (uint8_t*)((GetClientDataFn)((uint8_t*)hGS + 0x95D90))(pCDM, hClient) : nullptr;
-                        if (pCD) {
-                            void** pSlots = (void**)(pCD + 0x80);
-                            if (!pSlots[0] && !pSlots[1] && !pSlots[2]) {
-                                void* hWeaponsCat = *(void**)((uint8_t*)pWeaponDB + 0x24);
-                                void** dbVtbl = *(void***)pLTDB;
-                                typedef uint32_t (__thiscall* GetNumRecsFn)(void*, void*);
-                                typedef void*    (__thiscall* GetRecByIdxFn)(void*, void*, uint32_t);
-                                typedef uint32_t (__thiscall* GetWpnSlotFn)(void*, void*);
-                                typedef void*    (__thiscall* GetWpnDataFn)(void*, void*, uint8_t);
+                    // 2.5 Ensure StartPointMgr (+0x5A590) selects a spawn group key (+0x24) that has StartPoints for desiredTeam,
+                    //     and assign CPlayerObj::SetTeamID(desiredTeam) (+0x75E20).
+                    ActiveLoadoutIPC ipcResp = LoadActiveLoadoutIPC();
+                    uint8_t desiredTeam = (ipcResp.team == 1) ? 1 : 0;
+                    uint8_t spawnTeam   = desiredTeam;
 
-                                auto pGetNumRecs = (GetNumRecsFn)dbVtbl[0x3C / 4];
-                                auto pGetRecIdx  = (GetRecByIdxFn)dbVtbl[0x40 / 4];
-                                auto pGetWpnSlot = (GetWpnSlotFn)((uint8_t*)hGS + 0x11F020);
-                                auto pGetWpnData = (GetWpnDataFn)((uint8_t*)hGS + 0x118BA0);
+                    typedef uint8_t* (__cdecl* GetStartPointMgrFn)();
+                    auto pGetSPM = (GetStartPointMgrFn)((uint8_t*)hGS + 0x5A590);
+                    uint8_t* pSPM = pGetSPM();
+                    if (pSPM) {
+                        uint8_t* pHead   = *(uint8_t**)(pSPM + 0x18);
+                        uint32_t spmSize = *(uint32_t*)(pSPM + 0x1C);
+                        int32_t  curKey  = *(int32_t*)(pSPM + 0x24);
+                        if (spmSize > 0 && pHead) {
+                            int32_t bestKey = curKey;
+                            bool foundExactTeam = false;
+                            int32_t fallbackKey = curKey;
+                            uint8_t fallbackTeam = desiredTeam;
+                            bool foundAny = false;
 
-                                uint32_t nWpns = pGetNumRecs(pLTDB, hWeaponsCat);
-                                for (uint32_t i = 0; i < nWpns; ++i) {
-                                    void* hWpn = pGetRecIdx(pLTDB, hWeaponsCat, i);
-                                    if (!hWpn || !pGetWpnData(pWeaponDB, hWpn, 0)) continue;
-                                    uint32_t slot = pGetWpnSlot(pWeaponDB, hWpn);
-                                    if (slot < 4 && pSlots[slot] == nullptr) {
-                                        pSlots[slot] = hWpn;
+                            // In-order traversal of VC10 std::map<int32_t, std::vector<StartPoint>> (_Left=+0, _Parent=+4, _Right=+8, _Isnil=+0x21)
+                            uint8_t* cur = *(uint8_t**)(pHead + 0x00);
+                            uint32_t guard = 0;
+                            while (cur && cur != pHead && cur[0x21] == 0 && guard++ < 64) {
+                                int32_t k = *(int32_t*)(cur + 0x0C);
+                                uint8_t* vBeg = *(uint8_t**)(cur + 0x10);
+                                uint8_t* vEnd = *(uint8_t**)(cur + 0x14);
+                                for (uint8_t* sp = vBeg; sp && sp + 0x68 <= vEnd; sp += 0x68) {
+                                    if (sp[0x63] == 1) continue; // skip special objective-only markers
+                                    if (!foundAny) {
+                                        foundAny = true;
+                                        fallbackKey = k;
+                                        fallbackTeam = sp[0x60];
                                     }
-                                    if (pSlots[0] && pSlots[1] && pSlots[2] && pSlots[3]) break;
+                                    if (sp[0x60] == desiredTeam) {
+                                        bestKey = k;
+                                        foundExactTeam = true;
+                                        break;
+                                    }
                                 }
-                                LogLine("[+] Populated fallback loadout slots: [0]=%p [1]=%p [2]=%p [3]=%p\n",
-                                        pSlots[0], pSlots[1], pSlots[2], pSlots[3]);
+                                if (foundExactTeam) break;
+                                // Advance to in-order successor
+                                uint8_t* r = *(uint8_t**)(cur + 0x08);
+                                if (r && r[0x21] == 0) {
+                                    cur = r;
+                                    while (cur[0x21] == 0 && *(uint8_t**)(cur + 0x00) && (*(uint8_t**)(cur + 0x00))[0x21] == 0) {
+                                        cur = *(uint8_t**)(cur + 0x00);
+                                    }
+                                } else {
+                                    uint8_t* p = *(uint8_t**)(cur + 0x04);
+                                    while (p && p[0x21] == 0 && cur == *(uint8_t**)(p + 0x08)) {
+                                        cur = p;
+                                        p = *(uint8_t**)(p + 0x04);
+                                    }
+                                    cur = p;
+                                }
                             }
+
+                            if (foundExactTeam) {
+                                *(int32_t*)(pSPM + 0x24) = bestKey;
+                                LogLine("[+] StartPointMgr: mapSize=%u, activeKey %d -> %d (exact team=%u)\n",
+                                        spmSize, curKey, bestKey, (unsigned)desiredTeam);
+                            } else if (foundAny) {
+                                *(int32_t*)(pSPM + 0x24) = fallbackKey;
+                                spawnTeam = fallbackTeam;
+                                LogLine("[+] StartPointMgr: mapSize=%u, activeKey %d -> %d (fallback spawnTeam=%u)\n",
+                                        spmSize, curKey, fallbackKey, (unsigned)spawnTeam);
+                            }
+                        } else {
+                            LogLine("[WARN] StartPointMgr empty! mapSize=%u curKey=%d\n", spmSize, curKey);
                         }
+                    }
+                    uint8_t costumeFaction = MatchTeamToCostumeFaction(desiredTeam);
+                    if (pPlr[0x937] != spawnTeam || pPlr[0x53] != costumeFaction) {
+                        pPlr[0x53] = costumeFaction; // 0=Police (Costume[0]), 1=Gangster (Costume[1])
+                        typedef void (__thiscall* SetTeamIDFn)(void*, uint32_t, uint32_t, uint32_t);
+                        auto pSetTeamID = (SetTeamIDFn)((uint8_t*)hGS + 0x75E20);
+                        pSetTeamID(pPlr, spawnTeam, 0, 1);
+                        pPlr[0x53] = costumeFaction;
+                        LogLine("[+] Assigned CPlayerObj::SetTeamID(%u, costumeFaction=%u) -> m_nTeamId=%u\n",
+                                (unsigned)spawnTeam, (unsigned)costumeFaction, (unsigned)pPlr[0x937]);
                     }
 
                     // 3. Advance mission to state 4 (IN_PLAY) -> hides "Connected. Starting game." and unlocks WASD/fire!
@@ -717,6 +1211,19 @@ int main(int argc, char** argv) {
                 pPlr[0x934] = 1; // m_bClientLoaded = true
                 pPlr[0x935] = 1; // m_bReadyToRespawn = true
                 LogLine("[+] Triggered SetMissionState(4 [IN_PLAY]) + native CPlayerObj::Respawn() on %p\n", g_LastPlayerObj);
+            }
+        }
+        if (g_LastPlayerObj && g_RespawnDelayTicks == 0 && ticks % 300 == 0 && hGS) {
+            uint8_t* pPlr = (uint8_t*)g_LastPlayerObj;
+            void* hObj = *(void**)(pPlr + 0x08);
+            void* pLTS = *(void**)((uint8_t*)hGS + 0x1E5AA8);
+            if (hObj && pLTS) {
+                float pos[3] = {0, 0, 0};
+                typedef LTRESULT (__thiscall* GetObjectPosFn)(void*, void*, float*);
+                auto pGetPos = (GetObjectPosFn)((*(void***)pLTS)[0x20 / 4]);
+                pGetPos(pLTS, hObj, pos);
+                LogLine("[Pos] player pos=(%.1f, %.1f, %.1f) state=%u team=%u\n",
+                        pos[0], pos[1], pos[2], (unsigned)pPlr[0x7BC], (unsigned)pPlr[0x937]);
             }
         }
         // Kill/death detection: watch m_eState (+0x7BC) AFTER initial spawn fires.
