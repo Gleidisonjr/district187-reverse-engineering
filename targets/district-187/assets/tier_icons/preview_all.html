@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>District 187 — Tier Icons Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(ellipse at center, #1a1a24 0%, #050508 100%);
+    color: #e0e0e8;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    padding: 32px;
+    min-height: 100vh;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  header h1 {
+    font-size: 28px;
+    letter-spacing: 4px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #FFC107, #FF6B35, #FF1744);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p {
+    color: #8a8a94;
+    margin-top: 8px;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .card {
+    background: linear-gradient(145deg, #1a1a24, #0d0d14);
+    border: 1px solid #2a2a38;
+    border-radius: 14px;
+    padding: 20px 16px 14px;
+    text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    border-color: #4a4a60;
+  }
+  .card .icon {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .card .icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .card .label {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .card .sub {
+    font-size: 11px;
+    color: #6a6a78;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+  .section-title {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: #8a8a94;
+    text-transform: uppercase;
+    padding: 20px 0 4px;
+    border-bottom: 1px solid #2a2a38;
+  }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>DISTRICT 187 — SISTEMA DE RANK</h1>
+    <p>12 ícones SVG (9 tiers + 3 badges de pódio) · viewBox 256×256 · gradientes + filtros nativos</p>
+  </header>
+
+  <div class="grid">
+    <div class="section-title">Tiers de Progressão</div>
+
+    <div class="card">
+      <div class="icon"><img src="tier_01_ferro.svg" alt="Ferro"></div>
+      <div class="label" style="color:#8B6F47">Ferro</div>
+      <div class="sub">Tier 1</div>
+    </div>
+    <div class="card">
+      <div class="icon"><img src="tier_02_bronze.svg" alt="Bronze"></div>
+      <div class="label" style="color:#CD7F32">Bronze</div>
+      <div class="sub">Tier 2</div>
+    </div>
+    <div class="card">
+      <div class="icon"><img src="tier_03_prata.svg" alt="Prata"></div>
+      <div class="label" style="color:#C0C0C0">Prata</div>
+      <div class="sub">Tier 3</div>
+    </div>
+    <div class="card">
+      <div class="icon"><img src="tier_04_ouro.svg" alt="Ouro"></div>
+      <div class="label" style="color:#FFD700">Ouro</div>
+      <div class="sub">Tier 4</div>
+    </div>
+
+    <div class="card">
+      <div class="icon"><img src="tier_05_platina.svg" alt="Platina"></div>
+      <div class="label" style="color:#5CDCFF">Platina</div>
+      <div class="sub">Tier 5</div>
+    </div>
+    <div class="card">
+      <div class="icon"><img src="tier_06_diamante.svg" alt="Diamante"></div>
+      <div class="label" style="color:#4FC3F7">Diamante</div>
+      <div class="sub">Tier 6</div>
+    </div>
+    <div class="card">
+      <div class="icon"><img src="tier_07_mestre.svg" alt="Mestre"></div>
+      <div class="label" style="color:#FFD700">Mestre</div>
+      <div class="sub">Tier 7</div>
+    </div>
+    <div class="card">
+      <div class="icon"><img src="tier_08_heroi.svg" alt="Heroi"></div>
+      <div class="label" style="color:#FF6B35">Herói</div>
+      <div class="sub">Tier 8</div>
+    </div>
+
+    <div class="card" style="grid-column: span 4; max-width: 320px; margin: 0 auto;">
+      <div class="icon"><img src="tier_09_fenix.svg" alt="Fenix"></div>
+      <div class="label" style="color:#FFC107">Fênix</div>
+      <div class="sub">Tier 9 — Apex</div>
+    </div>
+
+    <div class="section-title">Badges de Pódio (Top Mundial)</div>
+
+    <div class="card" style="grid-column: span 1;">
+      <div class="icon"><img src="badge_top01.svg" alt="Top 1"></div>
+      <div class="label" style="color:#FFD700">Top 1</div>
+      <div class="sub">Medalha de Ouro</div>
+    </div>
+    <div class="card">
+      <div class="icon"><img src="badge_top02.svg" alt="Top 2"></div>
+      <div class="label" style="color:#C0C0C0">Top 2</div>
+      <div class="sub">Medalha de Prata</div>
+    </div>
+    <div class="card">
+      <div class="icon"><img src="badge_top03.svg" alt="Top 3"></div>
+      <div class="label" style="color:#CD7F32">Top 3</div>
+      <div class="sub">Medalha de Bronze</div>
+    </div>
+    <div class="card" style="background: transparent; border: 1px dashed #2a2a38;">
+      <div class="icon" style="color:#4a4a60; font-size:48px; align-items:center;">#</div>
+      <div class="label" style="color:#4a4a60">Reservado</div>
+      <div class="sub">futuros eventos</div>
+    </div>
+  </div>
+
+  <p style="text-align:center; color:#4a4a60; font-size:11px; margin-top:40px; letter-spacing:1px;">
+    SVG puro · sem dependências · renderizável em qualquer tamanho
+  </p>
+</body>
+</html>

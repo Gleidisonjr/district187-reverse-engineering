@@ -160,6 +160,7 @@ g_active_sessions: set = set()
 # Tracks the map stem loaded by the currently-running TheRawServer.exe instance
 g_raw_server_stem = ""
 g_raw_server_proc = None   # subprocess.Popen handle (None if externally launched)
+g_raw_server_bots = 0      # bot count of the currently-running TheRawServer.exe
 g_force_map = False        # When True (--force-map), ignore UI room map dropdown overrides
 
 
@@ -187,10 +188,11 @@ def detect_running_raw_server_stem() -> str:
     return g_raw_server_stem
 
 
-def restart_raw_server(map_stem: str) -> bool:
-    """Kill running TheRawServer.exe (if we own it) and restart with a new map stem."""
+def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
+    """Kill running TheRawServer.exe (if we own it) and restart with a new map stem.
+    bot_count (0-8): if > 0, launches TheRawServer.exe with --bots N (PvE bot spawning)."""
     import subprocess
-    global g_raw_server_stem, g_raw_server_proc
+    global g_raw_server_stem, g_raw_server_proc, g_raw_server_bots
 
     # Kill any existing instance (ours or external)
     try:
@@ -208,6 +210,9 @@ def restart_raw_server(map_stem: str) -> bool:
 
     cmd = [RAW_SERVER_EXE, "--map", map_stem,
            "--port", "27888", "--maxplayers", "16", "--mode", "tdm"]
+    bots_clamped = max(0, min(8, int(bot_count)))
+    if bots_clamped > 0:
+        cmd += ["--bots", str(bots_clamped)]
     try:
         g_raw_server_proc = subprocess.Popen(
             cmd, cwd=CLIENT_DIR,
@@ -215,7 +220,9 @@ def restart_raw_server(map_stem: str) -> bool:
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
         )
         g_raw_server_stem = map_stem
-        print(f"[+] TheRawServer.exe reiniciado com --map {map_stem} (PID {g_raw_server_proc.pid})")
+        g_raw_server_bots = bots_clamped
+        bots_tag = f" --bots {bots_clamped}" if bots_clamped > 0 else ""
+        print(f"[+] TheRawServer.exe reiniciado com --map {map_stem}{bots_tag} (PID {g_raw_server_proc.pid})")
         return True
     except Exception as e:
         print(f"[-] restart_raw_server falhou: {e}")
@@ -1891,6 +1898,21 @@ class HermitClientSession:
         # 7. CQ_CreateRoom (0x220201) -> SA_CreateRoom (0x220202) + SN_Info (0x220203 -> ChangeScene(3) CRoomScene!)
         elif pkt_id == PACKET_CQ_CREATE_ROOM:
             print(f"    [DBG] CQ_CreateRoom raw [{len(plain_packet)}B]: {plain_packet[:80].hex(' ')}")
+            # --- D187 vs Bots: scan payload for our encoded ticket u32 LE ---
+            # Encoding (from CreateRoomDialog.as:getSubmitData): 0x80000000 | (mode<<30) | (val<<16) | (0xD1<<8) | 0
+            # Little-endian byte pattern: [0x00, 0xD1, lo, hi_with_bit7_set]
+            d187_bots = None
+            for _i in range(16, len(plain_packet) - 3):
+                if (plain_packet[_i] == 0x00 and plain_packet[_i + 1] == 0xD1
+                        and (plain_packet[_i + 3] & 0x80)):
+                    _val = struct.unpack_from("<I", plain_packet, _i)[0]
+                    _mode = (_val >> 30) & 1
+                    _vv   = (_val >> 16) & 0x3FFF
+                    d187_bots = {"enabled": True, "mode": _mode,
+                                 "tier": _vv if _mode == 0 else 3,
+                                 "clan_id": _vv if _mode == 1 else 0}
+                    print(f"    [DBG] D187 vs Bots DETECTED @ payload+{_i}: mode={'Tier' if _mode==0 else 'Clan'} value={_vv}")
+                    break
             req_name = "Sala1"
             req_mode = 2
             req_max = 16
@@ -1914,6 +1936,18 @@ class HermitClientSession:
                 raw_rn = plain_packet[34:66].split(b"\x00")[0].decode("utf-8", errors="ignore").strip()
                 if raw_rn:
                     req_name = raw_rn
+                # D187 room-name smuggling: [D187:T<idx>] or [D187:C<idx>]
+                if d187_bots is None:
+                    import re as _re
+                    _m = _re.search(r"\[D187:([TC])(\d+)\]", req_name)
+                    if _m:
+                        _kind, _ival = _m.group(1), int(_m.group(2))
+                        _mode = 0 if _kind == "T" else 1
+                        d187_bots = {"enabled": True, "mode": _mode,
+                                     "tier": _ival if _mode == 0 else 3,
+                                     "clan_id": _ival if _mode == 1 else 0}
+                        print(f"    [DBG] D187 vs Bots DETECTED via room name tag: mode={'Tier' if _mode==0 else 'Clan'} value={_ival}")
+                        req_name = req_name[:_m.start()].rstrip() or "Sala D187"
             cur_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
             room_map_id = cand_id if (cand_id and not g_force_map) else STEM_TO_MAP_ID.get(cur_stem.lower(), 10057)
             req_content = MAP_ID_TO_STEM.get(room_map_id, cur_stem)
@@ -1934,9 +1968,33 @@ class HermitClientSession:
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
             rank = int(self.user_data.get("rank", 58)) if self.user_data else 58
             self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": ROOM_TEAM_A, "state": 1}]
+            # --- D187 vs Bots: fill remaining slots from catalog ---
+            if d187_bots and d187_bots.get("enabled"):
+                try:
+                    import d187_bot_catalog as bc
+                    picked = bc.pick_bots(d187_bots["mode"], d187_bots["tier"], d187_bots["clan_id"], req_max)
+                    uid = 2
+                    for i, bot in enumerate(picked):
+                        team = ROOM_TEAM_B if (i % 2 == 0) else ROOM_TEAM_A
+                        self.room_users.append({
+                            "user_id": uid,
+                            "nickname": bot["nick"],
+                            "rank": bot["rank"],
+                            "team": team,
+                            "state": 2,  # READY
+                        })
+                        uid += 1
+                    self.bot_count = len(picked)
+                    self.bot_tier = d187_bots["tier"]
+                    self.bot_clan_id = d187_bots["clan_id"]
+                    self.bot_mode    = d187_bots["mode"]
+                    print(f"[+] D187 Bots: pre-populated {len(picked)} bots "
+                          f"({'tier' if d187_bots['mode']==0 else 'clan'}={bc.tier_name(d187_bots['tier']) if d187_bots['mode']==0 else bc.clan_name(d187_bots['clan_id'])})")
+                except Exception as _e:
+                    print(f"[WARN] D187 Bots pick failed: {_e}")
             self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
             self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
-            print(f"[+] Dispatched SN_UserList (0x220233, '{nick}' Rank {rank} slot 0) + SN_ChangeLeader (0x220319, user 1)!")
+            print(f"[+] Dispatched SN_UserList (0x220233, {len(self.room_users)} slots, '{nick}' leader) + SN_ChangeLeader (0x220319, user 1)!")
             print(f"[+] Wait room ready — aguardando F5 (CN_PlayStartButton 0x222103) do lider para iniciar batalha!")
 
         # 7b. CQ_EnterRoom (0x220231) -> SA_EnterRoom (0x220232) + SN_Info + SN_UserList + SN_ChangeLeader
@@ -2094,12 +2152,15 @@ class HermitClientSession:
             self.match_deaths = 0
             self.match_headshots = 0
             self.match_map = self.active_map
-            # Restart TheRawServer.exe if the selected map differs from the one currently loaded
+            # Restart TheRawServer.exe if the selected map OR bot count differs from the one currently loaded
             new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
             cur_srv_stem = detect_running_raw_server_stem()
-            if new_stem.lower() != cur_srv_stem.lower():
-                print(f"[+] Mapa mudou: '{cur_srv_stem}' → '{new_stem}'. Reiniciando TheRawServer.exe...")
-                if restart_raw_server(new_stem):
+            desired_bots = int(getattr(self, "bot_count", 0))
+            map_changed = (new_stem.lower() != cur_srv_stem.lower())
+            bots_changed = (desired_bots != g_raw_server_bots)
+            if map_changed or bots_changed:
+                print(f"[+] Config mudou: map '{cur_srv_stem}'->'{new_stem}' bots {g_raw_server_bots}->{desired_bots}. Reiniciando TheRawServer.exe...")
+                if restart_raw_server(new_stem, bot_count=desired_bots):
                     time.sleep(2.5)  # Aguarda servidor carregar o mapa
             # Guarantee local player entry is always present in SN_BaseUserList even if room was not explicitly created.
             # Nickname MUST match the authenticated SN_UserInfo nickname to satisfy HUD::CUserInfo::GetMyInfo() (0x1018E180).
@@ -2136,8 +2197,8 @@ class HermitClientSession:
                     pass
                 time.sleep(0.5)
             if not udp_ready:
-                print(f"[WARN] TheRawServer.exe not running — attempting to start it for map '{new_stem}'...")
-                restart_raw_server(new_stem)
+                print(f"[WARN] TheRawServer.exe not running — attempting to start it for map '{new_stem}' (bots={desired_bots})...")
+                restart_raw_server(new_stem, bot_count=desired_bots)
                 time.sleep(2.5)
             self.send_pkt(build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte))
             self.send_pkt(build_base_user_list_hermit(self.session_id, users, key_byte=self.key_byte))
@@ -2356,9 +2417,10 @@ class HermitClientSession:
                             "state": 2,  # 2 = READY in CWaitRoomScene
                         })
                     self.room_users = users
+                    self.bot_count = bot_cnt  # persisted so F5 Başla passes --bots N to TheRawServer.exe
                     self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
                     self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
-                    print(f"[+] /bots -> Dispatched SN_UserList (0x220233) with 1 player + {bot_cnt} READY bots across Team A/B!")
+                    print(f"[+] /bots -> Dispatched SN_UserList (0x220233) with 1 player + {bot_cnt} READY bots across Team A/B! (session.bot_count={bot_cnt})")
                 chat_payload = self.lobby_ext.build_sn_chat_packet(cmd_res["sender"], cmd_res["reply"])
             except Exception:
                 chat_payload = f"[SISTEMA]: {raw_msg}".encode("utf-8")[:128].ljust(168, b"\x00")

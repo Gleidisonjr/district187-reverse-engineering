@@ -66,3 +66,11 @@ craft-anything/
 targets/*/extracted/*.Gamdb00p
 targets/*/extracted/*.Strdb00p
 targets/*/extracted/mod_bundle_*/
+
+# Abandoned DLL overlay approach (replaced by SWF patch)
+targets/*/overlay_hook/
+# Temp localization staging
+_tmp_loc/
+# FFDec export caches
+targets/*/swf_work/menu_as2/
+targets/*/swf_work/*_dump/
