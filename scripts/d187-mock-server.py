@@ -1008,39 +1008,80 @@ def build_slot_info_hermit(
     return build_hermit_packet(PACKET_SN_SLOT_INFO, session_id, bytes(payload), key_byte)
 
 
-def build_user_score_hermit(session_id: int, user_data: dict, key_byte: int = 0x0F) -> bytes:
+def build_user_score_hermit(session_id: int, user_data: dict, key_byte: int = 0x0F,
+                            entries: list | None = None) -> bytes:
     """
     SN_UserScore (0x222214): Handler at 0x100CABA0 (CDispatch_NMatchup_NResult_SN_UserScore).
-    Sent after each round/match to update the in-game scoreboard.
-    Layout (inferred from handler VA 0x100CABA0 and SN_Record similarities):
-      +0x00 (4B): uint32 user_id
-      +0x04 (4B): uint32 kills
-      +0x08 (4B): uint32 deaths
-      +0x0C (4B): uint32 headshots
-      +0x10 (4B): uint32 xp_gained (this round)
-      +0x14 (4B): uint32 total_exp
-      +0x18 (4B): uint32 rank_level
-      +0x1C (4B): uint32 gold_gained
-      +0x20 (4B): uint32 total_gold
-      +0x24 (4B): uint32 assists (0)
-      +0x28 (28B pad): zeros
-    Total payload: 56 bytes
+
+    Real binary layout (RE'd via capstone, 2026-11-30):
+      - payload[0]: uint8 count
+      - payload[1..]: `count` entries of 5 bytes each, stride 5:
+          +0 uint16 user_id   -> lookup via 0x1018DC90 (CRoomUserList::FindByID)
+          +2 uint8  kills     -> [player + 0x60]
+          +3 uint8  deaths    -> [player + 0x62]
+          +4 uint8  score     -> [player + 0x64] (assists / per-round score)
+
+    Assembly reference (0x100CABA0..0x100CAC25):
+        lea esi, [ebp+0x13]              ; entries base = ebp+0x11, but esi pre-incremented by 2
+        movzx edi, word ptr [esi-2]      ; user_id uint16
+        movzx ecx, byte ptr [esi]        ; kills   -> word ptr [player + 0x60]
+        movzx edx, byte ptr [esi + 1]    ; deaths  -> word ptr [player + 0x62]
+        movzx ecx, byte ptr [esi + 2]    ; score   -> word ptr [player + 0x64]
+        add esi, 5                       ; stride = 5
+
+    Backward-compat: if `entries` is None, derives a 1-entry list from user_data
+    (kills/deaths/headshots), clamping kills to the uint8 range.
     """
-    kills = user_data.get("kills", 0)
-    deaths = user_data.get("deaths", 0)
-    headshots = user_data.get("headshots", 0)
-    xp_gained = user_data.get("xp_gained", 100)
-    total_exp = user_data.get("exp", 0)
-    rank_level = user_data.get("rank", 1)
-    gold_gained = user_data.get("gold_gained", 500)
-    total_gold = user_data.get("gold", 100000)
-    user_id = user_data.get("id", 1)
-    payload = bytearray(56)
-    struct.pack_into("<IIIIIIIIII", payload, 0,
-                     user_id, kills, deaths, headshots,
-                     xp_gained, total_exp, rank_level,
-                     gold_gained, total_gold, 0)
+    if entries is None:
+        entries = [{
+            "user_id": int(user_data.get("id", 1)),
+            "kills": int(user_data.get("kills", 0)) % 256,
+            "deaths": int(user_data.get("deaths", 0)) % 256,
+            "score": int(user_data.get("headshots", 0)) % 256,  # repurpose HS count as assists/score
+        }]
+    cnt = min(len(entries), 255)
+    payload = bytearray(1 + cnt * 5)
+    payload[0] = cnt
+    for i, e in enumerate(entries[:cnt]):
+        struct.pack_into("<HBBB", payload, 1 + i * 5,
+                         int(e.get("user_id", 0)) & 0xFFFF,
+                         int(e.get("kills", 0)) & 0xFF,
+                         int(e.get("deaths", 0)) & 0xFF,
+                         int(e.get("score", e.get("assists", 0))) & 0xFF)
     return build_hermit_packet(0x222214, session_id, bytes(payload), key_byte)
+
+
+def build_sn_map_event_reward_hermit(session_id: int, event_id: int, reward_amount: int,
+                                     team_bonus: int = 0, is_bonus: int = 1,
+                                     key_byte: int = 0x0F) -> bytes:
+    """
+    SN_MapEventReward (0x222241): Handler @ 0x100320E0 (CDispatch_NMatchup_NResult_SN_MapEventReward).
+
+    Real binary layout (RE'd via capstone, 2026-11-30):
+      +0x00 uint32 event_id       (ecx = [eax+0x10], passed to CMapEvent::OnReward 0x100D2370)
+      +0x04 uint32 reward_amount  (edi = [eax+0x14], user visible Gold/XP bonus)
+      +0x08 uint8  is_bonus       (al  = ([eax+0x18] == 1), toggles reward animation)
+
+    Minimum payload: 9 bytes. Commonly fired by bomb-plant/defuse or capture events.
+    """
+    payload = struct.pack("<IIB", int(event_id) & 0xFFFFFFFF,
+                          int(reward_amount) & 0xFFFFFFFF,
+                          1 if is_bonus else 0)
+    _ = team_bonus  # reserved for future use (handler ignores beyond byte +0x18)
+    return build_hermit_packet(0x222241, session_id, payload, key_byte)
+
+
+def build_sn_end_round_play_time_hermit(session_id: int, key_byte: int = 0x0F) -> bytes:
+    """
+    SN_EndRoundPlayTime (0x222153): No handler registered in this build
+    (schema entry has handler_va=None, string_va=0x1048af28).
+
+    The RTTI class `CDispatch_NMatchup_NResult_SN_RoundEnd` DOES exist
+    (0x104fc150) but is NOT wired into the dispatch table on the retail build.
+    Fired as a cosmetic/latent round-tick marker — zero payload is safe
+    (client ignores unknown opcodes with a pong fallback).
+    """
+    return build_hermit_packet(0x222153, session_id, b"", key_byte)
 
 
 def build_user_level_up_hermit(session_id: int, user_data: dict, key_byte: int = 0x0F) -> bytes:
@@ -1064,20 +1105,21 @@ def build_user_level_up_hermit(session_id: int, user_data: dict, key_byte: int =
 
 def build_game_final_result_hermit(session_id: int, user_data: dict, winner_team: int = 0, key_byte: int = 0x0F) -> bytes:
     """
-    SN_GameFinalResult (0x222221): Handler at 0x100314B0 (CDispatch_NMatchup_NResult_SN_GameFinalResult).
-    Triggers end-of-match results screen.
-    Layout (inferred from handler at 0x100314B0):
-      +0x00 (4B): uint32 winner_team (0=SWAT/CT, 1=Gang/T)
-      +0x04 (4B): uint32 swat_score (rounds won)
-      +0x08 (4B): uint32 gang_score
-      +0x0C (4B): uint32 total_rounds
-      +0x10 (4B): uint32 xp_gained
-      +0x14 (4B): uint32 gold_gained
-      +0x18 (4B): uint32 rank_level (new rank after match)
-      +0x1C (4B): uint32 total_exp
-      +0x20 (4B): uint32 total_gold
-      +0x24 (28B pad): zeros
-    Total payload: 64 bytes
+    SN_GameFinalResult (0x222221): Handler @ 0x100314B0.
+
+    REAL BEHAVIOR (RE'd via capstone, 2026-11-30): the handler is effectively a flag toggle:
+        call   0x10030ba0                 ; CMissionMgr::GetSingleton
+        mov    byte ptr [eax + 0x68], 1   ; set m_bGameEnded = true
+        mov    ecx, [0x10522218][+4]
+        add    ecx, 0x29c
+        jmp    0x10158a60                 ; CResultScene::Begin()
+
+    ZERO packet bytes are consumed — the client-side scoreboard UI is populated
+    from the ACCUMULATED per-user kill/death/score state driven by
+    SN_UserScore (0x222214) sent earlier during the match plus HUD::CUserInfo
+    objects already in memory. Payload content below is COSMETIC but we keep
+    the uint32 panel (winner_team / scores / xp / gold / rank) for forward
+    compatibility with Flash hooks that other builds may wire into this opcode.
     """
     xp_gained = user_data.get("xp_gained", 500)
     gold_gained = user_data.get("gold_gained", 2500)
@@ -1348,38 +1390,70 @@ def build_create_room_response(session_id: int, room_id: int = 1, room_name: str
 
 def build_room_info_hermit(session_id: int, room_id: int = 1, room_name: str = "Sala1", map_id: int = 10001,
                            max_players: int = 16, mode: int = 2, content_name: str = "",
-                           time_limit_sec: int = 1200, key_byte: int = 0x0F) -> bytes:
+                           time_limit_sec: int = 1200, key_byte: int = 0x0F,
+                           cur_players: int = 1, kill_limit: int = 100,
+                           subtype: int = 0, flag_b: int = 0, flag_c: int = 0,
+                           flag2: int = 0, flag3: int = 0) -> bytes:
     """
-    SN_Info (0x220203): Handler at 0x101393A0 -> ChangeScene(3) (CRoomScene) + ParseRoomInfo (0x10072640).
-    ParseRoomInfo field map (fully RE'd via capstone, 2026-11-30):
-    - payload[6]:       uint8  mode/room_type (2=TDM, 3=Demolition, 6=Practice -> outer handler switch)
-    - payload[9]:       uint8  cur_players  -> room[0]
-    - payload[10]:      uint8  max_players  -> room[1]
-    - payload[14:29]:   char[] content_name (null-terminated ASCII, max 14 chars) -> session[+0x84] wide string
-    - payload[25]:      uint8  mode copy    -> room[2]
-    - payload[26]:      uint8  subtype      -> room[3] -> session[+0xC0]
-    - payload[27:29]:   uint8  flags        -> room[4:6]
-    - payload[29:61]:   char[] room_name (null-terminated ASCII, 32 bytes) -> room[+0x14]
-    - payload[90:102]:  uint16[6] team indices A/B/Obs + slot counts A/B/Obs
-    - payload[185]:     uint8  flags2       -> room[+0x3C]
-    - payload[186]:     uint8  flags3       -> room[+0x48]
-    - payload[187:191]: uint32 DetailInfo map_id  -> room[+0x40]
-    - payload[191:195]: uint32 kill_limit (goal)   -> room[+0x44]
-    - payload[195:199]: uint32 time_limit_sec (int->float -> SetRoundTime) [outer handler 0x101393E4]
+    SN_Info (0x220203): outer handler 0x101393A0 -> ChangeScene(3) + ParseRoomInfo (0x10072640).
+
+    FULL ParseRoomInfo field map (RE'd byte-by-byte via capstone, 2026-11-30):
+
+        | payload off | src esi  | dst edi (room struct)    | type   | role
+        |-------------|----------|--------------------------|--------|---------------------------------
+        | +0x00..+0x01| +0x00..01| (consumed before parse)  | u16    | room_id (set by outer dispatch)
+        | +0x06       | +0x16    | n/a (outer switch)       | u8     | room_type/mode: 2=TDM 3=Demolition 6=Practice
+        | +0x09       | +0x19    | room[+0x00]              | u8     | cur_players (currently occupied slots)
+        | +0x0A       | +0x1A    | room[+0x01]              | u8     | max_players (>>1 at 0x1013DDCC: open slots/team)
+        | +0x0E..+0x1D| +0x1E..  | session[+0x84] wstring   | A[16]  | content_name (ASCII->UTF16; UI subtitle/mode desc)
+        | +0x19       | +0x29    | room[+0x02]              | u8     | mode copy (TDM/Demo/etc; redundant w/ +0x06)
+        | +0x1A       | +0x2A    | room[+0x03] & session+0xC0 | u8   | subtype (map rotation bucket)
+        | +0x1B       | +0x2B    | room[+0x04]              | u8     | flag_b  (reserved; team-change gate)
+        | +0x1C       | +0x2C    | room[+0x05]              | u8     | flag_c  (reserved)
+        | +0x1D..+0x3C| +0x2D..  | room[+0x14] wstring      | A[32]  | room_name (ASCII->UTF16; title bar)
+        | +0x5A..+0x5B| +0x6A    | room[+0x06]  & TeamMgr+0x30| u16  | team_A_idx (ROOM_TEAM_A=0)
+        | +0x5C..+0x5D| +0x6C    | room[+0x08]  & TeamMgr+0x31| u16  | team_B_idx (ROOM_TEAM_B=1)
+        | +0x5E..+0x5F| +0x6E    | room[+0x0A]  & TeamMgr+0x32| u16  | team_Obs_idx (ROOM_TEAM_OBSERVER=2)
+        | +0x60..+0x61| +0x70    | room[+0x0C]              | u16    | slot_count_A
+        | +0x62..+0x63| +0x72    | room[+0x0E]              | u16    | slot_count_B
+        | +0x64..+0x65| +0x74    | room[+0x10]              | u16    | slot_count_obs
+        | +0xB9       | +0xC9    | room[+0x3C]              | u8     | flag2 (score/kill-limit visibility)
+        | +0xBA       | +0xCA    | room[+0x48]              | u8     | flag3 (friendly-fire / anticheat bits)
+        | +0xBB..+0xBE| +0xCB    | room[+0x40]              | u32    | map_id  (resolved to display name via GDB table)
+        | +0xBF..+0xC2| +0xCF    | room[+0x44]              | u32    | kill_limit (TDM goal, Demolition round win count)
+        | +0xC3..+0xC6| (outer)  | CMissionMgr::SetRoundTime| u32    | time_limit_sec (read by outer @ 0x101393E4)
+
+    NOTE on UI "placeholder" symptoms:
+      - mapName in the room header is NOT a packet string — the client resolves map_id via GDB table
+        0x17 lookup in GameDatabase.dll. Sending a valid 32-bit map_id (e.g. 10057 Arrival, 10001 Twoway)
+        is sufficient; mismatched ids produce `L"<unknown>"` -> UI shows placeholder.
+      - content (mode description) IS a packet string: payload[0x0E..0x1D], 15 ASCII bytes NULL-term,
+        converted to UTF-16 at 0x10196780 and stored in session[+0x84].
+      - room_name (title bar) is at payload[0x1D..0x3C], 32 ASCII bytes NULL-term.
     """
     payload = bytearray(224)
     struct.pack_into("<H", payload, 0, room_id)
     payload[6] = mode & 0xFF
-    payload[9] = 1                    # cur_players
-    payload[10] = max_players & 0xFF  # max_players (>>1 = open slots per team at 0x1013DDCC)
+    payload[9] = max(0, min(255, int(cur_players)))                   # cur_players -> room[+0x00]
+    payload[10] = max_players & 0xFF                                  # max_players -> room[+0x01]
     cname_b = content_name.encode("ascii", "ignore")[:14] + b"\x00"
-    payload[14 : 14 + len(cname_b)] = cname_b
-    payload[25] = mode & 0xFF
+    payload[14 : 14 + len(cname_b)] = cname_b                         # content (session+0x84 wstring)
+    payload[25] = mode & 0xFF                                         # mode copy -> room[+0x02]
+    payload[26] = subtype & 0xFF                                      # subtype   -> room[+0x03]
+    payload[27] = flag_b & 0xFF                                       # flag_b    -> room[+0x04]
+    payload[28] = flag_c & 0xFF                                       # flag_c    -> room[+0x05]
     rname_b = room_name.encode("ascii", "ignore")[:31] + b"\x00"
-    payload[29 : 29 + len(rname_b)] = rname_b
+    payload[29 : 29 + len(rname_b)] = rname_b                         # room_name -> room[+0x14]
     half_slots = max(1, (max_players & 0xFF) // 2)
-    struct.pack_into("<HHHHHH", payload, 90, ROOM_TEAM_A, ROOM_TEAM_B, ROOM_TEAM_OBSERVER, half_slots, half_slots, 0)
-    struct.pack_into("<III", payload, 0xBB, int(map_id) & 0xFFFFFFFF, 100, time_limit_sec)
+    struct.pack_into("<HHHHHH", payload, 90,
+                     ROOM_TEAM_A, ROOM_TEAM_B, ROOM_TEAM_OBSERVER,
+                     half_slots, half_slots, 0)                       # team idx + slot counts
+    payload[0xB9] = flag2 & 0xFF                                      # flag2 -> room[+0x3C]
+    payload[0xBA] = flag3 & 0xFF                                      # flag3 -> room[+0x48]
+    struct.pack_into("<III", payload, 0xBB,
+                     int(map_id) & 0xFFFFFFFF,
+                     int(kill_limit) & 0xFFFFFFFF,
+                     int(time_limit_sec) & 0xFFFFFFFF)                # map_id, kill_limit, time_limit_sec
     return build_hermit_packet(PACKET_SN_ROOM_INFO, session_id, bytes(payload), key_byte)
 
 def build_room_user_list_hermit(session_id: int, users: list, key_byte: int = 0x0F) -> bytes:
@@ -2215,6 +2289,45 @@ class HermitClientSession:
             elif low_cmd == "/lobby":
                 self.send_pkt(build_hermit_packet(PACKET_SA_EQUIP_CLOSE, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
                 print(f"[+] Chat '/lobby' -> Dispatched SA_EquipClose (0x240104)!")
+                return
+            elif low_cmd.startswith("/scoreboard") or low_cmd == "/roundend":
+                # Emit a full round-end scoreboard sequence (per RE of GameClient.dll handlers):
+                #   1. SN_UserScore (0x222214) with per-user KDA (5B/entry) — this POPULATES the UI stats
+                #   2. SN_MapEventReward (0x222241) — optional reward bonus popup
+                #   3. SN_EndRoundPlayTime (0x222153) — latent round-tick marker (no handler, safe no-op)
+                #   4. SN_GameFinalResult (0x222221) — zero-field flag that opens CResultScene
+                local_uid = int(self.user_data.get("id", 1)) if self.user_data else 1
+                entries = [{
+                    "user_id": 1,
+                    "kills": max(0, min(255, self.match_kills)),
+                    "deaths": max(0, min(255, self.match_deaths)),
+                    "score": max(0, min(255, self.match_headshots)),
+                }]
+                # Include bots in scoreboard when present (slots 2..N created by /bots)
+                for ru in (self.room_users or [])[1:]:
+                    uid = int(ru.get("user_id", 0))
+                    if uid <= 0:
+                        continue
+                    entries.append({
+                        "user_id": uid,
+                        "kills": (uid * 3) % 64,     # deterministic demo stats
+                        "deaths": (uid * 2) % 32,
+                        "score": uid % 16,
+                    })
+                xp_gained = self.match_kills * 50
+                gold_gained = self.match_kills * 100
+                winner_team = ROOM_TEAM_A if self.match_kills >= self.match_deaths else ROOM_TEAM_B
+                self.send_pkt(build_user_score_hermit(self.session_id, self.user_data or {}, key_byte=self.key_byte, entries=entries))
+                self.send_pkt(build_sn_map_event_reward_hermit(self.session_id, event_id=local_uid,
+                                                               reward_amount=gold_gained, is_bonus=1, key_byte=self.key_byte))
+                self.send_pkt(build_sn_end_round_play_time_hermit(self.session_id, key_byte=self.key_byte))
+                score_data = {**(self.user_data or {}), "xp_gained": xp_gained, "gold_gained": gold_gained}
+                self.send_pkt(build_game_final_result_hermit(self.session_id, score_data, winner_team=winner_team, key_byte=self.key_byte))
+                # Reply via chat for user feedback
+                reply = f"[SCORE] round-end: {len(entries)} entries, winner={winner_team}, xp+{xp_gained} gold+{gold_gained}"
+                chat_payload = f"[SISTEMA]: {reply}".encode("utf-8")[:128].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/scoreboard' -> Dispatched SN_UserScore (0x222214, {len(entries)} entries) + SN_MapEventReward (0x222241) + SN_EndRoundPlayTime (0x222153) + SN_GameFinalResult (0x222221)!")
                 return
             try:
                 if self.lobby_ext is None:

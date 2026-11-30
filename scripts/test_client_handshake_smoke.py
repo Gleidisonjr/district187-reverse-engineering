@@ -196,6 +196,21 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     info = room_pkts[0x220203]
     assert info[0x16] == 2, f"SN_Info room_type must be 2 (TDM -> ChangeScene(3)), got {info[0x16]}"
     assert info[0x1A] == 16, f"SN_Info +0x1A ([room+1]) must be max_players=16 (8 open slots/team), got {info[0x1A]}"
+    # Expanded ParseRoomInfo (@ 0x10072640) field validation (RE'd 2026-11-30):
+    assert info[0x19] >= 1, f"SN_Info +0x19 ([room+0]) must be cur_players>=1 (room host present), got {info[0x19]}"
+    assert info[0x29] == info[0x16], f"SN_Info +0x29 mode copy ([room+2]) must match +0x16 mode, got {info[0x29]} vs {info[0x16]}"
+    # Content string (session+0x84 wstring), ASCII at packet +0x1E..+0x2D (payload +0x0E..+0x1D, 15 bytes)
+    content_str = bytes(info[0x1E:0x2D]).split(b"\x00")[0].decode("ascii", "ignore")
+    assert len(content_str) >= 1, f"SN_Info content_name (payload +0x0E -> session+0x84) must be non-empty, got '{content_str}'"
+    # Room name (room+0x14 wstring), ASCII at packet +0x2D..+0x4D (payload +0x1D..+0x3D, 32 bytes)
+    room_name_str = bytes(info[0x2D:0x4D]).split(b"\x00")[0].decode("ascii", "ignore")
+    assert len(room_name_str) >= 1, f"SN_Info room_name (payload +0x1D -> room+0x14) must be non-empty, got '{room_name_str}'"
+    # map_id + kill_limit + time_limit (packet +0xCB uint32 triple)
+    map_id_rv, kill_limit_rv, time_limit_rv = struct.unpack_from('<III', info, 0xCB)
+    assert map_id_rv > 0, f"SN_Info map_id (payload +0xBB -> room+0x40) must be a valid GDB id, got {map_id_rv}"
+    assert kill_limit_rv > 0, f"SN_Info kill_limit (payload +0xBF -> room+0x44) must be > 0, got {kill_limit_rv}"
+    assert time_limit_rv >= 60, f"SN_Info time_limit_sec (payload +0xC3) must be >= 60s, got {time_limit_rv}"
+    print(f"  [OK] SN_Info layout: cur={info[0x19]}/{info[0x1A]} map_id={map_id_rv} kill_limit={kill_limit_rv} time={time_limit_rv}s content='{content_str}' room='{room_name_str}'")
     team_ids = set(struct.unpack_from('<HHH', info, 0x6A))  # -> TeamMgr+0x30/+0x31/+0x32
 
     ul = room_pkts[0x220233]
@@ -321,6 +336,39 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     chat_ops = recv_opcodes(sock, min_count=1)
     assert 0x210152 in chat_ops, f"Expected SN_Chat 0x210152 in {chat_ops}"
     print(f"  [<-] Received SN_Chat (0x210152) with MMR & DDA Bot Profile!")
+
+    # 8. Round-End Scoreboard Sequence (/scoreboard):
+    #    SN_UserScore (0x222214)        -> handler 0x100CABA0, loop of 5B entries from payload+1 (count @ +0)
+    #    SN_MapEventReward (0x222241)   -> handler 0x100320E0, 9B payload (event_id, reward, is_bonus)
+    #    SN_EndRoundPlayTime (0x222153) -> no handler registered on this build, cosmetic no-op
+    #    SN_GameFinalResult (0x222221)  -> handler 0x100314B0, ZERO fields read (triggers CResultScene flag)
+    sb_cmd = build_pkt(0x210151, session_id, b"/scoreboard\x00".ljust(64, b"\x00"))
+    sock.sendall(sb_cmd)
+    print("  [->] Sent CQ_Chat (0x210151) with '/scoreboard'")
+    sb_pkts = dict(recv_packets(sock, min_count=4, timeout=3.0))
+    for op, name in [(0x222214, "SN_UserScore"), (0x222241, "SN_MapEventReward"),
+                     (0x222153, "SN_EndRoundPlayTime"), (0x222221, "SN_GameFinalResult")]:
+        assert op in sb_pkts, f"Missing {name} (0x{op:X}) in {[hex(o) for o in sb_pkts]}"
+        print(f"  [<-] Received {name} (0x{op:X})")
+
+    # Validate SN_UserScore layout (RE'd from handler @ 0x100CABA0):
+    #   payload[0] = uint8 count; entries stride 5B: <HBBB user_id, kills, deaths, score>
+    us = sb_pkts[0x222214]
+    us_count = us[0x10]
+    assert us_count >= 1, f"SN_UserScore count must be >=1 (local player + bots), got {us_count}"
+    assert len(us) == 0x11 + us_count * 5, f"SN_UserScore size mismatch: count={us_count} len={len(us)} (expected {0x11 + us_count * 5})"
+    us_uid, us_kills, us_deaths, us_score = struct.unpack_from('<HBBB', us, 0x11)
+    assert us_uid >= 1, f"SN_UserScore slot 0 user_id must be >= 1, got {us_uid}"
+    print(f"  [OK] SN_UserScore slot 0 -> uid={us_uid} K={us_kills} D={us_deaths} S={us_score} (count={us_count})")
+
+    # Validate SN_MapEventReward layout (RE'd from handler @ 0x100320E0):
+    #   +0x00 uint32 event_id, +0x04 uint32 reward_amount, +0x08 uint8 is_bonus
+    mer = sb_pkts[0x222241]
+    assert len(mer) >= 0x10 + 9, f"SN_MapEventReward payload must be >= 9B, got len={len(mer)}"
+    ev_id, reward, is_bonus = struct.unpack_from('<IIB', mer, 0x10)
+    assert ev_id >= 1 and is_bonus in (0, 1), f"SN_MapEventReward invalid: event_id={ev_id} is_bonus={is_bonus}"
+    print(f"  [OK] SN_MapEventReward -> event_id={ev_id} reward={reward} is_bonus={is_bonus}")
+    print("  [OK] Round-End Scoreboard sequence (SN_UserScore + SN_MapEventReward + SN_EndRoundPlayTime + SN_GameFinalResult) verified!")
 
     sock.close()
     print("\n=====================================================================")
