@@ -199,10 +199,6 @@ static uint8_t MatchTeamToCostumeFaction(uint8_t matchTeam) {
 }
 
 static ActiveLoadoutIPC LoadActiveLoadoutIPC() {
-    static bool s_HasCache = false;
-    static FILETIME s_LastWrite = {0, 0};
-    static ActiveLoadoutIPC s_Cached;
-
     char ipcPath[MAX_PATH] = "..\\traffic\\active_loadout.json";
     char exePath[MAX_PATH] = {0};
     if (GetModuleFileNameA(nullptr, exePath, MAX_PATH) > 0) {
@@ -215,13 +211,6 @@ static ActiveLoadoutIPC LoadActiveLoadoutIPC() {
                 strncpy_s(ipcPath, candidate, _TRUNCATE);
             }
         }
-    }
-
-    WIN32_FILE_ATTRIBUTE_DATA fad;
-    bool hasAttr = (GetFileAttributesExA(ipcPath, GetFileExInfoStandard, &fad) != 0);
-    if (s_HasCache && hasAttr &&
-        CompareFileTime(&fad.ftLastWriteTime, &s_LastWrite) == 0) {
-        return s_Cached;
     }
 
     ActiveLoadoutIPC cfg;
@@ -265,11 +254,6 @@ static ActiveLoadoutIPC LoadActiveLoadoutIPC() {
     ParseJsonUintArray(buf, "\"gangster_slots\"", cfg.gangsterSlots, 11);
     if (cfg.policeSlots[0] == 0)   cfg.policeSlots[0]   = 2111099u;
     if (cfg.gangsterSlots[0] == 0) cfg.gangsterSlots[0] = 2113099u;
-    if (hasAttr) {
-        s_LastWrite = fad.ftLastWriteTime;
-        s_Cached = cfg;
-        s_HasCache = true;
-    }
     return cfg;
 }
 
@@ -375,7 +359,8 @@ static void EnsureClientFallbackLoadout(HMODULE hGS, void* hClient) {
     auto pGetWpnData = (GetWpnDataFn)((uint8_t*)hGS + 0x118BA0);
     auto pGetWpnSlot = (GetWpnSlotFn)((uint8_t*)hGS + 0x11F020);
 
-    // Always honor equipped Primary [1], Secondary [2], Melee [3], Grenade [4] from active_loadout.json
+    // Clear previous match slots and apply equipped Primary [1], Secondary [2], Melee [3], Grenade [4] from active_loadout.json
+    memset(pSlots, 0, 4 * sizeof(void*));
     for (int s = 0; s < 4; ++s) {
         uint32_t gid = activeSlots[s + 1];
         void* hWpn = FindWeaponRecordByDetailInfo(hGS, gid);

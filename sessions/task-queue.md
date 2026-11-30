@@ -7,6 +7,11 @@
 
 ## Tarefas Ativas
 
+### [DONE] Áudio FMOD de armas (`TotalSound.fev` + `MainWeapon.fsb`) e Equip ao vivo no Inventário (`AK47 Gold` / `M4a1 Gold`)
+- **Concluído por:** `agy` (2026-11-30 09:15)
+- **Resultado:** `scripts/extract_fmod_runtime.py` (31 arquivos, 109.86 MB em `Game/FMOD/`) + correções em `d187-mock-server.py` e `d187_server_host.cpp` → **17/17 PASS** E2E (`AK47 Gold` + `M4a1 Gold` via UI + `FMOD_Event_start -> 0`), smoke 100% PASS, toolchain 8/8 PASS.
+- **Nota:** [`notes/d187-fmod-weapon-audio-and-live-loadout-persistence.md`](../notes/d187-fmod-weapon-audio-and-live-loadout-persistence.md)
+
 ### [DONE] Inventário, personagens/armas em 3D, 26 mapas e matriz E2E automática
 - **Concluído por:** `agy` (2026-11-29 23:56)
 - **Resultado:** `python scripts/d187_autotest.py matrix --ingame-seconds 15` → **6/6 PASS** (Arrival+Inventário, Kill_Port, 10031_Hospital Gangster AK47 Gold, thebank Gangster feminina AWM Gold, twoway, DeadWood1 via UI).

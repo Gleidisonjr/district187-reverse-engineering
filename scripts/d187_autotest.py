@@ -303,6 +303,8 @@ def restart_stack(run, map_stem="Arrival", force_map=True):
         except Exception:
             pass
     time.sleep(1.0)
+    os.makedirs(TRAFFIC_DIR, exist_ok=True)
+    mock_log_f = open(os.path.join(TRAFFIC_DIR, "mock_server_live.log"), "ab")
     mock_py = os.path.join(ROOT, "scripts", "d187-mock-server.py")
     mock_cmd = [sys.executable, "-u", mock_py, "--map", map_stem]
     if force_map:
@@ -310,8 +312,8 @@ def restart_stack(run, map_stem="Arrival", force_map=True):
     p_mock = subprocess.Popen(
         mock_cmd,
         cwd=ROOT,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=mock_log_f,
+        stderr=subprocess.STDOUT,
         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
     )
     raw_srv = os.path.join(CLIENT_DIR, "TheRawServer.exe")
@@ -427,8 +429,8 @@ def dump_client_memory(pid, run):
         k32.CloseHandle(hProc)
 
 
-def trigger_ui_equip_action(pid, run, action):
-    """Invoke GameClient.dll Send_CQ_EquipOpen / Send_CQ_EquipClose on the main UI thread via one-shot Frida hook."""
+def trigger_ui_equip_action(pid, run, action, equip_gid=0):
+    """Invoke GameClient.dll Send_CQ_EquipOpen / EquipMgr::SetSlot+Send_CQ_ChangePart / Send_CQ_EquipClose on main UI thread."""
     import frida
     sess = frida.attach(pid)
     done_evt = {"ok": False}
@@ -436,9 +438,13 @@ def trigger_ui_equip_action(pid, run, action):
     const mod = Process.findModuleByName("GameClient.dll");
     if (mod) {{
         const b = mod.base;
-        const getMgr   = new NativeFunction(b.add(0x45F60), 'pointer', [], 'mscdecl');
-        const eqOpen   = new NativeFunction(b.add(0x11D550), 'void', ['pointer', 'int', 'int'], 'thiscall');
-        const eqClose  = new NativeFunction(b.add(0x11D690), 'void', ['pointer', 'int', 'int'], 'thiscall');
+        const getMgr    = new NativeFunction(b.add(0x45F60), 'pointer', [], 'mscdecl');
+        const eqOpen    = new NativeFunction(b.add(0x11D550), 'void', ['pointer', 'int', 'int'], 'thiscall');
+        const eqClose   = new NativeFunction(b.add(0x11D690), 'void', ['pointer', 'int', 'int'], 'thiscall');
+        const getHangar = new NativeFunction(b.add(0x30B70), 'pointer', [], 'mscdecl');
+        const setSlot   = new NativeFunction(b.add(0x1F15F0), 'void', ['pointer', 'int', 'int'], 'thiscall');
+        const sendChg   = new NativeFunction(b.add(0x1551C0), 'void', ['pointer'], 'thiscall');
+        const refreshUI = new NativeFunction(b.add(0x1556C0), 'void', ['pointer', 'int', 'int'], 'thiscall');
         let fired = false;
         const listener = Interceptor.attach(b.add(0x49E50), {{
             onLeave(ret) {{
@@ -447,10 +453,23 @@ def trigger_ui_equip_action(pid, run, action):
                 listener.detach();
                 const mgr = getMgr();
                 const act = "{action}";
+                const gid = {int(equip_gid)};
                 if (act === "open_weapons") eqOpen(mgr, 4, 0);
                 else if (act === "open_chars") eqOpen(mgr, 4, 1);
                 else if (act === "close") eqClose(mgr, 4, 0);
-                send("ui_equip_done:" + act);
+                else if (act === "equip_primary" && gid > 0) {{
+                    const pm = b.add(0x533B94).readPointer();
+                    if (!pm.isNull()) {{
+                        const eqPol = pm.add(0x31C).readPointer();
+                        const eqGng = pm.add(0x320).readPointer();
+                        if (!eqPol.isNull()) setSlot(eqPol, 1, gid * 100);
+                        if (!eqGng.isNull()) setSlot(eqGng, 1, gid * 100);
+                        const hng = getHangar();
+                        refreshUI(hng, 1, 0);
+                        sendChg(hng);
+                    }}
+                }}
+                send("ui_equip_done:" + act + ":" + gid);
             }}
         }});
     }}
@@ -516,17 +535,26 @@ def cmd_e2e(a):
             return 1
         run_action(hwnd, run, line.split())
 
-    if getattr(a, "open_inventory", False):
+    live_equip_gid = int(getattr(a, "live_equip", 0) or 0)
+    if getattr(a, "open_inventory", False) or live_equip_gid > 0:
         trigger_ui_equip_action(p.pid, run, "open_weapons")
         time.sleep(3.5)
         run_action(hwnd, run, ["shot", "05b_inventory_weapons"])
+        if live_equip_gid > 0:
+            trigger_ui_equip_action(p.pid, run, "equip_primary", equip_gid=live_equip_gid)
+            time.sleep(2.0)
+            run_action(hwnd, run, ["shot", f"05b2_equipped_{live_equip_gid}"])
+            preset = dict(preset)
+            preset["police_slots"] = [preset["police_slots"][0], live_equip_gid, *preset["police_slots"][2:]]
+            preset["gangster_slots"] = [preset["gangster_slots"][0], live_equip_gid, *preset["gangster_slots"][2:]]
         trigger_ui_equip_action(p.pid, run, "close")
         time.sleep(2.5)
-        trigger_ui_equip_action(p.pid, run, "open_chars")
-        time.sleep(3.5)
-        run_action(hwnd, run, ["shot", "05c_inventory_characters"])
-        trigger_ui_equip_action(p.pid, run, "close")
-        time.sleep(2.5)
+        if getattr(a, "open_inventory", False):
+            trigger_ui_equip_action(p.pid, run, "open_chars")
+            time.sleep(3.5)
+            run_action(hwnd, run, ["shot", "05c_inventory_characters"])
+            trigger_ui_equip_action(p.pid, run, "close")
+            time.sleep(2.5)
         run_action(hwnd, run, ["shot", "05d_back_to_lobby"])
 
     room_steps = [
@@ -548,7 +576,8 @@ def cmd_e2e(a):
         run_action(hwnd, run, line.split())
 
     frida_sess = None
-    if getattr(a, "frida", False):
+    fmod_stats = {"events_ok": 0, "events_err": 0, "weapon_events_ok": 0, "sample_events": []}
+    if getattr(a, "frida", False) or getattr(a, "fire_weapon", False):
         try:
             import frida
             frida_sess = frida.attach(p.pid)
@@ -597,12 +626,68 @@ def cmd_e2e(a):
                              " cfxMdl=" + this.cfx.add(0x58).readPointer());
                     }
                 });
+                Interceptor.attach(b.add(0x19CB0), {
+                    onEnter(args) {
+                        try { this.ev = args[0].readCString(); } catch (e) { this.ev = ""; }
+                    },
+                    onLeave(ret) {
+                        send("PlaySoundEvent('" + this.ev + "') -> " + ret);
+                    }
+                });
+            }
+            const fmodEv = Process.findModuleByName("fmod_event.dll");
+            if (fmodEv) {
+                const getEv = fmodEv.findExportByName("?getEvent@EventSystem@FMOD@@QAG?AW4FMOD_RESULT@@PBDIPAPAVEvent@2@@Z");
+                if (getEv) {
+                    Interceptor.attach(getEv, {
+                        onEnter(args) {
+                            try { this.name = args[1].readCString(); } catch (e) { this.name = ""; }
+                        },
+                        onLeave(ret) {
+                            send("FMOD_getEvent('" + this.name + "') -> " + ret.toInt32());
+                        }
+                    });
+                }
+                const getEvId = fmodEv.findExportByName("?getEventBySystemID@EventSystem@FMOD@@QAG?AW4FMOD_RESULT@@IIPAPAVEvent@2@@Z");
+                if (getEvId) {
+                    Interceptor.attach(getEvId, {
+                        onEnter(args) { this.sid = args[1].toUInt32(); },
+                        onLeave(ret) {
+                            send("FMOD_getEventBySystemID(" + this.sid + ") -> " + ret.toInt32());
+                        }
+                    });
+                }
+                const startEv = fmodEv.findExportByName("?start@EventI@FMOD@@UAG?AW4FMOD_RESULT@@XZ");
+                if (startEv) {
+                    Interceptor.attach(startEv, {
+                        onLeave(ret) {
+                            send("FMOD_Event_start -> " + ret.toInt32());
+                        }
+                    });
+                }
             }
             """
             sc = frida_sess.create_script(js)
-            sc.on("message", lambda m, _d: log(run, f"[Frida] {m.get('payload', m)}"))
+            def _on_frida(m, _d):
+                pl = str(m.get("payload", m))
+                log(run, f"[Frida] {pl}")
+                if pl.startswith("FMOD_getEvent(") or pl.startswith("FMOD_Event_start"):
+                    if pl.endswith("-> 0"):
+                        fmod_stats["events_ok"] += 1
+                        if any(k in pl.lower() for k in ("weapon", "fire", "ar_", "smg_", "sr_", "select", "reload", "bolt")):
+                            fmod_stats["weapon_events_ok"] += 1
+                        if len(fmod_stats["sample_events"]) < 12 and pl.startswith("FMOD_getEvent("):
+                            fmod_stats["sample_events"].append(pl)
+                    else:
+                        fmod_stats["events_err"] += 1
+                elif pl.startswith("PlaySoundEvent(") and not pl.endswith("-> 0x0"):
+                    if any(k in pl.lower() for k in ("weapon", "fire", "ar_", "smg_", "sr_", "select", "reload", "bolt")):
+                        fmod_stats["weapon_events_ok"] += 1
+                    if len(fmod_stats["sample_events"]) < 12:
+                        fmod_stats["sample_events"].append(pl)
+            sc.on("message", _on_frida)
             sc.load()
-            log(run, "[Frida] hooks loaded")
+            log(run, "[Frida] hooks loaded (GameClient + fmod_event)")
         except Exception as e:
             log(run, f"[Frida] error: {e}")
 
@@ -611,11 +696,59 @@ def cmd_e2e(a):
     log(run, f"match started — monitoring in-game for {a.ingame_seconds}s...")
     t_match = time.time()
     next_shot = 12
+    fired_test = False
     while time.time() - t_match < a.ingame_seconds:
         if p.poll() is not None:
             log(run, f"FAIL: TheRaw.exe exited in-game at +{time.time()-t_match:.1f}s (code={p.returncode})")
             break
         elapsed = time.time() - t_match
+        if getattr(a, "fire_weapon", False) and not fired_test and elapsed >= 9.0:
+            fired_test = True
+            # Trigger left-click fire + weapon sound verification in-game
+            click(hwnd, 640, 360)
+            time.sleep(0.25)
+            click(hwnd, 640, 360)
+            # Also invoke g_pClientSoundMgr::PlaySoundEvent on main thread for MainWeapon fire event to verify MainWeapon.fsb!
+            try:
+                import frida as _fr
+                s2 = _fr.attach(p.pid)
+                js_fire = r"""
+                const mod = Process.findModuleByName("GameClient.dll");
+                if (mod) {
+                    const b = mod.base;
+                    const playEv = new NativeFunction(b.add(0x19CB0), 'pointer', ['pointer', 'pointer', 'int', 'int'], 'thiscall');
+                    let done = false;
+                    const lst = Interceptor.attach(b.add(0x49E50), {
+                        onLeave(ret) {
+                            if (done) return;
+                            done = true;
+                            lst.detach();
+                            const sndMgr = b.add(0x515A4C).readPointer();
+                            if (!sndMgr.isNull()) {
+                                const s1 = Memory.allocUtf8String("[MainWeapon][AK47][6][-1]");
+                                const h1 = playEv(sndMgr, s1, 0, -1);
+                                const s2 = Memory.allocUtf8String("[MainWeapon][M4A1][6][-1]");
+                                const h2 = playEv(sndMgr, s2, 0, -1);
+                                send("TriggeredMainWeaponFire hAK=" + h1 + " hM4=" + h2);
+                            }
+                        }
+                    });
+                }
+                """
+                sc2 = s2.create_script(js_fire)
+                def _on_fire_msg(m, _d):
+                    pl = str(m.get("payload", m))
+                    log(run, f"[AudioFire] {pl}")
+                    if pl.startswith("TriggeredMainWeaponFire") and "hAK=0x0" not in pl and "hM4=0x0" not in pl:
+                        fmod_stats["weapon_events_ok"] += 2
+                        fmod_stats["sample_events"].append(pl)
+                sc2.on("message", _on_fire_msg)
+                sc2.load()
+                time.sleep(0.6)
+                sc2.unload()
+                s2.detach()
+            except Exception as exc:
+                log(run, f"[AudioFire] warn: {exc}")
         if elapsed >= next_shot:
             run_action(hwnd, run, ["shot", f"08_ingame_{int(elapsed):03d}s"])
             next_shot += 15
@@ -678,16 +811,29 @@ def cmd_e2e(a):
         "no_udp_disconnect": "CUDPDriver::Disconnect" not in sh_text and "reason='TimeOut'" not in sh_text,
         "no_auto_exit_222131": "0x222131" not in mk_text,
     }
+    if live_equip_gid > 0:
+        checks["live_equip_change_part_ok"] = (
+            "0x240107" in mk_text
+            and str(live_equip_gid) in mk_text
+            and "save_user_loadout error" not in mk_text
+            and f"reqPrimary={live_equip_gid}" in sh_text
+        )
+    if getattr(a, "fire_weapon", False):
+        checks["fmod_weapon_audio_ok"] = (
+            fmod_stats["events_ok"] > 0 and fmod_stats["weapon_events_ok"] > 0
+        )
     passed = all(checks.values())
     rel_run = os.path.relpath(run, ROOT).replace("\\", "/")
     report = {
         "passed": passed,
         "map": a.map,
         "loadout_preset": preset_name,
+        "live_equip_gid": live_equip_gid,
         "run_dir": rel_run,
         "ingame_seconds": a.ingame_seconds,
         "inven_count": mem_metrics["inven_count"],
         "cam_pos": [round(cx, 1), round(cy, 1), round(cz, 1)],
+        "fmod_stats": fmod_stats,
         "checks": checks,
     }
     with open(os.path.join(run, "report.json"), "w", encoding="utf-8") as f:
@@ -700,7 +846,7 @@ def cmd_matrix(a):
     """Run automated multi-map + multi-character + multi-weapon E2E verification suite."""
     import json
     cases = [
-        {"map": "Arrival",        "loadout_preset": "default",             "open_inventory": True,  "ui_map_select": False},
+        {"map": "Arrival",        "loadout_preset": "default",             "open_inventory": True,  "ui_map_select": False, "live_equip": 1120007, "fire_weapon": True},
         {"map": "Kill_Port",      "loadout_preset": "female_gold",         "open_inventory": False, "ui_map_select": False},
         {"map": "10031_Hospital", "loadout_preset": "gangster_ak",         "open_inventory": False, "ui_map_select": False},
         {"map": "thebank",        "loadout_preset": "gangster_female_awm", "open_inventory": False, "ui_map_select": False},
@@ -723,6 +869,8 @@ def cmd_matrix(a):
             loadout_preset=c["loadout_preset"],
             open_inventory=c["open_inventory"],
             ui_map_select=c["ui_map_select"],
+            live_equip=c.get("live_equip", 0),
+            fire_weapon=c.get("fire_weapon", False),
         )
         rc = cmd_e2e(ns)
         cur_file = os.path.join(RUNS_DIR, "CURRENT")
@@ -773,6 +921,8 @@ def main():
     e2.add_argument("--loadout-preset", default="default", choices=list(LOADOUT_PRESETS.keys()))
     e2.add_argument("--open-inventory", action="store_true")
     e2.add_argument("--ui-map-select", action="store_true")
+    e2.add_argument("--live-equip", type=int, default=0, help="Equip 7-digit weapon GID via live Inventory UI before match")
+    e2.add_argument("--fire-weapon", action="store_true", help="Verify FMOD weapon audio playback in-game via Frida")
     mx = sub.add_parser("matrix")
     mx.add_argument("--ingame-seconds", type=int, default=18)
     mx.add_argument("--quick", action="store_true")

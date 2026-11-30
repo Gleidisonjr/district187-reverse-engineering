@@ -232,8 +232,10 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     print("  [OK] CQ_ChangeMapInfo (0x220221) -> SA_ChangeMapInfo (0x220222) + SN_ChangeMapInfo (0x220223) verified!")
 
     sock.sendall(build_pkt(0x240101, session_id, struct.pack("<I", 4)))  # 4 = Shop (ChangeScene(5))
-    eq_pkts = dict(recv_packets(sock, min_count=3, timeout=3.0))
-    assert 0x240102 in eq_pkts and 0x210111 in eq_pkts, f"Missing SA_EquipOpen/SN_ItemList in {[hex(o) for o in eq_pkts]}"
+    eq_pkts = dict(recv_packets(sock, min_count=4, timeout=3.0))
+    assert 0x240102 in eq_pkts and 0x210111 in eq_pkts and 0x210113 in eq_pkts, (
+        f"Missing SA_EquipOpen/SN_ItemList/SN_SlotInfo in {[hex(o) for o in eq_pkts]}"
+    )
     _, _, eq_cash, eq_mode = struct.unpack_from("<HIQI", eq_pkts[0x240102], 0x10)
     assert eq_mode == 4 and eq_cash > 0, f"SA_EquipOpen mismatch: mode={eq_mode} cash={eq_cash}"
     # Validate <IIBIIIHI 27B item entry inside SN_ItemList (0x210111)
@@ -241,14 +243,30 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     il_cnt = il_pkt[0x11]
     assert il_cnt >= 8 and len(il_pkt) == 0x12 + il_cnt * 27, f"SN_ItemList len mismatch: cnt={il_cnt} len={len(il_pkt)}"
     first_gid, first_period, first_active, _, _, _, first_cnt, first_uid = struct.unpack_from("<IIBIIIHI", il_pkt, 0x12)
-    assert first_gid >= 1000000 and first_period == 0 and first_active == 1 and first_uid >= 1, (
+    assert 1000000 <= first_gid < 100000000 and first_period == 0 and first_active == 1 and first_uid >= 1, (
         f"SN_ItemList <IIBIIIHI entry invalid: gid={first_gid} period={first_period} active={first_active} uid={first_uid}"
     )
-    # Test CQ_ChangePart (0x240107, 22 uint32 slots) -> SA_ChangePart (0x240108) & restore defaults
+    # Test CQ_ChangePart (0x240107, 22 uint32 slots) -> SA_ChangePart (0x240108)
     test_police = [2112001, 1110036, 1210012, 1320007, 1410099, 0, 0, 0, 0, 0, 0]
     test_gang   = [2114001, 1140019, 1210012, 1320007, 1410099, 0, 0, 0, 0, 0, 0]
     sock.sendall(build_pkt(0x240107, session_id, struct.pack("<22I", *(test_police + test_gang))))
     assert 0x240108 in recv_opcodes(sock, min_count=1, timeout=2.0), "Missing SA_ChangePart (0x240108)"
+    # Test CQ_Unequip (0x240161 -> SA_Unequip 0x240162 @ 0x10149070, <HIIII)
+    sock.sendall(build_pkt(0x240161, session_id, struct.pack("<II", 2, 1)))
+    uneq_pkts = dict(recv_packets(sock, min_count=1, timeout=2.0))
+    assert 0x240162 in uneq_pkts, f"Missing SA_Unequip (0x240162) in {[hex(o) for o in uneq_pkts]}"
+    u_orig, u_err, u_team, u_slot, u_fb = struct.unpack_from("<HIIII", uneq_pkts[0x240162], 0x10)
+    assert u_orig == 0 and u_err == 0 and u_team == 2 and u_slot == 1 and u_fb == 1120006, (
+        f"SA_Unequip mismatch: {u_orig}, {u_err}, {u_team}, {u_slot}, {u_fb}"
+    )
+    # Test 9-digit CQ_BuyCashItem (0x240203, ShopItemIndex=111003600) -> SA_BuyCashItem (0x240204 <HIQII)
+    sock.sendall(build_pkt(0x240203, session_id, struct.pack("<I", 111003600)))
+    buy_pkts = dict(recv_packets(sock, min_count=3, timeout=3.0))
+    assert 0x240204 in buy_pkts, f"Missing SA_BuyCashItem (0x240204) in {[hex(o) for o in buy_pkts]}"
+    b_orig, b_err, b_cash64, _, b_idx = struct.unpack_from("<HIQII", buy_pkts[0x240204], 0x10)
+    assert b_orig == 0 and b_err == 0 and b_cash64 > 0 and b_idx == 111003600, (
+        f"SA_BuyCashItem mismatch: err={b_err} cash64={b_cash64} idx={b_idx}"
+    )
     # Restore canonical default slots + Team 0
     def_police = [2111099, 1110099, 1210099, 1310099, 1410099, 0, 0, 0, 0, 0, 0]
     def_gang   = [2113099, 1120006, 1210099, 1310099, 1410099, 0, 0, 0, 0, 0, 0]
@@ -258,7 +276,7 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     assert 0x240104 in recv_opcodes(sock, min_count=1, timeout=2.0), "Missing SA_EquipClose (0x240104)"
     sock.sendall(build_pkt(0x220311, session_id, struct.pack("<H", 0)))
     recv_packets(sock, min_count=2, timeout=2.0)
-    print(f"  [OK] CQ_EquipOpen/ChangePart/Close (0x240101..0x240108) verified -> cnt={il_cnt} items, first_gid={first_gid}!")
+    print(f"  [OK] CQ_EquipOpen/ChangePart/Unequip/BuyCash/Close verified -> cnt={il_cnt} items, first_gid={first_gid}!")
 
     # 6. Start Match via authentic Leader F5 Basla opcode (CN_PlayStartButton 0x222103 @ 0x1013B779)
     #    -> SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112) + SN_HostConnect (0x420303) + SN_BattleStart (0x420310)

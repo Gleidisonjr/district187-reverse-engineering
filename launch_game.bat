@@ -41,7 +41,17 @@ if %errorlevel% neq 0 (
     echo [+] Servidor Dedicado Nativo LithTech ^(TheRawServer.exe^) ja esta ativo na porta UDP 27888.
 )
 
-:: 3. Launch Client
+:: 3. Ensure FMOD Runtime SoundBanks & Tables are extracted on disk (CSoundEventEnv @ 0x007F4D40 reads .\Game\fmod\)
+set "NEED_FMOD=0"
+if not exist "%CLIENT_DIR%\Game\FMOD\Data\TotalSound.fev" set "NEED_FMOD=1"
+if not exist "%CLIENT_DIR%\Game\FMOD\Data\MainWeapon.fsb" set "NEED_FMOD=1"
+if not exist "%CLIENT_DIR%\Game\FMOD\Table\MainWeapon.csv" set "NEED_FMOD=1"
+if "%NEED_FMOD%"=="1" (
+    echo [*] Extraindo bancos de audio FMOD ^(TotalSound.fev + MainWeapon.fsb + Table/*.csv^)...
+    python "%~dp0scripts\extract_fmod_runtime.py"
+)
+
+:: 4. Launch Client
 if not exist "%CLIENT_DIR%\TheRaw.exe" (
     echo [ERRO] TheRaw.exe nao encontrado em: %CLIENT_DIR%
     pause

@@ -26,7 +26,8 @@
   - Parser de entidades e minimapas World00p: [`scripts/inspect_world00p.py`](..\..\scripts\inspect_world00p.py)
   - Gerador de NavMeshes e rotas A*: [`scripts/d187_navmesh_generator.py`](..\..\scripts\d187_navmesh_generator.py)
   - Gerador de Heatmaps 2D KDE: [`scripts/generate_match_heatmap.py`](..\..\scripts\generate_match_heatmap.py)
-  - Extrator de Áudio FMOD FSB5: [`scripts/extract_fmod_audio.py`](..\..\scripts\extract_fmod_audio.py)
+  - Extrator de Áudio FMOD FSB5: [`scripts/extract_fmod_audio.py`](../../scripts/extract_fmod_audio.py)
+  - Descompactador Runtime FMOD (`TotalSound.fev` + 30 `.fsb`/`.csv` para `Game/FMOD/`): [`scripts/extract_fmod_runtime.py`](../../scripts/extract_fmod_runtime.py)
   - Extrator Estático dos 326 Opcodes & Handlers `CDispatch_*`: [`scripts/map_district187_protocol.py`](..\..\scripts\map_district187_protocol.py)
   - Dissector Binário `GADB` v3 (`.Gamdb00p` GameDatabase): [`scripts/inspect_gamdb00p.py`](..\..\scripts\inspect_gamdb00p.py)
   - Dissector Binário `SKDB` v2 (`.Strdb00p` / `.Strdb00e` StringDatabase): [`scripts/inspect_strdb00e.py`](..\..\scripts\inspect_strdb00e.py)
@@ -76,6 +77,7 @@
 - [`notes/district-187-modding-mmr-replay-and-qol-suite.md`](..\..\notes\district-187-modding-mmr-replay-and-qol-suite.md) — Compilador HBEK `.Res00`/`.ResDt` (PT-BR), Motor MMR/DDA, Replay 2D (HLTV), Comandos Slash In-Game e QoL Windows 11
 - [`notes/d187-3d-spawn-viewmodel-costume-and-udp-stability.md`](..\..\notes\d187-3d-spawn-viewmodel-costume-and-udp-stability.md) — **Spawn 3D & Viewmodel 1ª Pessoa (2026-11-29):** `NetClientData` `Costume[team]` (`ShopItemMgr` `itemIds` `+0x54`/`+0x9C`), `BodyMgr::Init=1`, `XM177-EX` `30/120`, câmera `Y=165.1`, eliminação do timeout UDP de ~67s (validado 85s+ E2E) e `ESC -> Exit` (`0x222131`)
 - [`notes/d187-inventory-protocol-loadout-sync-and-26-map-matrix.md`](../../notes/d187-inventory-protocol-loadout-sync-and-26-map-matrix.md) — **Inventário, Loadout 3D & 26 Mapas (2026-11-29):** `SN_ItemList <IIBIIIHI`, `SN_SlotInfo`, `CQ_ChangePart`, braços 1ª pessoa (`02_Body`), facções (`0x1040EB00`), `CQ_TeamSwap (0x220314)`, matriz E2E `6/6 PASS`
+- [`notes/d187-fmod-weapon-audio-and-live-loadout-persistence.md`](../../notes/d187-fmod-weapon-audio-and-live-loadout-persistence.md) — **Áudio FMOD de Armas & Equip Ao Vivo (2026-11-30):** `CSoundEventEnv` (`.\Game\fmod\data\TotalSound.fev` + `MainWeapon.fsb` + `Table/*.csv`), correção de `save_user_loadout` / `sync_active_loadout_ipc`, `CQ_Unequip (0x240161)` e `SA_BuyItem`/`SA_BuyCashItem` 64-bit
 - [`D187_Launcher.bat`](..\..\D187_Launcher.bat) — Launcher gráfico próprio em Python/Tkinter com suporte a partidas Solo contra Bots de IA (Fácil/Médio/Difícil, 1v1 a 8v8, mapas oficiais) e partidas Online/LAN com amigos
 - [`launch_game.bat`](..\..\launch_game.bat) — Inicializador direto em 1 clique com verificação automática do servidor Hermit na porta 12000
 - [`scripts/d187_web_portal.py`](..\..\scripts\d187_web_portal.py) — Portal Web Standalone bilíngue (Português & English) com Arsenal de 185 armas, ranking de operativos (58 patentes) e cadastro de novas contas em SQLite

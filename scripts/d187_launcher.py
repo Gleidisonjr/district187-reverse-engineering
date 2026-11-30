@@ -432,6 +432,13 @@ class D187Launcher(tk.Tk):
 
         def worker():
             try:
+                fmod_fev = os.path.join(CLIENT_DIR, "Game", "FMOD", "Data", "TotalSound.fev")
+                fmod_wpn = os.path.join(CLIENT_DIR, "Game", "FMOD", "Data", "MainWeapon.fsb")
+                fmod_tbl = os.path.join(CLIENT_DIR, "Game", "FMOD", "Table", "MainWeapon.csv")
+                if not (os.path.exists(fmod_fev) and os.path.exists(fmod_wpn) and os.path.exists(fmod_tbl)):
+                    self._set_feedback("Extraindo bancos de áudio FMOD nativos (TotalSound.fev + MainWeapon.fsb + Table/*.csv)...", self.c_gold)
+                    from extract_fmod_runtime import extract_fmod_assets
+                    extract_fmod_assets()
                 if target_ip in ("127.0.0.1", "localhost"):
                     if not self.check_server():
                         self._spawn_background([sys.executable, "-u", SERVER_SCRIPT, "--map", selected_map])

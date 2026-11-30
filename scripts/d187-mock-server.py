@@ -362,6 +362,8 @@ PACKET_CQ_EQUIP_CLOSE = 0x240103      # Send_CQ_EquipClose @ 0x1011D772
 PACKET_SA_EQUIP_CLOSE = 0x240104      # CDispatch_TCP_NEquipment_SA_Close      -> 0x10031890
 PACKET_CQ_CHANGE_PART = 0x240107
 PACKET_SA_CHANGE_PART = 0x240108      # CDispatch_NHangar_NEquipment_SA_ChangePart -> 0x10030F80
+PACKET_CQ_UNEQUIP = 0x240161          # Send_CQ_Unequip @ 0x10105663
+PACKET_SA_UNEQUIP = 0x240162          # CDispatch_TCP_SA_Unequip               -> 0x10149070
 PACKET_CQ_ACTIVE_ITEM = 0x240121
 PACKET_SA_ACTIVE_ITEM = 0x240122      # CDispatch_TCP_SA_ActiveItem            -> 0x1003D880
 PACKET_CQ_USE_ITEM = 0x240125         # Send_CQ_UseItem @ 0x10043C04
@@ -597,6 +599,9 @@ def ensure_users_table_and_seed(db_path: str):
                 PRIMARY KEY (user_id, team)
             )
         """)
+        # Normalize any legacy 9-digit ShopItemIndex rows (e.g. 114001201 -> 1140012) in user_inventory
+        c.execute("UPDATE OR IGNORE user_inventory SET item_group_id = item_group_id / 100 WHERE item_group_id >= 100000000")
+        c.execute("DELETE FROM user_inventory WHERE item_group_id >= 100000000")
         for idx, gid in enumerate(STARTER_INVENTORY_GROUPS):
             c.execute("INSERT OR IGNORE INTO user_inventory (user_id, item_group_id, slot_index) VALUES (1, ?, ?)", (gid, idx))
         c.execute("INSERT OR IGNORE INTO user_loadout (user_id, team, slots_json) VALUES (1, 0, ?)",
@@ -708,15 +713,25 @@ def update_user_match_result(db_path: str, user_id: int, won: bool, kills: int, 
     return {"xp_gained": xp_bonus, "gold_gained": gold_bonus}
 
 
+def normalize_item_group_id(raw_id: int) -> int:
+    """Normalize a 9-digit ShopItemIndex (ItemGroup*100 + PeriodIdx) to a 7-digit ItemGroup."""
+    gid = int(raw_id)
+    if gid >= 100_000_000:
+        gid //= 100
+    return gid
+
+
 def process_buy_item(db_path: str, user_id: int, item_group_id: int, use_cash: bool = False) -> dict:
     """
     Handles item purchase:
+    - Normalizes 9-digit ShopItemIndex (e.g. 114001201 -> 1140012) to 7-digit ItemGroup.
     - Looks up item price in shop_items table.
     - Deducts gold or cash from user.
     - Adds item to user_inventory.
-    Returns dict with success, remaining_gold, remaining_cash, error_code.
+    Returns dict with success, remaining_gold, remaining_cash, error_code, group_id.
     """
     import sqlite3
+    item_group_id = normalize_item_group_id(item_group_id)
     try:
         conn = sqlite3.connect(db_path)
         c = conn.cursor()
@@ -732,28 +747,30 @@ def process_buy_item(db_path: str, user_id: int, item_group_id: int, use_cash: b
         bal = c.fetchone()
         if not bal:
             conn.close()
-            return {"success": False, "error_code": 1, "remaining_gold": 0, "remaining_cash": 0}
+            return {"success": False, "error_code": 1, "remaining_gold": 0, "remaining_cash": 0, "group_id": item_group_id}
         gold, cash = bal
         if use_cash:
             if cash < price:
                 conn.close()
-                return {"success": False, "error_code": 2, "remaining_gold": gold, "remaining_cash": cash}
+                return {"success": False, "error_code": 2, "remaining_gold": gold, "remaining_cash": cash, "group_id": item_group_id}
             c.execute("UPDATE users SET cash = cash - ? WHERE id = ?", (price, user_id))
         else:
             if gold < price:
                 conn.close()
-                return {"success": False, "error_code": 3, "remaining_gold": gold, "remaining_cash": cash}
+                return {"success": False, "error_code": 3, "remaining_gold": gold, "remaining_cash": cash, "group_id": item_group_id}
             c.execute("UPDATE users SET gold = gold - ? WHERE id = ?", (price, user_id))
-        # Add to inventory (avoid duplicates)
-        c.execute("INSERT OR IGNORE INTO user_inventory (user_id, item_group_id) VALUES (?, ?)", (user_id, item_group_id))
+        # Add to inventory if not already owned
+        c.execute("SELECT 1 FROM user_inventory WHERE user_id = ? AND item_group_id = ? LIMIT 1", (user_id, item_group_id))
+        if not c.fetchone():
+            c.execute("INSERT INTO user_inventory (user_id, item_group_id) VALUES (?, ?)", (user_id, item_group_id))
         conn.commit()
         c.execute("SELECT gold, cash FROM users WHERE id = ?", (user_id,))
         new_bal = c.fetchone()
         conn.close()
-        return {"success": True, "error_code": 0, "remaining_gold": new_bal[0], "remaining_cash": new_bal[1]}
+        return {"success": True, "error_code": 0, "remaining_gold": new_bal[0], "remaining_cash": new_bal[1], "group_id": item_group_id}
     except Exception as e:
         print(f"[!] process_buy_item error: {e}")
-        return {"success": False, "error_code": 99, "remaining_gold": 0, "remaining_cash": 0}
+        return {"success": False, "error_code": 99, "remaining_gold": 0, "remaining_cash": 0, "group_id": item_group_id}
 
 
 # Curated starter inventory (52 items) verified present in BOTH TotalItem.csv (ShopItemMgr [edi+0x30])
@@ -819,18 +836,32 @@ def get_user_loadout(user_id: int = 1) -> tuple[list[int], list[int]]:
     return p_slots, g_slots
 
 
-def save_user_loadout(user_id: int, police_slots: list[int], gangster_slots: list[int]) -> None:
-    """Persist 11-slot Police & Gangster loadouts to SQLite."""
-    import sqlite3
-    p_clean = [int(x) for x in (police_slots + [0] * 11)[:11]]
-    g_clean = [int(x) for x in (gangster_slots + [0] * 11)[:11]]
+def _sanitize_loadout_slots(police_slots: list[int], gangster_slots: list[int]) -> tuple[list[int], list[int]]:
+    """Normalize and pad 11-slot Police & Gangster loadouts, ensuring valid default avatars in slot [0]."""
+    p_clean = [normalize_item_group_id(x) for x in (list(police_slots) + [0] * 11)[:11]]
+    g_clean = [normalize_item_group_id(x) for x in (list(gangster_slots) + [0] * 11)[:11]]
     if not p_clean[0]:
-        p_clean[0] = 2111099
+        p_clean[0] = DEFAULT_POLICE_SLOTS[0]
     if not g_clean[0]:
-        g_clean[0] = 2113099
+        g_clean[0] = DEFAULT_GANGSTER_SLOTS[0]
+    return p_clean, g_clean
+
+
+def save_user_loadout(user_id: int, police_slots: list[int], gangster_slots: list[int]) -> tuple[list[int], list[int]]:
+    """Persist 11-slot Police & Gangster loadouts to SQLite (self-healing schema if DB was reset)."""
+    import sqlite3
+    p_clean, g_clean = _sanitize_loadout_slots(police_slots, gangster_slots)
     try:
         conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
+        c.execute("""
+            CREATE TABLE IF NOT EXISTS user_loadout (
+                user_id INTEGER,
+                team INTEGER,
+                slots_json TEXT NOT NULL,
+                PRIMARY KEY (user_id, team)
+            )
+        """)
         c.execute("INSERT OR REPLACE INTO user_loadout (user_id, team, slots_json) VALUES (?, 0, ?)",
                   (user_id, json.dumps(p_clean)))
         c.execute("INSERT OR REPLACE INTO user_loadout (user_id, team, slots_json) VALUES (?, 1, ?)",
@@ -839,9 +870,16 @@ def save_user_loadout(user_id: int, police_slots: list[int], gangster_slots: lis
         conn.close()
     except Exception as e:
         print(f"[!] save_user_loadout error: {e}")
+    return p_clean, g_clean
 
 
-def sync_active_loadout_ipc(user_id: int = 1, nickname: str = "Gleidison", team: int | None = None) -> dict:
+def sync_active_loadout_ipc(
+    user_id: int = 1,
+    nickname: str = "Gleidison",
+    team: int | None = None,
+    police_slots: list[int] | None = None,
+    gangster_slots: list[int] | None = None,
+) -> dict:
     """Write active_loadout.json so standalone TheRawServer.exe applies the exact equipped character & weapons in 3D."""
     if team is None:
         team = 0
@@ -851,7 +889,10 @@ def sync_active_loadout_ipc(user_id: int = 1, nickname: str = "Gleidison", team:
                     team = int(json.load(f).get("team", 0))
             except Exception:
                 team = 0
-    p_slots, g_slots = get_user_loadout(user_id)
+    if police_slots is not None and gangster_slots is not None:
+        p_slots, g_slots = _sanitize_loadout_slots(police_slots, gangster_slots)
+    else:
+        p_slots, g_slots = get_user_loadout(user_id)
     data = {
         "user_id": int(user_id),
         "nickname": nickname,
@@ -879,16 +920,17 @@ def _load_user_inventory_gids(user_id: int = 1) -> list[int]:
     # Put currently equipped items first so single-packet refreshes always include active gear
     p_slots, g_slots = get_user_loadout(user_id)
     for gid in p_slots + g_slots:
-        if gid > 0 and gid not in seen:
-            seen.add(gid)
-            ordered.append(gid)
+        gid_n = normalize_item_group_id(gid)
+        if gid_n > 0 and gid_n not in seen:
+            seen.add(gid_n)
+            ordered.append(gid_n)
     if os.path.exists(DB_PATH):
         try:
             conn = sqlite3.connect(DB_PATH)
             c = conn.cursor()
             c.execute("SELECT item_group_id FROM user_inventory WHERE user_id = ? ORDER BY id DESC", (user_id,))
             for (gid,) in c.fetchall():
-                gid_i = int(gid)
+                gid_i = normalize_item_group_id(gid)
                 if gid_i > 0 and gid_i not in seen:
                     seen.add(gid_i)
                     ordered.append(gid_i)
@@ -944,7 +986,13 @@ def build_item_list_packets_hermit(session_id: int, user_id: int = 1, key_byte: 
     return pkts or [_pack_sn_item_list_chunk(session_id, STARTER_INVENTORY_GROUPS[:30], 0, 1, key_byte)]
 
 
-def build_slot_info_hermit(session_id: int, user_id: int = 1, slot_idx: int = 0, key_byte: int = 0x0F) -> bytes:
+def build_slot_info_hermit(
+    session_id: int,
+    user_id: int = 1,
+    slot_idx: int = 0,
+    key_byte: int = 0x0F,
+    slots: tuple[list[int], list[int]] | None = None,
+) -> bytes:
     """
     SN_SlotInfo / SN_PartList (0x210113): Handler @ GameClient.dll 0x100312B0.
     Populates EquipMgr Police (g_pPlayerMgr+0x31C) and Gangster (g_pPlayerMgr+0x320) 11-slot arrays:
@@ -952,7 +1000,7 @@ def build_slot_info_hermit(session_id: int, user_id: int = 1, slot_idx: int = 0,
       - Team 1 (Gangster): 11 uint32 ItemGroups at packet offset +0x8C (payload +124..+167)
     Total payload: 244 bytes (4 + 120 + 120).
     """
-    p_slots, g_slots = get_user_loadout(user_id)
+    p_slots, g_slots = slots if slots is not None else get_user_loadout(user_id)
     payload = bytearray(244)
     payload[0] = slot_idx & 0xFF
     struct.pack_into("<11I", payload, 4, *p_slots[:11])
@@ -1298,31 +1346,40 @@ def build_create_room_response(session_id: int, room_id: int = 1, room_name: str
     payload = struct.pack("<HIH32sI", 0, 0, room_id, rname, 1)
     return build_hermit_packet(PACKET_SA_CREATE_ROOM, session_id, payload, key_byte)
 
-def build_room_info_hermit(session_id: int, room_id: int = 1, room_name: str = "Sala1", map_id: int = 10001, max_players: int = 16, mode: int = 2, key_byte: int = 0x0F) -> bytes:
+def build_room_info_hermit(session_id: int, room_id: int = 1, room_name: str = "Sala1", map_id: int = 10001,
+                           max_players: int = 16, mode: int = 2, content_name: str = "",
+                           time_limit_sec: int = 1200, key_byte: int = 0x0F) -> bytes:
     """
     SN_Info (0x220203): Handler at 0x101393A0 -> ChangeScene(3) (CRoomScene) + ParseRoomInfo (0x10072640).
-    - Offset 0x16 (payload +6): uint8 room_type (2=TDM, 3=Demolition, 6=Practice -> ChangeScene(3))
-    - Offset 0x19 (payload +9): uint8 max_players
-    - Offset 0x1A (payload +10): uint8 cur_players
-    - Offset 0x2D (payload +29): room_name (null-terminated)
-    - Offset 0x6A/0x6C/0x6E (payload +90/+92/+94): uint16 team indices A / B / Observer
-      (ParseRoomInfo copies them to TeamMgr+0x30/+0x31/+0x32; SN_ExchangeTeam 0x10138C60 swaps A/B).
-      NOTE: previously misread as map_id/goal/time_limit.
-    - Offset 0xD3 (payload +195): uint32 room_extra
+    ParseRoomInfo field map (fully RE'd via capstone, 2026-11-30):
+    - payload[6]:       uint8  mode/room_type (2=TDM, 3=Demolition, 6=Practice -> outer handler switch)
+    - payload[9]:       uint8  cur_players  -> room[0]
+    - payload[10]:      uint8  max_players  -> room[1]
+    - payload[14:29]:   char[] content_name (null-terminated ASCII, max 14 chars) -> session[+0x84] wide string
+    - payload[25]:      uint8  mode copy    -> room[2]
+    - payload[26]:      uint8  subtype      -> room[3] -> session[+0xC0]
+    - payload[27:29]:   uint8  flags        -> room[4:6]
+    - payload[29:61]:   char[] room_name (null-terminated ASCII, 32 bytes) -> room[+0x14]
+    - payload[90:102]:  uint16[6] team indices A/B/Obs + slot counts A/B/Obs
+    - payload[185]:     uint8  flags2       -> room[+0x3C]
+    - payload[186]:     uint8  flags3       -> room[+0x48]
+    - payload[187:191]: uint32 DetailInfo map_id  -> room[+0x40]
+    - payload[191:195]: uint32 kill_limit (goal)   -> room[+0x44]
+    - payload[195:199]: uint32 time_limit_sec (int->float -> SetRoundTime) [outer handler 0x101393E4]
     """
     payload = bytearray(224)
     struct.pack_into("<H", payload, 0, room_id)
-    payload[6] = mode & 0xFF          # +0x16: 2 = TDM -> ChangeScene(3)!
-    payload[9] = 1                    # +0x19 ([room+0]): cur_players (confirmed by SN_ChangeBoundary @ 0x10139312)
-    payload[10] = max_players & 0xFF  # +0x1A ([room+1]): max_players (0x1013DDCC: al>>1 = open slots per team!)
-    payload[25] = mode & 0xFF         # +0x29: mode
+    payload[6] = mode & 0xFF
+    payload[9] = 1                    # cur_players
+    payload[10] = max_players & 0xFF  # max_players (>>1 = open slots per team at 0x1013DDCC)
+    cname_b = content_name.encode("ascii", "ignore")[:14] + b"\x00"
+    payload[14 : 14 + len(cname_b)] = cname_b
+    payload[25] = mode & 0xFF
     rname_b = room_name.encode("ascii", "ignore")[:31] + b"\x00"
     payload[29 : 29 + len(rname_b)] = rname_b
     half_slots = max(1, (max_players & 0xFF) // 2)
     struct.pack_into("<HHHHHH", payload, 90, ROOM_TEAM_A, ROOM_TEAM_B, ROOM_TEAM_OBSERVER, half_slots, half_slots, 0)
-    # Offset 0xCB (payload +187 = 0xBB): uint32 DetailInfo map_id (ParseRoomInfo @ 0x100726DD -> [room+0x40])
-    # Offset 0xCF (payload +191 = 0xBF): uint32 kill_limit/goal (100 kills)
-    struct.pack_into("<II", payload, 0xBB, int(map_id) & 0xFFFFFFFF, 100)
+    struct.pack_into("<III", payload, 0xBB, int(map_id) & 0xFFFFFFFF, 100, time_limit_sec)
     return build_hermit_packet(PACKET_SN_ROOM_INFO, session_id, bytes(payload), key_byte)
 
 def build_room_user_list_hermit(session_id: int, users: list, key_byte: int = 0x0F) -> bytes:
@@ -1506,6 +1563,7 @@ class HermitClientSession:
         self.match_headshots = 0
         self.match_map = active_map
         self.user_data = get_user_data_from_db("gleidison")
+        self.cached_loadout: tuple[list[int], list[int]] | None = None
         self.lobby_ext = None
         try:
             script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -1763,9 +1821,10 @@ class HermitClientSession:
             req_mode = 2
             req_max = 16
             # CQ_CreateRoom @ 0x10131F70 stores uint16 LE DetailInfo map_id at packet offset +18 (0x12);
-            # offset +20 (0x14) is uint16 time_limit (e.g. 20 min = 0x0014).
+            # offset +20 (0x14) is uint16 time_limit_min (e.g. 20 min = 0x0014).
             req_map_id16 = struct.unpack_from("<H", plain_packet, 18)[0] if len(plain_packet) >= 20 else 0
             req_map_id32 = struct.unpack_from("<I", plain_packet, 18)[0] if len(plain_packet) >= 22 else 0
+            req_time_limit_min = struct.unpack_from("<H", plain_packet, 20)[0] if len(plain_packet) >= 22 else 20
             cand_id = req_map_id16 if req_map_id16 in MAP_ID_TO_STEM else (req_map_id32 if req_map_id32 in MAP_ID_TO_STEM else 0)
             if cand_id and not g_force_map:
                 selected_stem = MAP_ID_TO_STEM[cand_id]
@@ -1783,14 +1842,19 @@ class HermitClientSession:
                     req_name = raw_rn
             cur_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
             room_map_id = cand_id if (cand_id and not g_force_map) else STEM_TO_MAP_ID.get(cur_stem.lower(), 10057)
-            print(f"[+] CQ_CreateRoom (0x220201) received! Creating Match Room '{req_name}' (mode={req_mode}, max={req_max}, map={self.active_map} [id={room_map_id}])...")
+            req_content = MAP_ID_TO_STEM.get(room_map_id, cur_stem)
+            print(f"[+] CQ_CreateRoom (0x220201) received! Creating Match Room '{req_name}' (mode={req_mode}, max={req_max}, map={self.active_map} [id={room_map_id}], time={req_time_limit_min}min)...")
             self.room_name = req_name
             self.room_mode = req_mode
             self.room_max = req_max
             self.room_map_id = room_map_id
+            self.room_time_limit_min = req_time_limit_min if req_time_limit_min > 0 else 20
+            self.room_content = req_content
             resp = build_create_room_response(self.session_id, room_id=1, room_name=req_name, key_byte=self.key_byte)
             self.send_pkt(resp)
-            rinfo = build_room_info_hermit(self.session_id, room_id=1, room_name=req_name, map_id=room_map_id, max_players=req_max, mode=req_mode, key_byte=self.key_byte)
+            rinfo = build_room_info_hermit(self.session_id, room_id=1, room_name=req_name, map_id=room_map_id,
+                                           max_players=req_max, mode=req_mode, content_name=req_content,
+                                           time_limit_sec=self.room_time_limit_min * 60, key_byte=self.key_byte)
             self.send_pkt(rinfo, pause=0.4)
             # Populate wait-room slot 0 with the local player (state=1 Waiting, rank from DB) and make him leader (F5 Basla enabled).
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
@@ -1811,7 +1875,15 @@ class HermitClientSession:
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
             rank = int(self.user_data.get("rank", 58)) if self.user_data else 58
             self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": ROOM_TEAM_A, "state": 1}]
-            self.send_pkt(build_room_info_hermit(self.session_id, room_id=room_id, room_name=f"Room {room_id}", key_byte=self.key_byte), pause=0.2)
+            rcontent = MAP_ID_TO_STEM.get(getattr(self, "room_map_id", 10057), "Arrival")
+            self.send_pkt(build_room_info_hermit(self.session_id, room_id=room_id,
+                                                 room_name=getattr(self, "room_name", f"Room {room_id}"),
+                                                 map_id=getattr(self, "room_map_id", 10057),
+                                                 max_players=getattr(self, "room_max", 16),
+                                                 mode=getattr(self, "room_mode", 2),
+                                                 content_name=rcontent,
+                                                 time_limit_sec=getattr(self, "room_time_limit_min", 20) * 60,
+                                                 key_byte=self.key_byte), pause=0.2)
             self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
             self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
             print(f"[+] Dispatched SA_EnterRoom 0x220232 + SN_Info + SN_UserList + SN_ChangeLeader for Room {room_id}!")
@@ -1825,7 +1897,9 @@ class HermitClientSession:
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
             rank = int(self.user_data.get("rank", 58)) if self.user_data else 58
             self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": ROOM_TEAM_A, "state": 1}]
-            self.send_pkt(build_room_info_hermit(self.session_id, room_id=1, room_name="Arrival 8v8", key_byte=self.key_byte), pause=0.2)
+            self.send_pkt(build_room_info_hermit(self.session_id, room_id=1, room_name="Arrival 8v8",
+                                                 content_name="Arrival", time_limit_sec=1200,
+                                                 key_byte=self.key_byte), pause=0.2)
             self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
             self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
             print(f"[+] Dispatched SA_QuickJoin 0x220162 + SN_Info + SN_UserList + SN_ChangeLeader (Room 1)!")
@@ -1875,7 +1949,9 @@ class HermitClientSession:
                 self.room_users[0]["team"] = new_team
             uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
             nick_db = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
-            sync_active_loadout_ipc(user_id=uid_db, nickname=nick_db, team=new_team)
+            p_cur, g_cur = self.cached_loadout if self.cached_loadout else get_user_loadout(uid_db)
+            sync_active_loadout_ipc(user_id=uid_db, nickname=nick_db, team=new_team,
+                                    police_slots=p_cur, gangster_slots=g_cur)
             ack_op = PACKET_SA_TEAM_SWAP if pkt_id == PACKET_CQ_TEAM_SWAP else PACKET_SA_CHANGE_TEAM
             self.send_pkt(build_hermit_packet(ack_op, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
             self.send_pkt(build_change_team_hermit(self.session_id, user_id=1, new_team=new_team, key_byte=self.key_byte))
@@ -1961,7 +2037,9 @@ class HermitClientSession:
             # Ensure slot 0 always carries the authenticated nickname (guard against stale bot nickname in slot 0)
             self.room_users[0]["nickname"] = nick
             users = self.room_users
-            sync_active_loadout_ipc(user_id=uid_db, nickname=nick, team=users[0].get("team", ROOM_TEAM_A))
+            p_cur, g_cur = self.cached_loadout if self.cached_loadout else get_user_loadout(uid_db)
+            sync_active_loadout_ipc(user_id=uid_db, nickname=nick, team=users[0].get("team", ROOM_TEAM_A),
+                                    police_slots=p_cur, gangster_slots=g_cur)
             # Verify TheRawServer.exe UDP 27888 is reachable before sending SN_HostConnect.
             # If the port isn't bound yet, wait up to 5s for it to come up.
             udp_ready = False
@@ -2004,12 +2082,14 @@ class HermitClientSession:
             resp = build_equip_open_hermit(self.session_id, gold=gold, cash=cash, target_mode=req_mode, key_byte=self.key_byte)
             self.send_pkt(resp)
             print(f"[+] CQ_EquipOpen (0x240101, mode={req_mode}) -> Dispatched SA_EquipOpen (0x240102, gold={gold}, cash={cash})!")
-            # After SA_EquipOpen, re-send all pages of SN_ItemList so all weapons, operators & costumes populate
+            # After SA_EquipOpen, re-send all pages of SN_ItemList + SN_SlotInfo so all weapons, operators & equipped slots stay synced
             user_id = int(self.user_data.get("id", 1)) if self.user_data else 1
             ilist_pkts = build_item_list_packets_hermit(self.session_id, user_id=user_id, key_byte=self.key_byte)
             for ipkt in ilist_pkts:
                 self.send_pkt(ipkt)
-            print(f"[+] -> Also dispatched {len(ilist_pkts)}x SN_ItemList (0x210111) for shop/inventory mode={req_mode} (user_id={user_id})!")
+            self.send_pkt(build_slot_info_hermit(self.session_id, user_id=user_id, slot_idx=0,
+                                                 key_byte=self.key_byte, slots=self.cached_loadout))
+            print(f"[+] -> Also dispatched {len(ilist_pkts)}x SN_ItemList (0x210111) + SN_SlotInfo (0x210113) for mode={req_mode} (user_id={user_id})!")
 
         # 8c. CQ_EquipClose (0x240103) -> SA_EquipClose (0x240104 @ 0x10031890 -> ChangeScene(3) or ChangeScene(2))
         elif pkt_id == PACKET_CQ_EQUIP_CLOSE:
@@ -2024,14 +2104,36 @@ class HermitClientSession:
             cur_team = self.room_users[0].get("team", ROOM_TEAM_A) if self.room_users else ROOM_TEAM_A
             if len(plain_packet) >= 104:
                 all_slots = list(struct.unpack_from("<22I", plain_packet, 16))
-                p_slots = all_slots[:11]
-                g_slots = all_slots[11:22]
-                save_user_loadout(uid_db, p_slots, g_slots)
-                sync_active_loadout_ipc(user_id=uid_db, nickname=nick_db, team=cur_team)
+                p_slots, g_slots = save_user_loadout(uid_db, all_slots[:11], all_slots[11:22])
+                self.cached_loadout = (p_slots, g_slots)
+                sync_active_loadout_ipc(user_id=uid_db, nickname=nick_db, team=cur_team,
+                                        police_slots=p_slots, gangster_slots=g_slots)
                 print(f"[+] CQ_ChangePart (0x240107) saved -> Police={p_slots[:5]} Gangster={g_slots[:5]}!")
             resp = build_hermit_packet(PACKET_SA_CHANGE_PART, self.session_id, struct.pack("<HI", 0, 0), self.key_byte)
             self.send_pkt(resp)
             print(f"[+] CQ_ChangePart (0x240107) -> Dispatched SA_ChangePart (0x240108)!")
+
+        # 8d-2. CQ_Unequip (0x240161 @ 0x10105663, 24B = 16B hdr + <II team_flag, slot_code) -> SA_Unequip (0x240162 @ 0x10149070)
+        elif pkt_id == PACKET_CQ_UNEQUIP:
+            team_flag, slot_code = struct.unpack_from("<II", plain_packet, 16) if len(plain_packet) >= 24 else (1, 1)
+            uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
+            nick_db = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
+            cur_team = self.room_users[0].get("team", ROOM_TEAM_A) if self.room_users else ROOM_TEAM_A
+            defaults = DEFAULT_POLICE_SLOTS if team_flag == 1 else DEFAULT_GANGSTER_SLOTS
+            fallback_gid = defaults[slot_code] if 0 <= slot_code < len(defaults) else 0
+            p_cur, g_cur = self.cached_loadout if self.cached_loadout else get_user_loadout(uid_db)
+            if 0 <= slot_code < 11:
+                if team_flag == 1:
+                    p_cur[slot_code] = fallback_gid
+                else:
+                    g_cur[slot_code] = fallback_gid
+                p_cur, g_cur = save_user_loadout(uid_db, p_cur, g_cur)
+                self.cached_loadout = (p_cur, g_cur)
+                sync_active_loadout_ipc(user_id=uid_db, nickname=nick_db, team=cur_team,
+                                        police_slots=p_cur, gangster_slots=g_cur)
+            payload = struct.pack("<HIIII", 0, 0, team_flag, slot_code, fallback_gid)
+            self.send_pkt(build_hermit_packet(PACKET_SA_UNEQUIP, self.session_id, payload, self.key_byte))
+            print(f"[+] CQ_Unequip (0x240161, team={team_flag}, slot={slot_code}) -> SA_Unequip (0x240162, fallback={fallback_gid})!")
 
         # 8e. CQ_UseItem (0x240125) / CQ_ActiveItem (0x240121) -> SA_UseItem (0x240126) / SA_ActiveItem (0x240122)
         elif pkt_id in (PACKET_CQ_USE_ITEM, PACKET_CQ_ACTIVE_ITEM):
@@ -2045,27 +2147,31 @@ class HermitClientSession:
         elif pkt_id in (PACKET_CQ_BUY_ITEM, PACKET_CQ_BUY_CASH_ITEM):
             use_cash = (pkt_id == PACKET_CQ_BUY_CASH_ITEM)
             resp_op = PACKET_SA_BUY_ITEM if pkt_id == PACKET_CQ_BUY_ITEM else PACKET_SA_BUY_CASH_ITEM
-            # Extract item_group_id from payload (offset 16, uint32 LE)
-            item_group_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            # Client sends 9-digit ShopItemIndex (e.g. 114001201 = ItemGroup*100 + PeriodIdx) at offset 16
+            raw_shop_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            item_group_id = normalize_item_group_id(raw_shop_id)
+            shop_item_idx = raw_shop_id if raw_shop_id >= 100_000_000 else (item_group_id * 100)
             user_id = int(self.user_data.get("id", 1)) if self.user_data else 1
-            # Process the purchase in the DB
             purchase_result = process_buy_item(DB_PATH, user_id, item_group_id, use_cash=use_cash)
-            gold = purchase_result["remaining_gold"]
-            cash = purchase_result["remaining_cash"]
-            error_code = purchase_result["error_code"]
-            # Update cached user data
+            gold = int(purchase_result["remaining_gold"])
+            cash = int(purchase_result["remaining_cash"])
+            error_code = int(purchase_result["error_code"])
             if self.user_data:
                 self.user_data["gold"] = gold
                 self.user_data["cash"] = cash
-            # SA_Buy / SA_CashBuy layout (from CDispatch_TCP_SA_BuyItem @ 0x10148DF0):
-            # +0x00 uint16 origin, +0x02 uint32 error_code, +0x06 uint32 gold, +0x0A uint32 cash,
-            # +0x0E uint32 item_uid (UID of purchased item), +0x12 uint8 pad
-            payload = struct.pack("<HIIIIB", 0, error_code, gold, cash, item_group_id, 0)
+            if use_cash:
+                # CDispatch_TCP_SA_BuyCashItem @ 0x10149290:
+                # +0x00 uint16 origin, +0x02 uint32 err, +0x06 uint64 cash64, +0x0E uint32 pad, +0x12 uint32 shop_item_idx
+                payload = struct.pack("<HIQII", 0, error_code, max(0, cash), 0, shop_item_idx)
+            else:
+                # CDispatch_TCP_SA_BuyItem @ 0x10148DF0:
+                # +0x00 uint16 origin, +0x02 uint32 err, +0x06 uint64 gold64, +0x0E uint32 pad, +0x12 uint8 count, +0x13 uint32 shop_item_idx
+                cnt = 1 if purchase_result["success"] else 0
+                payload = struct.pack("<HIQIBI", 0, error_code, max(0, gold), 0, cnt, shop_item_idx)
             self.send_pkt(build_hermit_packet(resp_op, self.session_id, payload, self.key_byte))
-            print(f"[+] Buy Item (0x{pkt_id:X}, group_id={item_group_id}) -> 0x{resp_op:X} "
+            print(f"[+] Buy Item (0x{pkt_id:X}, raw={raw_shop_id} -> group_id={item_group_id}) -> 0x{resp_op:X} "
                   f"(err={error_code}, gold={gold}, cash={cash})!")
             if purchase_result["success"]:
-                # Re-send full multi-page item list so inventory UI reflects the new purchase without truncating tail items
                 for ipkt in build_item_list_packets_hermit(self.session_id, user_id=user_id, key_byte=self.key_byte):
                     self.send_pkt(ipkt)
                 print(f"[+] -> Purchase OK (item {item_group_id} added to inventory). Re-sent full SN_ItemList!")
@@ -2083,7 +2189,11 @@ class HermitClientSession:
             rmax = getattr(self, "room_max", 16)
             rmode = getattr(self, "room_mode", 2)
             rmapid = getattr(self, "room_map_id", 10057)
-            self.send_pkt(build_room_info_hermit(self.session_id, room_id=1, room_name=rname, map_id=rmapid, max_players=rmax, mode=rmode, key_byte=self.key_byte), pause=0.2)
+            rcontent = getattr(self, "room_content", MAP_ID_TO_STEM.get(rmapid, "Arrival"))
+            rtlim = getattr(self, "room_time_limit_min", 20) * 60
+            self.send_pkt(build_room_info_hermit(self.session_id, room_id=1, room_name=rname, map_id=rmapid,
+                                                 max_players=rmax, mode=rmode, content_name=rcontent,
+                                                 time_limit_sec=rtlim, key_byte=self.key_byte), pause=0.2)
             self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
             self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
             print(f"[+] NPlay_CN_ExitButton (0x222131) -> Dispatched NPlay_SN_ExitButton (0x222132) + WaitRoom Scene[3] ('{rname}')!")
