@@ -40,11 +40,13 @@
 - **Como:** `texconv -f DXT5 arte.png` → substituir `Interface/Flash/Logo_I6.dds`.
 - **Referência:** `notes/d187-english-localization-and-startup-cleanup.md`.
 
-### [OPEN] Foundation de skins de personagem/arma
-- **Contexto:** Entender formato `.Model00p` e texturas DDS correspondentes para permitir modding de skins. `Menu_INVEN_CHAR_TEXTURE.dds` (262KB) e `Menu_REMODELING_TEXTURE.dds` (262KB) já identificados no GFX.
-- **Arquivos alvo:** `client-rebirth/Game/Models/*.Model00p`, texturas DDS dos personagens.
-
 ---
+
+## Concluídas (2026-12-01)
+
+### [DONE] Foundation de skins de personagem/arma
+- **Concluído por:** `claude` (2026-12-01 09:12)
+- **Resultado:** Pipeline completo mapeado via GADB. Hierarquia: `Character/PlayerPiece/{faction}/{gender}/` com assets por ItemGroup (2111xxx=Police♂, 2112xxx=Police♀, 2113xxx=Gangster♂, 2114xxx=Gangster♀). Formato `.Mat00` = LTMI com `tDiffuseMap` apontando DDS. Ícones UI já extraídos em `Interface/Flash/Library/inven/Avatar/`. Assets 3D (`.Model00p`+`.Mat00`) ainda em archive — pipeline de extração via `extract_resdt.py` documentado. Nota: `notes/d187-character-skin-modding-foundation.md`.
 
 ## Concluídas (2026-11-30)
 
