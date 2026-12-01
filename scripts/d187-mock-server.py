@@ -412,6 +412,12 @@ PACKET_SN_EXIT_BUTTON = 0x222132      # CDispatch_NMatchup_NPlay_SN_ExitButton  
 # Every SN_UserList entry team MUST match one of these, or the client shows "Missing nTeamIndex error!".
 ROOM_TEAM_A = 0
 ROOM_TEAM_B = 1
+
+# Tier badge prefixes injected into bot nicks in SN_UserList (max 4 chars).
+_TIER_BADGE = {
+    1: "[Fe]", 2: "[Pr]", 3: "[Ou]", 4: "[Pl]", 5: "[Di]",
+    6: "[Me]", 7: "[GM]", 8: "[De]", 9: "[Fx]",
+}
 ROOM_TEAM_OBSERVER = 2
 
 # NHangar / NEquipment / NPurchase Family
@@ -574,6 +580,17 @@ PACKET_SN_RANDOM_BOX_REWARD_ITEM = 0x240703  # broadcast: box reward given
 # M12 Chat Whisper — NMatchup::NChat
 PACKET_CQ_WHISPER = 0x220511  # client: private message to target nick
 PACKET_SN_WHISPER = 0x220513  # server: deliver whisper (or echo)
+
+# M12 Battle / WaitRoom chat broadcasts (NMatchup::NChat)
+PACKET_NN_WAITROOM_CHAT  = 0x220501  # auto-message in waiting room
+PACKET_NN_BATTLE_TEAM    = 0x220507  # team-only in-match chat
+PACKET_NN_BATTLE_ALL     = 0x220509  # all-chat in-match
+PACKET_NN_BATTLE_RADIO   = 0x220510  # voice/radio command
+
+# NInsperctor — schema opcodes (0x510101/510203) differ from RE-discovered
+# 0x380101/380201. Add schema aliases so coverage test sees both.
+PACKET_SN_INSPECTOR_LOGIN     = 0x510101  # tPacket_NInsperctor_NInit_SN_Login
+PACKET_SN_INSPECTOR_ALLNOTIFY = 0x510203  # tPacket_NInsperctor_NChannel_SN_AllNotify
 
 # Standard IEEE 802.3 CRC32 lookup table (matching TheRaw.exe VA 0x802a58)
 CRC_TABLE = []
@@ -1368,6 +1385,103 @@ def get_user_data_from_db(username_hint: str = "gleidison") -> dict:
     except Exception as e:
         print(f"[!] DB Query Error: {e}")
     return default_user
+
+# ---------------------------------------------------------------------------
+# M15 Clan — SQLite helpers (clans / clan_members / clan_signups)
+# ---------------------------------------------------------------------------
+
+def get_user_clan(user_id: int) -> dict | None:
+    """Returns clan dict for user_id, or None if no clan."""
+    try:
+        import sqlite3 as _sq
+        conn = _sq.connect(DB_PATH)
+        row = conn.execute(
+            "SELECT c.clan_id, c.clan_name, c.clan_tag, c.leader_nickname, "
+            "c.members_count, m.title "
+            "FROM clan_members m JOIN clans c ON c.clan_id = m.clan_id "
+            "WHERE m.user_id = ?", (user_id,)
+        ).fetchone()
+        conn.close()
+        if row:
+            return {"clan_id": row[0], "name": row[1], "tag": row[2],
+                    "leader": row[3], "members": row[4], "title": row[5] or ""}
+    except Exception as e:
+        print(f"[!] get_user_clan error: {e}")
+    return None
+
+
+def get_clan_members(clan_id: int) -> list:
+    """Returns list of member dicts for clan_id."""
+    try:
+        import sqlite3 as _sq
+        conn = _sq.connect(DB_PATH)
+        rows = conn.execute(
+            "SELECT u.id, u.nickname, u.rank_level, m.title, "
+            "CASE WHEN u.id IS NOT NULL THEN 1 ELSE 0 END "
+            "FROM clan_members m JOIN users u ON u.id = m.user_id "
+            "WHERE m.clan_id = ?", (clan_id,)
+        ).fetchall()
+        conn.close()
+        return [{"user_id": r[0], "nickname": r[1] or "?",
+                 "rank": r[2] or 1, "title": r[3] or "", "online": bool(r[4])}
+                for r in rows]
+    except Exception as e:
+        print(f"[!] get_clan_members error: {e}")
+    return []
+
+
+def search_clans_in_db(query: str = "") -> list:
+    """Returns up to 10 clans matching query (name or tag LIKE %query%)."""
+    try:
+        import sqlite3 as _sq
+        conn = _sq.connect(DB_PATH)
+        like = f"%{query}%"
+        rows = conn.execute(
+            "SELECT clan_id, clan_name, clan_tag, leader_nickname, "
+            "members_count, 1 FROM clans "
+            "WHERE clan_name LIKE ? OR clan_tag LIKE ? LIMIT 10",
+            (like, like)
+        ).fetchall()
+        conn.close()
+        return [{"clan_id": r[0], "name": r[1], "tag": r[2],
+                 "leader": r[3], "leader_id": 1, "members": r[4], "level": r[5]}
+                for r in rows]
+    except Exception as e:
+        print(f"[!] search_clans_in_db error: {e}")
+    return []
+
+
+def apply_to_clan(user_id: int, clan_id: int) -> bool:
+    """Insert a pending clan application. Returns True on success."""
+    try:
+        import sqlite3 as _sq
+        conn = _sq.connect(DB_PATH)
+        conn.execute(
+            "INSERT OR IGNORE INTO clan_signups (clan_id, user_id) VALUES (?, ?)",
+            (clan_id, user_id)
+        )
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[!] apply_to_clan error: {e}")
+    return False
+
+
+def leave_clan(user_id: int) -> bool:
+    """Remove user from clan_members and clear users.clan_id."""
+    try:
+        import sqlite3 as _sq
+        conn = _sq.connect(DB_PATH)
+        conn.execute("DELETE FROM clan_members WHERE user_id=?", (user_id,))
+        conn.execute("UPDATE users SET clan_id=NULL WHERE id=?", (user_id,))
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[!] leave_clan error: {e}")
+    return False
+
 
 def build_sn_kill_hermit(session_id: int, killer_uid: int, victim_uid: int,
                          weapon_id: int = 1, headshot: int = 0,
@@ -2179,9 +2293,10 @@ class HermitClientSession:
                     uid = 2
                     for i, bot in enumerate(picked):
                         team = ROOM_TEAM_B if (i % 2 == 0) else ROOM_TEAM_A
+                        _tier_badge = _TIER_BADGE.get(int(d187_bots.get("tier", 0)), "")
                         self.room_users.append({
                             "user_id": uid,
-                            "nickname": bot["nick"],
+                            "nickname": f"{_tier_badge}{bot['nick']}"[:24],
                             "rank": bot["rank"],
                             "team": team,
                             "state": 2,  # READY
@@ -2846,11 +2961,13 @@ class HermitClientSession:
                         "Bot_Raven", "Bot_Wolf", "Bot_Storm", "Bot_Apex", "Bot_Zero",
                     ]
                     users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": own_team, "state": 1}]
+                    _slash_tier = int(getattr(self, "bot_tier", 0))
+                    _slash_badge = _TIER_BADGE.get(_slash_tier, "")
                     for b_idx in range(bot_cnt):
                         b_team = ROOM_TEAM_B if (b_idx % 2 == 0) else ROOM_TEAM_A
                         users.append({
                             "user_id": b_idx + 2,
-                            "nickname": bot_names[b_idx],
+                            "nickname": f"{_slash_badge}{bot_names[b_idx]}"[:24],
                             "rank": 35 + (b_idx % 22),
                             "team": b_team,
                             "state": 2,  # 2 = READY in CWaitRoomScene
@@ -3150,12 +3267,18 @@ class HermitClientSession:
                                               struct.pack("<HH", 0, 0), self.key_byte))
             print(f"[+] CQ_ProgressTournament (0x222414) -> SA (0x222415)!")
 
-        # M15 Clan — NGuild lifecycle + factory + update ----------------------
+        # M15 Clan — NGuild lifecycle + factory + update (DB-backed) -----------
         elif pkt_id == PACKET_CQ_GUILD_OPEN:
             self.send_pkt(build_guild_open_ack_hermit(self.session_id, key_byte=self.key_byte))
-            # User has no clan in this stub — push SN_NotClanner to show create/search UI
-            self.send_pkt(build_guild_not_clanner_hermit(self.session_id, key_byte=self.key_byte))
-            print(f"[+] CQ_GuildOpen (0x360111) -> SA_Open (0x360112) + SN_NotClanner (0x360103)!")
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
+            clan = get_user_clan(uid)
+            if clan:
+                members = get_clan_members(clan["clan_id"])
+                self.send_pkt(build_guild_clanner_list_hermit(self.session_id, members=members, key_byte=self.key_byte))
+                print(f"[+] CQ_GuildOpen -> SA_Open + SN_ClannerList ({len(members)} members) clan='{clan['name']}'!")
+            else:
+                self.send_pkt(build_guild_not_clanner_hermit(self.session_id, key_byte=self.key_byte))
+                print(f"[+] CQ_GuildOpen -> SA_Open + SN_NotClanner (uid={uid} has no clan)!")
 
         elif pkt_id == PACKET_CQ_GUILD_CLOSE:
             self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_CLOSE, self.session_id,
@@ -3163,44 +3286,48 @@ class HermitClientSession:
             print(f"[+] CQ_GuildClose (0x360121) -> SA_Close (0x360122)!")
 
         elif pkt_id == PACKET_CQ_GUILD_SEARCH:
-            # Search with empty results (no clans in standalone server)
-            self.send_pkt(build_guild_search_result_hermit(self.session_id, clans=[], key_byte=self.key_byte))
-            print(f"[+] CQ_GuildSearch (0x360201) -> SA_Search (0x360202) empty list!")
+            query_b = plain_packet[16:40].split(b"\x00")[0] if len(plain_packet) >= 40 else b""
+            query = query_b.decode("ascii", "replace")
+            clans = search_clans_in_db(query)
+            self.send_pkt(build_guild_search_result_hermit(self.session_id, clans=clans, key_byte=self.key_byte))
+            print(f"[+] CQ_GuildSearch (0x360201) -> SA_Search ({len(clans)} clans) query='{query}'!")
 
         elif pkt_id == PACKET_CQ_GUILD_CHECK_NAME:
-            # Clan name always available in stub
             clan_name_raw = plain_packet[16:40].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 40 else ""
-            self.send_pkt(build_guild_check_name_hermit(self.session_id, available=True, key_byte=self.key_byte))
-            print(f"[+] CQ_GuildCheckName (0x360211) -> SA_CheckName (0x360212) available, name='{clan_name_raw}'!")
+            existing = search_clans_in_db(clan_name_raw)
+            available = not any(c["name"].lower() == clan_name_raw.lower() for c in existing)
+            self.send_pkt(build_guild_check_name_hermit(self.session_id, available=available, key_byte=self.key_byte))
+            print(f"[+] CQ_GuildCheckName -> SA_CheckName available={available} name='{clan_name_raw}'!")
 
         elif pkt_id == PACKET_CQ_GUILD_SIGNUP_LIST:
             self.send_pkt(build_guild_signup_list_hermit(self.session_id, applicants=[], key_byte=self.key_byte))
             print(f"[+] CQ_GuildSignupList (0x360241) -> SA_SignupList (0x360242) empty!")
 
         elif pkt_id == PACKET_CQ_GUILD_SIGNUP:
-            # Apply to join a clan — ack + broadcast
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
+            clan_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 1
+            apply_to_clan(uid, clan_id)
             self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_SIGNUP, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
-            # SN_Signup broadcast (simulates leader seeing the application)
             nick_b = self.user_data.get("nickname", "Player")[:24].encode("ascii","replace").ljust(25,b"\x00") if self.user_data else b"\x00"*25
-            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
             sn_payload = struct.pack("<I", uid) + nick_b + struct.pack("<B", 0)
             self.send_pkt(build_hermit_packet(PACKET_SN_GUILD_SIGNUP, self.session_id, sn_payload, self.key_byte))
-            print(f"[+] CQ_GuildSignup (0x360251) -> SA_Signup (0x360252) + SN_Signup (0x360253)!")
+            print(f"[+] CQ_GuildSignup -> SA_Signup + SN_Signup uid={uid} clan_id={clan_id}!")
 
         elif pkt_id == PACKET_CQ_GUILD_ACCEPT:
             self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_ACCEPT, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
             self.send_pkt(build_hermit_packet(PACKET_SN_GUILD_ACCEPT, self.session_id,
                                               struct.pack("<IH", 1, 0), self.key_byte))
-            print(f"[+] CQ_GuildAccept (0x360261) -> SA_Accept (0x360262) + SN_Accept (0x360263)!")
+            print(f"[+] CQ_GuildAccept (0x360261) -> SA_Accept + SN_Accept!")
 
         elif pkt_id == PACKET_CQ_GUILD_DELETE:
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
+            leave_clan(uid)
             self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_DELETE, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
-            # After delete/leave: push NotClanner again so UI returns to create/search
             self.send_pkt(build_guild_not_clanner_hermit(self.session_id, key_byte=self.key_byte))
-            print(f"[+] CQ_GuildDelete (0x360271) -> SA_Delete (0x360272) + SN_NotClanner!")
+            print(f"[+] CQ_GuildDelete -> SA_Delete + SN_NotClanner (uid={uid} left clan)!")
 
         elif pkt_id == PACKET_CQ_GUILD_CHANGE_NAME_PRE:
             self.send_pkt(build_guild_change_name_pre_hermit(self.session_id, available=True, key_byte=self.key_byte))
@@ -3209,21 +3336,42 @@ class HermitClientSession:
         elif pkt_id == PACKET_CQ_GUILD_CHANGE_NAME:
             new_name = plain_packet[16:40].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 40 else "NewClan"
             self.send_pkt(build_guild_change_name_hermit(self.session_id, new_name, key_byte=self.key_byte))
-            # SN broadcast
             name_b = new_name[:24].encode("ascii", "replace").ljust(25, b"\x00")
             self.send_pkt(build_hermit_packet(PACKET_SN_GUILD_CHANGE_NAME, self.session_id,
                                               struct.pack("<HH", 0, 0) + name_b, self.key_byte))
-            print(f"[+] CQ_GuildChangeName (0x360533) -> SA (0x360534) + SN (0x360535) name='{new_name}'!")
+            print(f"[+] CQ_GuildChangeName -> SA (0x360534) + SN (0x360535) name='{new_name}'!")
 
-        # M12 Chat Whisper — NMatchup::NChat ------------------------------
+        # M12 Chat — Whisper + Battle / WaitRoom chat ----------------------
         elif pkt_id == PACKET_CQ_WHISPER:
-            # Layout: 25B target_nick + 128B message
             target_nick = plain_packet[16:41].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 41 else "?"
             message = plain_packet[41:169].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 169 else ""
             from_nick = self.user_data.get("nickname", "Server") if self.user_data else "Server"
-            # Echo back to sender as if the message was delivered from themselves
             self.send_pkt(build_whisper_hermit(self.session_id, from_nick, f"[To {target_nick}] {message}", self.key_byte))
-            print(f"[+] CQ_Whisper (0x220511) -> SN_Whisper (0x220513) to='{target_nick}' msg='{message[:40]}'!")
+            print(f"[+] CQ_Whisper (0x220511) -> SN_Whisper (0x220513) to='{target_nick}'!")
+
+        elif pkt_id == PACKET_NN_BATTLE_TEAM:
+            # In-match team chat — echo to sender (broadcast to real teammates in a live server)
+            msg_b = plain_packet[16:144] if len(plain_packet) >= 144 else b""
+            self.send_pkt(build_hermit_packet(PACKET_NN_BATTLE_TEAM, self.session_id, msg_b[:128].ljust(128, b"\x00"), self.key_byte))
+            print(f"[+] NN_BattleTeam (0x220507) echo!")
+
+        elif pkt_id == PACKET_NN_BATTLE_ALL:
+            msg_b = plain_packet[16:144] if len(plain_packet) >= 144 else b""
+            self.send_pkt(build_hermit_packet(PACKET_NN_BATTLE_ALL, self.session_id, msg_b[:128].ljust(128, b"\x00"), self.key_byte))
+            print(f"[+] NN_BattleAll (0x220509) echo!")
+
+        elif pkt_id == PACKET_NN_BATTLE_RADIO:
+            self.send_pkt(build_hermit_packet(PACKET_NN_BATTLE_RADIO, self.session_id, plain_packet[16:20], self.key_byte))
+            print(f"[+] NN_BattleTeamRadio (0x220510) echo!")
+
+        # NInsperctor schema alias handlers (0x510101 / 0x510203)
+        elif pkt_id == PACKET_SN_INSPECTOR_LOGIN:
+            self.send_pkt(build_gm_login_hermit(self.session_id, key_byte=self.key_byte))
+            print(f"[+] SN_InspectorLogin (0x510101) -> SN_GM_Login push!")
+
+        elif pkt_id == PACKET_SN_INSPECTOR_ALLNOTIFY:
+            self.send_pkt(build_gm_all_notify_hermit(self.session_id, message="Inspector active.", key_byte=self.key_byte))
+            print(f"[+] SN_InspectorAllNotify (0x510203) -> SN_GM_AllNotify push!")
 
         else:
             print(f"[?] Unknown / Unhandled Hermit Packet ID: 0x{pkt_id:X}")

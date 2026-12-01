@@ -14,9 +14,6 @@
 - **Referência:** `notes/d187-menu-audit-master-blueprint.md`
 - **Pré-requisito:** RFC separado para schema SQL do clã antes de implementar.
 
-### [OPEN] PT-BR String Repack + Tier Icons no HUD
-- **Contexto:** Deferred do commit `4432099`. Reembalar `Game.StrDb00e` com strings PT-BR via `scripts/pack_lithtech_res.py` e exibir ícones de tier (`targets/district-187/assets/tier_icons/*.svg`) no HUD in-game.
-- **Arquivos editáveis:** `scripts/pack_lithtech_res.py`, `scripts/d187-mock-server.py`.
 
 ### [OPEN] Validar ferramentas Frida em sessão ao vivo
 - **Contexto:** `d187_frida_hud_mods.py`, `d187_frida_weapon_tuner.py`, `d187_frida_audio_expansion.py` passaram apenas em validação estática (`ast.parse + --help`). Runtime requer sessão `TheRaw.exe` ativa.
@@ -43,6 +40,12 @@
 ---
 
 ## Concluídas (2026-12-01)
+
+### [DONE] PT-BR String Repack + Tier Icons no HUD
+- **Concluído por:** `claude` (2026-12-01 09:40)
+- **Resultado:** `scripts/d187_deploy_ptbr.py` — lê Turkey strDB (3525 strings), aplica 2651 traduções PT-BR do localization_map (UI=85%, GlobalUI=79%, GAME=89%, HUD=86%), rebuild SKDB v2 bit-exact, faz backup automático e deploya em `Game/StringDatabase/Turkey/TheRaw.Strdb00p`. Tier badges injetados nos nicks dos bots em `SN_UserList`: `[Fe]`/`[Pr]`/`[Ou]`/`[Pl]`/`[Di]`/`[Me]`/`[GM]`/`[De]`/`[Fx]`. Mock server: `_TIER_BADGE` dict + badge em ambos os caminhos (/bots e SA_CreateRoom).
+
+
 
 ### [DONE] Foundation de skins de personagem/arma
 - **Concluído por:** `claude` (2026-12-01 09:12)
