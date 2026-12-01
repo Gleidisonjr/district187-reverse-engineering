@@ -3,7 +3,7 @@
 > Atualizado por qualquer agente ao mover tarefas de estado.  
 > Formato: `[OPEN]` → `[DOING:agente]` → `[DONE]`
 >
-> **Última sincronização:** 2026-12-01 (baseado no git log até `a2c4589`)
+> **Última sincronização:** 2026-12-01 01:00 (git `2156b0e`)
 
 ---
 
@@ -25,6 +25,24 @@
 ### [OPEN] Primeira captura ao vivo no servidor S2 Rebirth oficial
 - **Contexto:** Pipeline `d187_live_capture.bat` + `d187_decrypt_pcap.py` pronto. Precisa de sessão real em `179.61.147.154:13000` para capturar opcodes zero-handler (NGuild 66, NMessanger 23, NMailBox 17, NTournament 15).
 - **Referência:** `notes/d187-live-capture-and-hermit-decryption-pipeline.md`.
+
+### [OPEN] UDP World-Entry — Frida diagnóstico CMissionMgr
+- **Contexto:** `SN_HostConnect` payload confirmado correto. TheRaw.exe não abre UDP para 127.0.0.1:27888 pós-F5. Ferramenta pronta: `scripts/d187_frida_udp_probe.py` (commit `2156b0e`). Requer `TheRaw.exe` ativo + Frida attach.
+- **Hipóteses (prioridade):** (1) `CMissionMgr::CheckConnectionResult` retornando erro, (2) LTGUID mismatch, (3) race condition LoadWorld, (4) Firewall UDP loopback.
+- **Arquivos:** `scripts/d187_frida_udp_probe.py`, `notes/d187-sn-hostconnect-payload-format-fix.md`.
+
+### [OPEN] UI em inglês — validar no jogo ao vivo
+- **Contexto:** `StringDatabase/TheRaw.Strdb00p` substituído por versão English (commit não rastreável — client-rebirth/ gitignored). `GlobalUI_strGameLobby=Game Lobby` + `GlobalUI_strWattingRoom=Waiting Room` confirmados no source. Precisa de sessão visual para confirmar que o switch funcionou.
+- **Referência:** `notes/d187-english-localization-and-startup-cleanup.md`.
+
+### [OPEN] Arte customizada no login screen
+- **Contexto:** Logos de startup substituídos por DDS transparentes (startup agora mostra tela preta limpa). `Logo_I6.dds` (1024×1024 DXT5) é o canvas do fundo de login — substituir por arte personalizada.
+- **Como:** `texconv -f DXT5 arte.png` → substituir `Interface/Flash/Logo_I6.dds`.
+- **Referência:** `notes/d187-english-localization-and-startup-cleanup.md`.
+
+### [OPEN] Foundation de skins de personagem/arma
+- **Contexto:** Entender formato `.Model00p` e texturas DDS correspondentes para permitir modding de skins. `Menu_INVEN_CHAR_TEXTURE.dds` (262KB) e `Menu_REMODELING_TEXTURE.dds` (262KB) já identificados no GFX.
+- **Arquivos alvo:** `client-rebirth/Game/Models/*.Model00p`, texturas DDS dos personagens.
 
 ---
 
