@@ -49,8 +49,8 @@ TARGET_PROC = "TheRaw.exe"
 # Fonte: notas RE + d187_frida_udp_probe.py + audio notes
 # ---------------------------------------------------------------------------
 RVA = {
-    "StartGameAsClient":    0x242D0,   # → CMissionMgr::StartGameAsClient
-    "CheckConnectionResult":0x24920,   # → polling loop pós-F5 (hipótese 1)
+    "StartGameAsClient":    0x27DF0,   # → CMissionMgr::StartGameAsClient (confirmed: CALL @ 0x10138FA1)
+    "CheckConnectionResult":0x24920,   # → polling loop pós-F5 (unverified, hook disabled)
     "PlaySoundEvent":       0x19CB0,   # → CSoundEventEnv::PlaySoundEvent (audio)
     "CHUDCrosshair_Render": 0x1EC00,   # → CHUDCrosshair::Render (HUD mods)
     "GetWeaponData":        0x118BA0,  # → CWeaponDB::GetWeaponData (weapon tuner)
@@ -106,12 +106,27 @@ if (!gc) {
     emit({t: Date.now(), evt:'module_found', module:'GameClient.dll',
           base: base.toString(16), size: gc.size});
 
-    // NOTE: StartGameAsClient (RVA.StartGameAsClient) and CheckConnectionResult
-    // (RVA.CheckConnectionResult) are NOT hooked here — their RVAs are unverified
-    // and caused ACCESS_VIOLATION crashes (trampoline patching wrong code).
-    // Re-enable only after confirming the exact addresses via disassembly.
-    emit({t: Date.now(), evt:'hook_info',
-          msg:'StartGameAsClient + CheckConnectionResult hooks DISABLED (RVAs unverified)'});
+    // Hook: CMissionMgr::StartGameAsClient
+    // Called when client receives SN_HostConnect — initiates UDP connection to game server.
+    // RVA 0x27DF0 confirmed via CALL @ 0x10138FA1 inside the SN_HostConnect handler (0x10138EE0).
+    try {
+        Interceptor.attach(base.add(RVA.StartGameAsClient), {
+            onEnter: function(args) {
+                var addr = '';
+                try { addr = args[0].readCString(); } catch(e) {}
+                emit({t: Date.now(), evt:'StartGameAsClient_enter', addr: addr,
+                      raw: args[0].toString()});
+            },
+            onLeave: function(rv) {
+                emit({t: Date.now(), evt:'StartGameAsClient_ret', retval: rv.toInt32(),
+                      ok: rv.toInt32() === 1});
+            }
+        });
+    } catch(e) {
+        emit({t: Date.now(), evt:'hook_warn', hook:'StartGameAsClient',
+              rva: hex(RVA.StartGameAsClient), err: e.message});
+    }
+    // NOTE: CheckConnectionResult RVA 0x24920 unverified — keep disabled to avoid crash.
 
     // Hook: PlaySoundEvent — valida d187_frida_audio_expansion
     var _audioCount = 0;
