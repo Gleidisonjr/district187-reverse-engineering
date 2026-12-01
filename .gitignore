@@ -79,3 +79,12 @@ targets/*/swf_work/*_dump/
 targets/*/live_capture/
 # Rebuilt SWF artifact (regenerable from swf_work/menu_as2_patch_only/)
 targets/*/swf_work/Menu_patched.gfx
+
+# QA / test tooling caches (Agent A - Foundation)
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+.mypy_cache/
+.ruff_cache/
+coverage.xml
