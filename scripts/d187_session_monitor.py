@@ -109,61 +109,73 @@ if (!gc) {
     // Hook: CMissionMgr::StartGameAsClient
     // Disparado quando o cliente recebe SN_HostConnect e tenta conectar ao UDP server.
     // Diagnóstico primário do bug de world-entry.
-    Interceptor.attach(base.add(RVA.StartGameAsClient), {
-        onEnter: function(args) {
-            this.addr = readLitCStr(args[0]);
-            this.raw  = args[0].toString(16);
-            emit({t: Date.now(), evt:'StartGameAsClient_enter',
-                  addr_string: this.addr, raw_ptr: this.raw,
-                  unk1: args[1].toInt32(), unk2: args[2].toInt32()});
-        },
-        onLeave: function(rv) {
-            var r = rv.toInt32();
-            emit({t: Date.now(), evt:'StartGameAsClient_ret', retval: r,
-                  ok: r === 1,
-                  meaning: r === 1 ? 'async connect iniciado' : 'FAIL — Connect Error popup esperado'});
-        }
-    });
+    try {
+        Interceptor.attach(base.add(RVA.StartGameAsClient), {
+            onEnter: function(args) {
+                this.addr = readLitCStr(args[0]);
+                this.raw  = args[0].toString(16);
+                emit({t: Date.now(), evt:'StartGameAsClient_enter',
+                      addr_string: this.addr, raw_ptr: this.raw,
+                      unk1: args[1].toInt32(), unk2: args[2].toInt32()});
+            },
+            onLeave: function(rv) {
+                var r = rv.toInt32();
+                emit({t: Date.now(), evt:'StartGameAsClient_ret', retval: r,
+                      ok: r === 1,
+                      meaning: r === 1 ? 'async connect iniciado' : 'FAIL'});
+            }
+        });
+    } catch(e) {
+        emit({t: Date.now(), evt:'hook_warn', hook:'StartGameAsClient', rva: hex(RVA.StartGameAsClient), err: e.message});
+    }
 
     // Hook: CMissionMgr::CheckConnectionResult
     // Polling loop pós-F5. Retorna estado da conexão UDP.
     // Valores LithTech: 0=Connecting, 4=Connected, 5=Disconnected,
     //                   6=LT_ESCABORT(GUID mismatch/timeout), 7=addr_failed
     var _ccCount = 0, _ccLast = -9999;
-    Interceptor.attach(base.add(RVA.CheckConnectionResult), {
-        onEnter: function(args) { _ccCount++; this.t0 = Date.now(); },
-        onLeave: function(rv) {
-            var r = rv.toInt32();
-            if (_ccCount <= 5 || r !== _ccLast || _ccCount % 90 === 0) {
-                var m = { 0:'Connecting', 4:'Connected_OK', 5:'Disconnected',
-                          6:'LT_ESCABORT(GUID_mismatch_or_timeout)',
-                          7:'eConnectAddress_Failed', 0x59:'LT_ESCABORT_0x59' };
-                emit({t: Date.now(), evt:'CheckConnectionResult',
-                      retval: r, retval_hex: hex(r),
-                      meaning: m[r] || 'unknown_' + hex(r),
-                      call_n: _ccCount, elapsed_ms: Date.now() - this.t0});
-                _ccLast = r;
+    try {
+        Interceptor.attach(base.add(RVA.CheckConnectionResult), {
+            onEnter: function(args) { _ccCount++; this.t0 = Date.now(); },
+            onLeave: function(rv) {
+                var r = rv.toInt32();
+                if (_ccCount <= 5 || r !== _ccLast || _ccCount % 90 === 0) {
+                    var m = { 0:'Connecting', 4:'Connected_OK', 5:'Disconnected',
+                              6:'LT_ESCABORT(GUID_mismatch_or_timeout)',
+                              7:'eConnectAddress_Failed', 0x59:'LT_ESCABORT_0x59' };
+                    emit({t: Date.now(), evt:'CheckConnectionResult',
+                          retval: r, retval_hex: hex(r),
+                          meaning: m[r] || 'unknown_' + hex(r),
+                          call_n: _ccCount, elapsed_ms: Date.now() - this.t0});
+                    _ccLast = r;
+                }
             }
-        }
-    });
+        });
+    } catch(e) {
+        emit({t: Date.now(), evt:'hook_warn', hook:'CheckConnectionResult', rva: hex(RVA.CheckConnectionResult), err: e.message});
+    }
 
     // Hook: PlaySoundEvent — valida d187_frida_audio_expansion
     var _audioCount = 0;
-    Interceptor.attach(base.add(RVA.PlaySoundEvent), {
-        onEnter: function(args) {
-            if (_audioCount < 20 || _audioCount % 50 === 0) {
-                emit({t: Date.now(), evt:'PlaySoundEvent',
-                      call_n: _audioCount,
-                      arg0: args[0].toString(16)});
+    try {
+        Interceptor.attach(base.add(RVA.PlaySoundEvent), {
+            onEnter: function(args) {
+                if (_audioCount < 20 || _audioCount % 50 === 0) {
+                    emit({t: Date.now(), evt:'PlaySoundEvent',
+                          call_n: _audioCount,
+                          arg0: args[0].toString(16)});
+                }
+                _audioCount++;
+            },
+            onLeave: function(rv) {
+                if (_audioCount <= 3)
+                    emit({t: Date.now(), evt:'PlaySoundEvent_ret', retval: rv.toInt32(),
+                          ok: rv.toInt32() === 0, meaning: rv.toInt32() === 0 ? 'FMOD_OK' : 'FMOD_ERR_'+rv.toInt32()});
             }
-            _audioCount++;
-        },
-        onLeave: function(rv) {
-            if (_audioCount <= 3)
-                emit({t: Date.now(), evt:'PlaySoundEvent_ret', retval: rv.toInt32(),
-                      ok: rv.toInt32() === 0, meaning: rv.toInt32() === 0 ? 'FMOD_OK' : 'FMOD_ERR_'+rv.toInt32()});
-        }
-    });
+        });
+    } catch(e) {
+        emit({t: Date.now(), evt:'hook_warn', hook:'PlaySoundEvent', rva: hex(RVA.PlaySoundEvent), err: e.message});
+    }
 
     // Hook: CHUDCrosshair::Render — valida d187_frida_hud_mods
     var _hudCount = 0;
@@ -491,7 +503,7 @@ class FridaMonitor:
             return False
         try:
             self._session = self._frida.attach(pid)
-            js_code = _JS_TEMPLATE % {"rva_json": json.dumps(RVA)}
+            js_code = _JS_TEMPLATE.replace("%(rva_json)s", json.dumps(RVA))
             self._script = self._session.create_script(js_code)
             self._script.on("message", self._on_message)
             self._script.load()
