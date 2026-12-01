@@ -211,7 +211,15 @@ if (!gc) {
 // ---- ws2_32.dll hooks — detecção de socket UDP (hipótese 4) ----------------
 var TARGET_PORT = 27888;
 
-var sendtoPtr = Module.findExportByName('ws2_32.dll', 'sendto');
+var _ws2 = Process.findModuleByName('ws2_32.dll');
+var sendtoPtr  = _ws2 ? _ws2.findExportByName('sendto')  : null;
+var bindPtr    = _ws2 ? _ws2.findExportByName('bind')    : null;
+var connectPtr = _ws2 ? _ws2.findExportByName('connect') : null;
+
+if (!_ws2) {
+    emit({t: Date.now(), evt:'hook_warn', hook:'ws2_32.dll', err:'module not loaded yet'});
+}
+
 if (sendtoPtr) {
     Interceptor.attach(sendtoPtr, {
         onEnter: function(args) {
@@ -224,7 +232,6 @@ if (sendtoPtr) {
     });
 }
 
-var bindPtr = Module.findExportByName('ws2_32.dll', 'bind');
 if (bindPtr) {
     Interceptor.attach(bindPtr, {
         onEnter: function(args) {
@@ -238,7 +245,6 @@ if (bindPtr) {
     });
 }
 
-var connectPtr = Module.findExportByName('ws2_32.dll', 'connect');
 if (connectPtr) {
     Interceptor.attach(connectPtr, {
         onEnter: function(args) {
