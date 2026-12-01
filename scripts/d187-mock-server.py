@@ -450,6 +450,8 @@ PACKET_SN_GAME_FINAL_RESULT = 0x222221  # CDispatch_NMatchup_NResult_SN_GameFina
 PACKET_SN_USER_LEVEL_UP = 0x220411  # CDispatch_TCP_Result_SN_UserLevelUp @ 0x1011AE80
 
 # NHosting / NBattle Family
+PACKET_CQ_CAN_HOST_SYN  = 0x420201  # NHosting_NHost_CanHostSyn (client→server)
+PACKET_SA_CAN_HOST_SYN  = 0x420202  # SA_CanHostSyn (server→client)
 PACKET_SN_HOST_CONNECT = 0x420303
 PACKET_SN_BATTLE_START = 0x420310
 
@@ -591,6 +593,43 @@ PACKET_NN_BATTLE_RADIO   = 0x220510  # voice/radio command
 # 0x380101/380201. Add schema aliases so coverage test sees both.
 PACKET_SN_INSPECTOR_LOGIN     = 0x510101  # tPacket_NInsperctor_NInit_SN_Login
 PACKET_SN_INSPECTOR_ALLNOTIFY = 0x510203  # tPacket_NInsperctor_NChannel_SN_AllNotify
+
+# NAccount extra login variant
+PACKET_CQ_MENA_LOGIN            = 0x110151  # CQ_MenaLogin (MENA region)
+# NLaunch CreateUser scene
+PACKET_CQ_CREATE_USER_SCENE     = 0x210201  # tPacket_NLaunch_NCreate_CQ_CreateUser
+# NMatchup lobby/room remaining
+PACKET_CQ_SEARCH_USER           = 0x220121  # CQ_SearchUser
+PACKET_CQ_VIEW_DETAIL_INFO      = 0x220151  # CQ_ViewDetailInfo
+PACKET_CQ_CHANGE_PASSWORD       = 0x22021B  # CQ_ChangePassword
+PACKET_CQ_COMPULSION_AWAY       = 0x220237  # CQ_CompulsionAway (force-kick from room)
+PACKET_SA_COMPULSION_AWAY       = 0x220238
+PACKET_CQ_CHANGE_WEAPON         = 0x222141  # CQ_ChangeWeapon (in-game weapon slot switch)
+PACKET_SA_CHANGE_WEAPON         = 0x222142
+PACKET_CQ_ITEM_USE_IN_GAME      = 0x222151  # CQ_ItemUse (consumable during battle)
+PACKET_SA_ITEM_USE_IN_GAME      = 0x222152
+PACKET_CQ_DETAIL_VIEW           = 0x223121  # CQ_DetailView (QuickMatch detail)
+PACKET_SA_DETAIL_VIEW           = 0x223122
+# NHangar remaining
+PACKET_CQ_DELETE_ITEM           = 0x240123  # CQ_DeleteItem (from inventory)
+PACKET_SA_DELETE_ITEM           = 0x240124
+PACKET_CQ_ITEM_SEND             = 0x240511  # CQ_Send (gift item to friend)
+PACKET_SA_ITEM_SEND             = 0x240512
+PACKET_CQ_MAIN_SKIN_USE         = 0x240801  # CQ_MainSkinUse (equip avatar skin)
+PACKET_SA_MAIN_SKIN_USE         = 0x240802
+# NGuild remaining
+PACKET_CQ_KICK_CLANNER          = 0x360421  # CQ_Delete (kick member)
+PACKET_SA_KICK_CLANNER          = 0x360422
+PACKET_SN_KICK_CLANNER          = 0x360424
+PACKET_CQ_CHANGE_CLAN_MARK_PRE  = 0x360521  # CQ_ChangeClanMarkPreCheck
+PACKET_SA_CHANGE_CLAN_MARK_PRE  = 0x360522
+PACKET_CQ_CHANGE_CLAN_MARK      = 0x360523  # CQ_ChangeClanMark
+PACKET_SA_CHANGE_CLAN_MARK      = 0x360524
+PACKET_SN_CHANGE_CLAN_MARK      = 0x360525
+PACKET_CQ_CLAN_TOGETHER         = 0x360921  # CQ_Together (clan meet-up)
+PACKET_SA_CLAN_TOGETHER         = 0x360922
+# NMessanger
+PACKET_CQ_MSG_DELETE            = 0x320208  # CQ_Delete (delete friend message)
 
 # Standard IEEE 802.3 CRC32 lookup table (matching TheRaw.exe VA 0x802a58)
 CRC_TABLE = []
@@ -2079,14 +2118,17 @@ class HermitClientSession:
             print(f"[+] Dispatched Apex Heartbeat Pong 0x5A0102 ({len(resp)} bytes)")
 
         # 5. CQ_JoyGameLogin (0x110111) / CQ_Login (0x110101) / CQ_NetmarbleLogin (0x110121)
-        elif pkt_id in (PACKET_CQ_JOYGAME_LOGIN, PACKET_CQ_LOGIN, PACKET_CQ_NETMARBLE_LOGIN):
+        elif pkt_id in (PACKET_CQ_JOYGAME_LOGIN, PACKET_CQ_LOGIN, PACKET_CQ_NETMARBLE_LOGIN, PACKET_CQ_MENA_LOGIN):
             if pkt_id == PACKET_CQ_JOYGAME_LOGIN:
                 login_type = "CQ_JoyGameLogin"
                 resp_pkt_id = PACKET_SA_JOYGAME_LOGIN
             elif pkt_id == PACKET_CQ_NETMARBLE_LOGIN:
                 login_type = "CQ_NetmarbleLogin"
                 resp_pkt_id = PACKET_SA_NETMARBLE_LOGIN
-            else:
+            elif pkt_id == PACKET_CQ_MENA_LOGIN:
+                login_type = "CQ_MenaLogin"
+                resp_pkt_id = PACKET_SA_LOGIN
+            elif pkt_id == PACKET_CQ_LOGIN:
                 login_type = "CQ_Login"
                 resp_pkt_id = PACKET_SA_LOGIN
             
@@ -2424,7 +2466,7 @@ class HermitClientSession:
             cur_team = self.room_users[0].get("team", ROOM_TEAM_A) if self.room_users else ROOM_TEAM_A
             if pkt_id == PACKET_CQ_TEAM_SWAP:
                 new_team = ROOM_TEAM_B if cur_team == ROOM_TEAM_A else ROOM_TEAM_A
-            else:
+            elif pkt_id == PACKET_CQ_CHANGE_TEAM:
                 new_team = struct.unpack_from("<H", plain_packet, 16)[0] if len(plain_packet) >= 18 else ROOM_TEAM_B
                 if new_team not in (ROOM_TEAM_A, ROOM_TEAM_B, ROOM_TEAM_OBSERVER):
                     new_team = ROOM_TEAM_B
@@ -2662,7 +2704,10 @@ class HermitClientSession:
         # 8e. CQ_UseItem (0x240125) / CQ_ActiveItem (0x240121) -> SA_UseItem (0x240126) / SA_ActiveItem (0x240122)
         elif pkt_id in (PACKET_CQ_USE_ITEM, PACKET_CQ_ACTIVE_ITEM):
             item_uid = plain_packet[16:24].ljust(8, b"\x00")
-            resp_op = PACKET_SA_USE_ITEM if pkt_id == PACKET_CQ_USE_ITEM else PACKET_SA_ACTIVE_ITEM
+            if pkt_id == PACKET_CQ_ACTIVE_ITEM:
+                resp_op = PACKET_SA_ACTIVE_ITEM
+            else:  # pkt_id == PACKET_CQ_USE_ITEM
+                resp_op = PACKET_SA_USE_ITEM
             payload = struct.pack("<HI", 0, 0) + item_uid + struct.pack("<I", 1)
             self.send_pkt(build_hermit_packet(resp_op, self.session_id, payload, self.key_byte))
             print(f"[+] Equip/Use Item (0x{pkt_id:X}) -> Dispatched 0x{resp_op:X}!")
@@ -3223,7 +3268,7 @@ class HermitClientSession:
             print(f"[+] CQ_SelectGamble (0x240906) -> SA_SelectGamble (0x240907, gamble_id={gamble_id})!")
 
         elif pkt_id in (PACKET_CQ_USE_POINT_LUCKY, PACKET_CQ_USE_CASH_LUCKY):
-            is_cash = (pkt_id == PACKET_CQ_USE_CASH_LUCKY)
+            is_cash = pkt_id == PACKET_CQ_USE_CASH_LUCKY or not (pkt_id == PACKET_CQ_USE_POINT_LUCKY)
             import random
             won_item = random.choice(_LUCKY_POOL)
             nick = self.user_data.get("nickname", "Player") if self.user_data else "Player"
@@ -3363,6 +3408,112 @@ class HermitClientSession:
         elif pkt_id == PACKET_NN_BATTLE_RADIO:
             self.send_pkt(build_hermit_packet(PACKET_NN_BATTLE_RADIO, self.session_id, plain_packet[16:20], self.key_byte))
             print(f"[+] NN_BattleTeamRadio (0x220510) echo!")
+
+        # NHosting — CanHostSyn (client requests permission to host a session)
+        elif pkt_id == PACKET_CQ_CAN_HOST_SYN:
+            self.send_pkt(build_hermit_packet(PACKET_SA_CAN_HOST_SYN, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_CanHostSyn (0x420201) -> SA_CanHostSyn (0x420202) err=0!")
+
+        # NLaunch — CreateUser scene (0x210201)
+        elif pkt_id == PACKET_CQ_CREATE_USER_SCENE:
+            self.send_pkt(build_hermit_packet(0x210202, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_CreateUser scene (0x210201) -> SA_CreateUser (0x210202)!")
+
+        # NMatchup lobby/room remaining handlers
+        elif pkt_id == PACKET_CQ_SEARCH_USER:
+            query = plain_packet[16:40].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 40 else ""
+            self.send_pkt(build_hermit_packet(0x220122, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_SearchUser (0x220121) -> SA_SearchUser (0x220122) query='{query}'!")
+
+        elif pkt_id == PACKET_CQ_VIEW_DETAIL_INFO:
+            target_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(0x220152, self.session_id, struct.pack("<HI", 0, target_id), self.key_byte))
+            print(f"[+] CQ_ViewDetailInfo (0x220151) -> SA (0x220152, target={target_id})!")
+
+        elif pkt_id == PACKET_CQ_CHANGE_PASSWORD:
+            self.send_pkt(build_hermit_packet(0x22021C, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_ChangePassword (0x22021B) -> SA (0x22021C)!")
+
+        elif pkt_id == PACKET_CQ_COMPULSION_AWAY:
+            target_id = struct.unpack_from("<H", plain_packet, 16)[0] if len(plain_packet) >= 18 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_COMPULSION_AWAY, self.session_id,
+                                              struct.pack("<HH", 0, target_id), self.key_byte))
+            print(f"[+] CQ_CompulsionAway (0x220237) -> SA (0x220238, target={target_id})!")
+
+        elif pkt_id == PACKET_CQ_CHANGE_WEAPON:
+            slot = struct.unpack_from("<H", plain_packet, 16)[0] if len(plain_packet) >= 18 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_CHANGE_WEAPON, self.session_id,
+                                              struct.pack("<HH", 0, slot), self.key_byte))
+            print(f"[+] CQ_ChangeWeapon (0x222141) -> SA (0x222142, slot={slot})!")
+
+        elif pkt_id == PACKET_CQ_ITEM_USE_IN_GAME:
+            item_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_ITEM_USE_IN_GAME, self.session_id,
+                                              struct.pack("<HI", 0, item_id), self.key_byte))
+            print(f"[+] CQ_ItemUse (0x222151) -> SA (0x222152, item={item_id:08X})!")
+
+        elif pkt_id == PACKET_CQ_DETAIL_VIEW:
+            match_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_DETAIL_VIEW, self.session_id,
+                                              struct.pack("<HI", 0, match_id), self.key_byte))
+            print(f"[+] CQ_DetailView (0x223121) -> SA (0x223122, match={match_id})!")
+
+        # NHangar remaining — delete item, gift, skin
+        elif pkt_id == PACKET_CQ_DELETE_ITEM:
+            item_uid = plain_packet[16:24].ljust(8, b"\x00")
+            self.send_pkt(build_hermit_packet(PACKET_SA_DELETE_ITEM, self.session_id,
+                                              struct.pack("<HI", 0, 0) + item_uid, self.key_byte))
+            user_id = int(self.user_data.get("id", 1)) if self.user_data else 1
+            for ipkt in build_item_list_packets_hermit(self.session_id, user_id=user_id, key_byte=self.key_byte):
+                self.send_pkt(ipkt)
+            print(f"[+] CQ_DeleteItem (0x240123) -> SA (0x240124) + SN_ItemList refresh!")
+
+        elif pkt_id == PACKET_CQ_ITEM_SEND:
+            target_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_ITEM_SEND, self.session_id,
+                                              struct.pack("<HI", 0, 0), self.key_byte))
+            print(f"[+] CQ_ItemSend/Gift (0x240511) -> SA (0x240512, target={target_id})!")
+
+        elif pkt_id == PACKET_CQ_MAIN_SKIN_USE:
+            skin_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_MAIN_SKIN_USE, self.session_id,
+                                              struct.pack("<HI", 0, skin_id), self.key_byte))
+            print(f"[+] CQ_MainSkinUse (0x240801) -> SA (0x240802, skin={skin_id:08X})!")
+
+        # NGuild remaining — kick, clan mark, together
+        elif pkt_id == PACKET_CQ_KICK_CLANNER:
+            target_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_KICK_CLANNER, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_KICK_CLANNER, self.session_id,
+                                              struct.pack("<IH", target_id, 0), self.key_byte))
+            print(f"[+] CQ_KickClanner (0x360421) -> SA (0x360422) + SN_Kick (0x360424, target={target_id})!")
+
+        elif pkt_id == PACKET_CQ_CHANGE_CLAN_MARK_PRE:
+            self.send_pkt(build_hermit_packet(PACKET_SA_CHANGE_CLAN_MARK_PRE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_ChangeClanMarkPreCheck (0x360521) -> SA (0x360522)!")
+
+        elif pkt_id == PACKET_CQ_CHANGE_CLAN_MARK:
+            mark_data = plain_packet[16:48].ljust(32, b"\x00")
+            self.send_pkt(build_hermit_packet(PACKET_SA_CHANGE_CLAN_MARK, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_CHANGE_CLAN_MARK, self.session_id,
+                                              struct.pack("<HH", 0, 0) + mark_data, self.key_byte))
+            print(f"[+] CQ_ChangeClanMark (0x360523) -> SA (0x360524) + SN (0x360525)!")
+
+        elif pkt_id == PACKET_CQ_CLAN_TOGETHER:
+            self.send_pkt(build_hermit_packet(PACKET_SA_CLAN_TOGETHER, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_ClanTogether (0x360921) -> SA (0x360922)!")
+
+        # NMessanger — delete friend message
+        elif pkt_id == PACKET_CQ_MSG_DELETE:
+            msg_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(0x320209, self.session_id,
+                                              struct.pack("<HI", 0, msg_id), self.key_byte))
+            print(f"[+] CQ_MsgDelete (0x320208) -> SA (0x320209, id={msg_id})!")
 
         # NInsperctor schema alias handlers (0x510101 / 0x510203)
         elif pkt_id == PACKET_SN_INSPECTOR_LOGIN:
