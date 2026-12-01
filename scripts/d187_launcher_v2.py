@@ -30,6 +30,7 @@ SERVER_EXE   = os.path.join(CLIENT_DIR,  "TheRawServer.exe")
 MOCK_SCRIPT  = os.path.join(SCRIPT_DIR,  "d187-mock-server.py")
 PORTAL_SCRIPT= os.path.join(SCRIPT_DIR,  "d187_web_portal.py")
 CFG_PATH     = os.path.join(PROJECT_DIR, "cpm_server.cfg")
+PLAYIT_EXE   = os.path.join(PROJECT_DIR, "tools", "playit.exe")
 
 # ── Server config (cpm_server.cfg) ────────────────────────────────────────────
 def _load_server_cfg() -> dict:
@@ -42,8 +43,10 @@ def _load_server_cfg() -> dict:
     return {}
 
 _CFG          = _load_server_cfg()
-ONLINE_HOST   = _CFG.get("server_host", "cpmstrike.duckdns.org")
+ONLINE_HOST   = _CFG.get("server_host", "")
 ONLINE_PORT   = str(_CFG.get("server_port", 12000))
+_TUNNEL_TCP   = _CFG.get("tunnel_tcp", "")
+_CONFIGURED   = bool(ONLINE_HOST and ONLINE_HOST != "cpmstrike.duckdns.org")
 
 # ── Map catalogue ─────────────────────────────────────────────────────────────
 _MAP_CATALOGUE = [
@@ -296,8 +299,11 @@ class D187LauncherV2(ctk.CTk):
             font=ctk.CTkFont("Segoe UI", 15, "bold"), text_color="#F59E0B",
         ).pack(padx=28, pady=(28, 4), anchor="w")
 
+        subtitle = "Conecta automaticamente ao servidor CPM Strike. Sem configurar nada." \
+                   if _CONFIGURED else \
+                   "Configure o tunnel uma vez para que seus amigos entrem sem digitar IP."
         ctk.CTkLabel(
-            f, text="Conecta automaticamente ao servidor CPM Strike. Sem configurar nada.",
+            f, text=subtitle,
             font=ctk.CTkFont("Segoe UI", 10), text_color="#71717A",
         ).pack(padx=28, pady=(0, 24), anchor="w")
 
@@ -309,9 +315,10 @@ class D187LauncherV2(ctk.CTk):
         row.pack(fill="x", padx=20, pady=16)
 
         ctk.CTkLabel(row, text="SERVIDOR", font=ctk.CTkFont("Segoe UI", 10, "bold"), text_color="#71717A").pack(anchor="w")
+        addr_text = _TUNNEL_TCP or (f"{ONLINE_HOST}:{ONLINE_PORT}" if ONLINE_HOST else "Não configurado — rode setup_playitgg.py")
         self._online_server_lbl = ctk.CTkLabel(
-            row, text=f"{ONLINE_HOST}:{ONLINE_PORT}",
-            font=ctk.CTkFont("Consolas", 13), text_color="#E5E7EB",
+            row, text=addr_text,
+            font=ctk.CTkFont("Consolas", 13), text_color="#E5E7EB" if _CONFIGURED else "#EF4444",
         )
         self._online_server_lbl.pack(anchor="w", pady=(2, 8))
 
@@ -323,23 +330,34 @@ class D187LauncherV2(ctk.CTk):
 
         ctk.CTkFrame(f, height=1, fg_color="#1f2937").pack(fill="x", padx=28, pady=(0, 20))
 
-        ctk.CTkButton(
-            f, text="JOGAR AGORA", height=52,
-            font=ctk.CTkFont("Segoe UI", 17, "bold"),
-            fg_color="#F59E0B", hover_color="#D97706", text_color="#000000",
-            corner_radius=8,
-            command=self._launch_online,
-        ).pack(fill="x", padx=28)
+        if _CONFIGURED:
+            ctk.CTkButton(
+                f, text="JOGAR AGORA", height=52,
+                font=ctk.CTkFont("Segoe UI", 17, "bold"),
+                fg_color="#F59E0B", hover_color="#D97706", text_color="#000000",
+                corner_radius=8, command=self._launch_online,
+            ).pack(fill="x", padx=28)
+        else:
+            ctk.CTkButton(
+                f, text="CONFIGURAR SERVIDOR ONLINE (1x)", height=48,
+                font=ctk.CTkFont("Segoe UI", 14, "bold"),
+                fg_color="#1f2937", hover_color="#374151", text_color="#F59E0B",
+                corner_radius=8, command=self._run_playit_setup,
+            ).pack(fill="x", padx=28)
+            ctk.CTkLabel(
+                f, text="Roda uma vez só. Depois seus amigos entram sem configurar nada.",
+                font=ctk.CTkFont("Segoe UI", 10), text_color="#71717A",
+            ).pack(padx=28, pady=(8, 0), anchor="w")
 
         ctk.CTkLabel(
             f,
-            text="Primeira vez? Na tela de login do jogo escolha um nome de usuário e qualquer senha — sua conta é criada automaticamente.",
+            text="Primeira vez? Na tela de login escolha um nome e qualquer senha — conta criada automaticamente.",
             font=ctk.CTkFont("Segoe UI", 10), text_color="#71717A",
             wraplength=580, justify="left",
         ).pack(padx=28, pady=(14, 0), anchor="w")
 
-        # Kick off online server ping
-        threading.Thread(target=self._ping_online_server, daemon=True).start()
+        if _CONFIGURED:
+            threading.Thread(target=self._ping_online_server, daemon=True).start()
 
     def _build_news_tab(self):
         f = self._tabs["news"]
@@ -515,9 +533,12 @@ class D187LauncherV2(ctk.CTk):
                         pass
 
                 if ip in ("127.0.0.1", "localhost"):
-                    self._feedback("Starting Hermit server...", "#F59E0B")
+                    self._feedback("Iniciando servidores locais...", "#F59E0B")
                     self._ensure_hermit(server_map)
                     self._ensure_dedicated(server_map)
+                else:
+                    # Online: garante que o tunnel playit está rodando
+                    self._ensure_playit_agent()
 
                 flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
                 subprocess.run(["taskkill", "/F", "/IM", "TheRaw.exe"], capture_output=True, creationflags=flags)
@@ -549,6 +570,21 @@ class D187LauncherV2(ctk.CTk):
                     self.after(0, lambda: self._launch_btn.configure(state="normal"))
 
         threading.Thread(target=worker, daemon=True).start()
+
+    def _run_playit_setup(self):
+        setup = os.path.join(SCRIPT_DIR, "setup_playitgg.py")
+        subprocess.Popen(
+            ["cmd", "/c", "start", "cmd", "/k", sys.executable, setup],
+            cwd=PROJECT_DIR,
+        )
+        self._feedback("Setup aberto em nova janela. Reinicie o launcher após concluir.", "#F59E0B")
+
+    def _ensure_playit_agent(self):
+        if os.path.exists(PLAYIT_EXE) and not _exe_running("playit.exe"):
+            flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+            p = subprocess.Popen([PLAYIT_EXE], cwd=PROJECT_DIR, creationflags=flags)
+            self._children.append(p)
+            time.sleep(2)
 
     def _ping_online_server(self):
         try:
