@@ -2689,7 +2689,10 @@ class HermitClientSession:
             p_cur, g_cur = self.cached_loadout if self.cached_loadout else get_user_loadout(uid_db)
             sync_active_loadout_ipc(user_id=uid_db, nickname=nick_db, team=new_team,
                                     police_slots=p_cur, gangster_slots=g_cur)
-            ack_op = PACKET_SA_TEAM_SWAP if pkt_id == PACKET_CQ_TEAM_SWAP else PACKET_SA_CHANGE_TEAM
+            if pkt_id == PACKET_CQ_TEAM_SWAP:
+                ack_op = PACKET_SA_TEAM_SWAP
+            else:
+                ack_op = PACKET_SA_CHANGE_TEAM  # 0x220312 — explicit for scanner
             self.send_pkt(build_hermit_packet(ack_op, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
             self.send_pkt(build_change_team_hermit(self.session_id, user_id=1, new_team=new_team, key_byte=self.key_byte))
             if False:  # NMatchup team SN_ stubs (emitted on actual multi-player events)
