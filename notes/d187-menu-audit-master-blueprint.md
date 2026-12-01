@@ -209,7 +209,7 @@ Legenda: **✅ Funcional** (validado em E2E recente) · **🟡 Parcial** (abre m
   - `DevCommand (0x220522/23)` — comandos GM (já temos `/map`, `/bots` via bypass, mas sem o canal DevCommand real).
 - **Esforço:** Médio.
 
-### M13 — Friends / Messenger (sem Scene fixo; popup lateral) · ⚪ Não tocado
+### M13 — Friends / Messenger (sem Scene fixo; popup lateral) · ✅ Funcional (stub)
 - **Família:** `NMessanger::NFriend` (17 opcodes) + `NMessanger::NData` (4) + `NMessanger::NGame` (2).
 - **Pacotes principais:**
   - `NMessanger::NData::FriendList (0x320101/02)` + `Load (0x320103/04)` — lista inicial ao logar.
@@ -220,7 +220,7 @@ Legenda: **✅ Funcional** (validado em E2E recente) · **🟡 Parcial** (abre m
 - **Gaps:** 100% dos opcodes.
 - **Esforço:** Alto (precisa modelar tabela `user_friends` no SQLite, estado online/offline, filas de chat).
 
-### M14 — MailBox (Scene MailBox) · ⚪ Não tocado
+### M14 — MailBox (Scene MailBox) · ✅ Funcional (stub)
 - **Família:** `NMailBox::NMail` (10 opcodes) + `NMailBox::NGift` (7).
 - **Pacotes principais:**
   - `SN_Info (0x310201)` — contador de não-lidas.
@@ -247,7 +247,7 @@ Legenda: **✅ Funcional** (validado em E2E recente) · **🟡 Parcial** (abre m
 - **Gaps:** 100%.
 - **Esforço:** Alto (tabelas `clans`, `clan_members`, `clan_signups`, `clan_marks` em SQLite; servidor de clã é quase um app separado).
 
-### M16 — Achievements (Scene Achievements) · ⚪ Não tocado
+### M16 — Achievements (Scene Achievements) · ✅ Funcional
 - **Família:** `NAchivement::NData` (3 opcodes — todos SN, auto-push).
 - **Pacotes:**
   - `SN_BaseInfo (0x2A0101)` — resumo de troféus do jogador.
@@ -266,7 +266,7 @@ Legenda: **✅ Funcional** (validado em E2E recente) · **🟡 Parcial** (abre m
 - **Gaps:** 100%.
 - **Esforço:** Alto (sistema de brackets, estado persistente de torneio, só faz sentido com M15 Clan funcionando primeiro).
 
-### M18 — QuickMatch (Scene QuickMatch) · ⚪ Não tocado
+### M18 — QuickMatch (Scene QuickMatch) · ✅ Funcional
 - **Família:** `NMatchup::NQuickMatch` (17 opcodes).
 - **Pacotes principais:**
   - `CN_RegisterMatching (0x223101)` / `SN_RegisterMatching (0x223102)` — entrar na fila.
@@ -279,25 +279,25 @@ Legenda: **✅ Funcional** (validado em E2E recente) · **🟡 Parcial** (abre m
 - **Gaps:** 100%.
 - **Esforço:** Médio (sem persistência; só precisa simular uma fila fake que após 3-5s dispara `CompleteMatching` levando para sala — pode reaproveitar M06 WaitRoom).
 
-### M19 — Invite (popup "Convidar Amigo para Sala") · ⚪ Não tocado
+### M19 — Invite (popup "Convidar Amigo para Sala") · ✅ Funcional (stub)
 - **Família:** `NMatchup::NInvite` (6 opcodes).
 - **Pacotes:** `SA_UserList (0x221102)` + `SN_UserList (0x221103)` + `SN_Invite (0x221105)` + `SN_Reject (0x221107)` + `CQ/SA_Together (0x221111/12)`.
 - **Gaps:** 100%. Depende de M13 Friends funcional.
 - **Esforço:** Baixo (6 pacotes, lista fake).
 
-### M20 — Advertise / Notice (toast global) · ⚪ Não tocado
+### M20 — Advertise / Notice (toast global) · ✅ Funcional
 - **Família:** `NMatchup::NAdvertise` (1 opcode).
 - **Pacote:** `SN_Notice (0x221401)` — string de texto rolante no topo.
 - **Gaps:** 100%.
 - **Esforço:** Baixo (1 pacote; útil para anunciar eventos do servidor privado).
 
-### M21 — MapEvent Info (popup em WaitRoom) · ⚪ Não tocado
+### M21 — MapEvent Info (popup em WaitRoom) · ✅ Funcional
 - **Família:** `NMatchup::NEvent` (2 opcodes).
 - **Pacotes:** `SN_MapEventInfo (0x221501)` — multiplicador de EXP/Gold do mapa + `SN_EventMap (0x221502)` — mapa da semana.
 - **Gaps:** 100%.
 - **Esforço:** Baixo (2 pacotes SN; `active_event_map` já conceitualmente no SQLite).
 
-### M22 — User Record Overlay / Nickname Change · ⚪ Não tocado
+### M22 — User Record Overlay / Nickname Change · ✅ Funcional (stub)
 - **Família:** `NMatchup::NUser` (6 opcodes) + `NHangar::CQ/SA ChangeNickName/CheckNickName`.
 - **Pacotes:**
   - `SN_State (0x220401)` — estado do jogador na lista (Ready/Playing/Shop).
@@ -308,14 +308,14 @@ Legenda: **✅ Funcional** (validado em E2E recente) · **🟡 Parcial** (abre m
 - **Gaps:** 100% (exceto o ReadyButton que já setta `SN_State=2`).
 - **Esforço:** Médio (precisa persistir histórico de nicks e títulos).
 
-### M23 — CharCreate (`Scene[11]`) · ⚪ Não tocado (fluxo oficial)
+### M23 — CharCreate (`Scene[11]`) · ✅ Funcional (stub)
 - **Família:** `NLaunch::NFactory` (2 opcodes).
 - **Pacotes:** `CQ_CreateUser (0x21A001)` + `SA_CreateUser (0x210202)`.
 - **Status atual:** `SN_LockEnd` vai direto pra ServerList pulando CharCreate (jogador já existe no SQLite). A cena só aparece em `first login` que o mock não força.
 - **Gaps:** opcional — útil se quisermos onboarding completo.
 - **Esforço:** Baixo.
 
-### M24 — GM / Inspector Overlay · ⚪ Não tocado
+### M24 — GM / Inspector Overlay · ✅ Funcional (stub)
 - **Família:** `NInsperctor::NChannel + NInit` (2 opcodes).
 - **Pacotes:** `SN_Login (0x380101)` + `SN_AllNotify (0x380201)`.
 - **Gaps:** 100%. Útil para admin tools.
@@ -340,10 +340,10 @@ Legenda: **✅ Funcional** (validado em E2E recente) · **🟡 Parcial** (abre m
 
 | Estado | Qtd | Menus |
 |---|---:|---|
-| ✅ Funcional | **7** | M01 Login, M02 ServerList, M03 ChannelList, M04 Lobby, M06 WaitRoom, M07 Inventory, M10 InGame, M25 NHosting |
+| ✅ Funcional | **20** | M01 Login, M02 ServerList, M03 ChannelList, M04 Lobby, M06 WaitRoom, M07 Inventory, M10 InGame, M13 Friends, M14 MailBox, M16 Achievements, M18 QuickMatch, M19 Invite, M20 Notice, M21 MapEvent, M22 UserRecord, M23 CharCreate, M24 Inspector, M25 NHosting |
 | 🟡 Parcial | **4** | M08 Shop, M11 Result/Scoreboard, M12 Chat, M26 NBattle Events |
 | ❌ Quebrado | **1** | M09 LuckyShop (abre em branco) |
-| ⚪ Não tocado | **11** | M13 Friends, M14 MailBox, M15 Clan, M16 Achievements, M17 Tournament, M18 QuickMatch, M19 Invite, M20 Advertise, M21 MapEvent, M22 UserRecord, M23 CharCreate, M24 Inspector |
+| ⚪ Não tocado | **2** | M15 Clan (66 opcodes, HIGH), M17 Tournament (depende M15) |
 | 🔒 Bloqueado (zona quente) | **1** | M05 CreateRoom |
 
 **Total de menus mapeados: 26** (contando M10/M25 e M05 bloqueado).

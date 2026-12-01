@@ -3,16 +3,16 @@
 > Atualizado por qualquer agente ao mover tarefas de estado.  
 > Formato: `[OPEN]` → `[DOING:agente]` → `[DONE]`
 >
-> **Última sincronização:** 2026-12-01 01:00 (git `2156b0e`)
+> **Última sincronização:** 2026-12-01 09:00 (git `286d927`)
 
 ---
 
 ## Tarefas Abertas
 
-### [OPEN] Menus restantes do Phase 20 audit
-- **Contexto:** 13 menus funcionais dos 26 mapeados. Restam: Friends, MailBox, Clan, Tournament, Invite, Advertise, UserRecord, CharCreate, Inspector (este último bloqueado por `d187_server_host.cpp`).
+### [OPEN] M15 Clan + M17 Tournament (HIGH effort — deferred)
+- **Contexto:** Únicos menus ainda não implementados. M15 Clan tem 66 opcodes (6 subfamílias NGuild) e requer tabelas SQL (`clans`, `clan_members`, etc.). M17 Tournament depende de M15.
 - **Referência:** `notes/d187-menu-audit-master-blueprint.md`
-- **Arquivos editáveis:** `scripts/d187-mock-server.py`, `scripts/test_client_handshake_smoke.py`.
+- **Pré-requisito:** RFC separado para schema SQL do clã antes de implementar.
 
 ### [OPEN] PT-BR String Repack + Tier Icons no HUD
 - **Contexto:** Deferred do commit `4432099`. Reembalar `Game.StrDb00e` com strings PT-BR via `scripts/pack_lithtech_res.py` e exibir ícones de tier (`targets/district-187/assets/tier_icons/*.svg`) no HUD in-game.
@@ -107,3 +107,11 @@
 ### [DONE] Áudio FMOD de armas + Equip ao vivo (AK47 Gold / M4a1 Gold)
 - **Concluído por:** `agy` (commit `f4eb31d`)
 - **Resultado:** `extract_fmod_runtime.py` (31 arquivos, 109.86 MB) + correções de loadout. 17/17 PASS E2E.
+
+### [DONE] Menus Phase 20 audit — M13→M24 (20/26 funcionais)
+- **Concluído por:** `claude` (commits `9aea9a1`, `286d927`, 2026-12-01 01:00–09:00)
+- **Resultado:** M13 Friends, M14 MailBox, M19 Invite, M22 UserRecord/NickChange, M23 CharCreate, M24 GM Inspector implementados (stubs). M16 Achievements, M18 QuickMatch, M20 Notice, M21 MapEvent confirmados funcionais. 20/26 menus ativos. Apenas M15 Clan (66 opcodes) e M17 Tournament diferidos.
+
+### [DONE] Fix pipe-buffer deadlock no conftest + skip-guard removido
+- **Concluído por:** `claude` (commit `158e11e`, 2026-12-01 01:30)
+- **Resultado:** `conftest.py` drena stdout/stderr em threads daemon; `test_smoke_handshake` passou de 1 skipped para 1 passed. Suite: 150/150 passed, 0 skipped.
