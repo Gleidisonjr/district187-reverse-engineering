@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-District 187 — Modern Game Launcher
+CPM Strike — Launcher
 CustomTkinter GUI, packagable as standalone .exe via PyInstaller.
 """
+import json
 import os
 import socket
 import subprocess
@@ -13,11 +14,11 @@ import webbrowser
 
 import customtkinter as ctk
 
-# ── Branding (rename here when game name is decided) ──────────────────────────
-GAME_TITLE        = "CPM STRIKE"
-GAME_SUBTITLE     = "Online Multiplayer — Standalone Edition"
-GAME_VERSION      = "v1.0.0"
-WINDOW_TITLE      = f"{GAME_TITLE} Launcher"
+# ── Branding ──────────────────────────────────────────────────────────────────
+GAME_TITLE   = "CPM STRIKE"
+GAME_SUBTITLE= "Online Multiplayer — Standalone Edition"
+GAME_VERSION = "v1.0.0"
+WINDOW_TITLE = f"{GAME_TITLE} Launcher"
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 SCRIPT_DIR   = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +29,21 @@ THE_RAW_EXE  = os.path.join(CLIENT_DIR,  "TheRaw.exe")
 SERVER_EXE   = os.path.join(CLIENT_DIR,  "TheRawServer.exe")
 MOCK_SCRIPT  = os.path.join(SCRIPT_DIR,  "d187-mock-server.py")
 PORTAL_SCRIPT= os.path.join(SCRIPT_DIR,  "d187_web_portal.py")
+CFG_PATH     = os.path.join(PROJECT_DIR, "cpm_server.cfg")
+
+# ── Server config (cpm_server.cfg) ────────────────────────────────────────────
+def _load_server_cfg() -> dict:
+    try:
+        if os.path.exists(CFG_PATH):
+            with open(CFG_PATH, encoding="utf-8") as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {}
+
+_CFG          = _load_server_cfg()
+ONLINE_HOST   = _CFG.get("server_host", "cpmstrike.duckdns.org")
+ONLINE_PORT   = str(_CFG.get("server_port", 12000))
 
 # ── Map catalogue ─────────────────────────────────────────────────────────────
 _MAP_CATALOGUE = [
@@ -276,45 +292,54 @@ class D187LauncherV2(ctk.CTk):
         f = self._tabs["online"]
 
         ctk.CTkLabel(
-            f, text="ONLINE / LAN — PLAY WITH FRIENDS",
+            f, text="JOGAR ONLINE COM AMIGOS",
             font=ctk.CTkFont("Segoe UI", 15, "bold"), text_color="#F59E0B",
         ).pack(padx=28, pady=(28, 4), anchor="w")
 
         ctk.CTkLabel(
-            f, text="Enter the Hermit server address provided by the host.",
+            f, text="Conecta automaticamente ao servidor CPM Strike. Sem configurar nada.",
             font=ctk.CTkFont("Segoe UI", 10), text_color="#71717A",
         ).pack(padx=28, pady=(0, 24), anchor="w")
 
-        grid = ctk.CTkFrame(f, fg_color="#12141c")
-        grid.pack(fill="x", padx=28)
+        # Server status card
+        card = ctk.CTkFrame(f, fg_color="#1a1d2e", corner_radius=10)
+        card.pack(fill="x", padx=28, pady=(0, 20))
 
-        ctk.CTkLabel(grid, text="SERVER IP", font=ctk.CTkFont("Segoe UI", 10, "bold"), text_color="#A1A1AA").grid(row=0, column=0, sticky="w", pady=(0, 4))
-        self._ip_entry = ctk.CTkEntry(grid, width=240, font=ctk.CTkFont("Segoe UI", 12), placeholder_text="127.0.0.1")
-        self._ip_entry.grid(row=1, column=0, sticky="w", pady=(0, 20))
-        self._ip_entry.insert(0, "127.0.0.1")
+        row = ctk.CTkFrame(card, fg_color="#1a1d2e")
+        row.pack(fill="x", padx=20, pady=16)
 
-        ctk.CTkLabel(grid, text="PORT", font=ctk.CTkFont("Segoe UI", 10, "bold"), text_color="#A1A1AA").grid(row=0, column=1, sticky="w", padx=(20, 0), pady=(0, 4))
-        self._port_entry = ctk.CTkEntry(grid, width=100, font=ctk.CTkFont("Segoe UI", 12), placeholder_text="12000")
-        self._port_entry.grid(row=1, column=1, sticky="w", padx=(20, 0), pady=(0, 20))
-        self._port_entry.insert(0, "12000")
+        ctk.CTkLabel(row, text="SERVIDOR", font=ctk.CTkFont("Segoe UI", 10, "bold"), text_color="#71717A").pack(anchor="w")
+        self._online_server_lbl = ctk.CTkLabel(
+            row, text=f"{ONLINE_HOST}:{ONLINE_PORT}",
+            font=ctk.CTkFont("Consolas", 13), text_color="#E5E7EB",
+        )
+        self._online_server_lbl.pack(anchor="w", pady=(2, 8))
 
-        ctk.CTkLabel(
-            f,
-            text="Host option: run D187 Launcher on your machine, friends connect to your IP:12000.\n"
-                 "Same LAN: use your local IP (e.g. 192.168.x.x).\n"
-                 "Over the internet: use a VPN like Radmin or Hamachi, or a VPS/port-forward.",
-            font=ctk.CTkFont("Segoe UI", 10), text_color="#71717A", justify="left",
-        ).pack(padx=28, pady=(0, 24), anchor="w")
+        self._online_status_lbl = ctk.CTkLabel(
+            row, text="● Verificando...",
+            font=ctk.CTkFont("Segoe UI", 11, "bold"), text_color="#71717A",
+        )
+        self._online_status_lbl.pack(anchor="w")
 
         ctk.CTkFrame(f, height=1, fg_color="#1f2937").pack(fill="x", padx=28, pady=(0, 20))
 
         ctk.CTkButton(
-            f, text="CONNECT & LAUNCH", height=48,
-            font=ctk.CTkFont("Segoe UI", 16, "bold"),
+            f, text="JOGAR AGORA", height=52,
+            font=ctk.CTkFont("Segoe UI", 17, "bold"),
             fg_color="#F59E0B", hover_color="#D97706", text_color="#000000",
             corner_radius=8,
             command=self._launch_online,
         ).pack(fill="x", padx=28)
+
+        ctk.CTkLabel(
+            f,
+            text="Primeira vez? Na tela de login do jogo escolha um nome de usuário e qualquer senha — sua conta é criada automaticamente.",
+            font=ctk.CTkFont("Segoe UI", 10), text_color="#71717A",
+            wraplength=580, justify="left",
+        ).pack(padx=28, pady=(14, 0), anchor="w")
+
+        # Kick off online server ping
+        threading.Thread(target=self._ping_online_server, daemon=True).start()
 
     def _build_news_tab(self):
         f = self._tabs["news"]
@@ -525,13 +550,23 @@ class D187LauncherV2(ctk.CTk):
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def _ping_online_server(self):
+        try:
+            ip = socket.gethostbyname(ONLINE_HOST)
+            with socket.create_connection((ip, int(ONLINE_PORT)), timeout=3):
+                self.after(0, lambda: self._online_status_lbl.configure(
+                    text="● Online — pronto para jogar", text_color="#10B981"))
+                return
+        except Exception:
+            pass
+        self.after(0, lambda: self._online_status_lbl.configure(
+            text="● Offline — servidor indisponível no momento", text_color="#EF4444"))
+
     def _launch_game(self):
         self._do_launch("127.0.0.1", "12000")
 
     def _launch_online(self):
-        ip   = self._ip_entry.get().strip()   or "127.0.0.1"
-        port = self._port_entry.get().strip() or "12000"
-        self._do_launch(ip, port)
+        self._do_launch(ONLINE_HOST, ONLINE_PORT)
 
     # ── Web helpers ────────────────────────────────────────────────────────────
 

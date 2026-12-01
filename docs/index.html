@@ -1,276 +1,293 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CPM Strike — Standalone Edition</title>
-  <meta name="description" content="CPM Strike – play with friends on a private dedicated server. Native engine, HD textures, 144+ FPS." />
-  <style>
-    :root {
-      --bg:     #0c0d12;
-      --card:   #161821;
-      --border: #282a36;
-      --gold:   #F59E0B;
-      --gold2:  #D97706;
-      --text:   #F4F4F5;
-      --muted:  #71717A;
-      --green:  #10B981;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CPM Strike</title>
+<meta name="description" content="Baixe o CPM Strike e jogue com seus amigos. Gratuito."/>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap');
 
-    .hero {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 80px 24px 60px;
-      background: radial-gradient(ellipse at 50% 0%, rgba(245,158,11,0.12) 0%, transparent 70%);
-      text-align: center;
-    }
-    .badge { display: inline-block; padding: 4px 14px; background: var(--gold); color: #000; font-size: 11px; font-weight: 700; border-radius: 20px; letter-spacing: 1px; margin-bottom: 20px; }
-    .hero h1 { font-size: clamp(40px, 8vw, 80px); font-weight: 800; letter-spacing: -2px; }
-    .hero h1 span { color: var(--gold); }
-    .hero p { margin: 16px auto 0; max-width: 560px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .cta-row { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; justify-content: center; }
-    .btn-primary {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--gold); color: #000; font-weight: 700; font-size: 15px;
-      padding: 14px 32px; border-radius: 8px; text-decoration: none;
-      transition: background .15s;
-    }
-    .btn-primary:hover { background: var(--gold2); }
-    .btn-secondary {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--card); color: var(--text); font-weight: 600; font-size: 15px;
-      padding: 14px 28px; border-radius: 8px; text-decoration: none; border: 1px solid var(--border);
-      transition: border-color .15s;
-    }
-    .btn-secondary:hover { border-color: var(--gold); }
+  :root {
+    --black:  #08090d;
+    --dark:   #0f1016;
+    --card:   #13141b;
+    --line:   #1e2030;
+    --gold:   #e8a020;
+    --gold2:  #c98a18;
+    --white:  #f0f0f0;
+    --gray:   #6b7280;
+    --green:  #22c55e;
+  }
 
-    .platform-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
-    .platform-badge { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px; font-size: 12px; color: var(--muted); }
-    .status-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 20px; padding: 4px 12px; font-size: 11px; color: var(--green); font-weight: 600; }
-    .status-pill::before { content: "●"; font-size: 8px; }
+  html { scroll-behavior: smooth; }
 
-    .section { max-width: 1100px; margin: 0 auto; padding: 60px 24px; }
-    .section-title { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
-    .section h2 { font-size: 32px; font-weight: 700; margin-bottom: 40px; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
 
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-    .feature-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
-    .feature-icon { font-size: 28px; margin-bottom: 12px; }
-    .feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-    .feature-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  /* ── NAV ───────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 60px;
+    background: rgba(8,9,13,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 22px; letter-spacing: 2px;
+    color: var(--gold); text-decoration: none;
+  }
+  .nav-logo span { color: var(--white); }
+  .nav-dl {
+    background: var(--gold); color: #000;
+    font-weight: 600; font-size: 13px;
+    padding: 8px 20px; border-radius: 4px;
+    text-decoration: none; letter-spacing: 0.5px;
+    transition: background .15s;
+  }
+  .nav-dl:hover { background: var(--gold2); }
 
-    .maps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-    .map-chip { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12px; font-weight: 600; }
-    .map-chip span { display: block; font-size: 10px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  /* ── HERO ──────────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 24px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(232,160,32,0.15) 0%, transparent 60%),
+      linear-gradient(to bottom, transparent 60%, var(--black) 100%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,160,32,0.1); border: 1px solid rgba(232,160,32,0.3);
+    color: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    padding: 5px 14px; border-radius: 2px; text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .hero-eyebrow::before { content: ''; width: 6px; height: 6px; background: var(--gold); border-radius: 50%; }
 
-    .steps { display: flex; flex-direction: column; gap: 16px; }
-    .step { display: flex; gap: 20px; align-items: flex-start; }
-    .step-num { flex-shrink: 0; width: 36px; height: 36px; background: var(--gold); color: #000; font-weight: 800; font-size: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-    .step-body h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .step-body p { font-size: 13px; color: var(--muted); line-height: 1.6; }
-    .code { background: #1a1d2e; border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; font-family: 'Consolas', monospace; font-size: 12px; color: #93c5fd; margin-top: 8px; overflow-x: auto; }
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: clamp(72px, 14vw, 140px);
+    line-height: 0.9; letter-spacing: -2px;
+    color: var(--white);
+  }
+  h1 em { color: var(--gold); font-style: normal; }
 
-    .req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-    .req-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
-    .req-item h4 { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
-    .req-item p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .hero-sub {
+    margin-top: 24px;
+    font-size: clamp(15px, 2vw, 18px);
+    color: var(--gray);
+    max-width: 480px;
+  }
 
-    .divider { border: none; border-top: 1px solid var(--border); }
+  .hero-cta {
+    display: flex; gap: 12px; margin-top: 44px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .btn-dl {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gold); color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 18px; letter-spacing: 1px;
+    padding: 14px 36px; border-radius: 4px;
+    text-decoration: none; transition: background .15s;
+  }
+  .btn-dl:hover { background: var(--gold2); }
+  .btn-dl svg { width: 18px; height: 18px; }
 
-    footer { max-width: 1100px; margin: 0 auto; padding: 40px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-    footer p { font-size: 12px; color: var(--muted); }
-    footer a { color: var(--gold); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-  </style>
+  .btn-gh {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--gray);
+    font-size: 14px; font-weight: 500;
+    padding: 14px 24px; border-radius: 4px;
+    border: 1px solid var(--line);
+    text-decoration: none; transition: color .15s, border-color .15s;
+  }
+  .btn-gh:hover { color: var(--white); border-color: var(--gray); }
+
+  .hero-note {
+    margin-top: 20px;
+    font-size: 12px; color: var(--gray);
+  }
+
+  /* ── STEPS ─────────────────────────────────────────────── */
+  .steps-section {
+    max-width: 900px; margin: 0 auto;
+    padding: 100px 24px;
+  }
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.1; margin-bottom: 56px;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .step {
+    background: var(--card);
+    padding: 32px 28px;
+  }
+  .step-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 48px; font-weight: 900; line-height: 1;
+    color: var(--gold); opacity: 0.5;
+    margin-bottom: 16px;
+  }
+  .step h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .step p  { font-size: 13px; color: var(--gray); line-height: 1.6; }
+  .step .tag {
+    display: inline-block; margin-top: 12px;
+    background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25);
+    color: var(--green); font-size: 11px; font-weight: 600;
+    padding: 2px 10px; border-radius: 2px; letter-spacing: 0.5px;
+  }
+
+  /* ── SPECS ─────────────────────────────────────────────── */
+  .specs-section {
+    border-top: 1px solid var(--line);
+    padding: 80px 24px;
+  }
+  .specs-inner { max-width: 900px; margin: 0 auto; }
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 40px;
+  }
+  .spec {
+    background: var(--card);
+    padding: 24px 20px;
+  }
+  .spec-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; margin-bottom: 8px; }
+  .spec-val   { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; color: var(--white); }
+
+  /* ── FOOTER ────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    max-width: 100%;
+  }
+  footer p { font-size: 12px; color: var(--gray); }
+  footer a  { color: var(--gray); text-decoration: none; }
+  footer a:hover { color: var(--white); }
+
+  /* ── RESPONSIVE ────────────────────────────────────────── */
+  @media (max-width: 600px) {
+    nav { padding: 0 20px; }
+    footer { padding: 24px 20px; }
+    .hero-cta { flex-direction: column; align-items: center; }
+  }
+</style>
 </head>
 <body>
 
+<nav>
+  <a href="#" class="nav-logo">CPM <span>STRIKE</span></a>
+  <a href="https://github.com/Gleidisonjr/district187-reverse-engineering/releases/latest" class="nav-dl">BAIXAR</a>
+</nav>
+
+<!-- HERO -->
 <section class="hero">
-  <div class="badge">STANDALONE EDITION</div>
-  <h1>CPM <span>STRIKE</span></h1>
-  <p>Tactical shooter with a native dedicated server, HD textures, 144+ FPS, and full multiplayer support for you and your friends — no subscriptions, no servers going down.</p>
+  <div class="hero-eyebrow">Gratuito &bull; Standalone &bull; Multiplayer</div>
+  <h1>CPM<br><em>STRIKE</em></h1>
+  <p class="hero-sub">Jogue com seus amigos. Baixe o launcher, abra, e entra — sem cadastro complicado, sem configuração de IP.</p>
 
-  <div class="cta-row">
-    <a href="https://github.com/Gleidisonjr/district187-reverse-engineering/releases/latest" class="btn-primary">
-      &#8595; Download Launcher
+  <div class="hero-cta">
+    <a href="https://github.com/Gleidisonjr/district187-reverse-engineering/releases/latest" class="btn-dl">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 3v13M5 10l7 7 7-7"/><path d="M3 20h18"/>
+      </svg>
+      BAIXAR LAUNCHER
     </a>
-    <a href="https://github.com/Gleidisonjr/district187-reverse-engineering" class="btn-secondary">
-      View on GitHub &rarr;
+    <a href="https://github.com/Gleidisonjr/district187-reverse-engineering" class="btn-gh">
+      GitHub →
     </a>
   </div>
-
-  <div class="platform-row">
-    <div class="platform-badge">Windows 10 / 11</div>
-    <div class="platform-badge">DirectX 9 &rarr; Vulkan (DXVK)</div>
-    <div class="platform-badge">FMOD Native Audio</div>
-    <div class="status-pill">Active Development</div>
-  </div>
+  <p class="hero-note">Windows 10 / 11 &nbsp;·&nbsp; 64-bit &nbsp;·&nbsp; ~30 MB</p>
 </section>
 
-<hr class="divider" />
+<!-- STEPS -->
+<section class="steps-section">
+  <p class="section-label">Como jogar</p>
+  <h2 class="section-title">Três passos e<br>você tá dentro</h2>
 
-<section class="section">
-  <p class="section-title">What's Inside</p>
-  <h2>Everything you need to play</h2>
-  <div class="features">
-    <div class="feature-card">
-      <div class="feature-icon">&#128421;</div>
-      <h3>Native Dedicated Server</h3>
-      <p>Full 3D world with native physics and hit detection running on UDP 27888. Zero emulation.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#127912;</div>
-      <h3>Ultra HD Textures</h3>
-      <p>HD1–HD6 packs (2K / 4K) auto-mounted at startup. Original textures remain as fallback.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#9889;</div>
-      <h3>144 Hz+ Uncapped</h3>
-      <p>FPS cap removed. Raw mouse input, FOV 95°, borderless window for instant Alt+Tab on Windows 11.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#128101;</div>
-      <h3>Multiplayer with Friends</h3>
-      <p>Host a server on your machine and share your IP. Same LAN, VPN (Radmin/Hamachi), or VPS all work.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#129302;</div>
-      <h3>Bot Matches (Solo)</h3>
-      <p>Up to 15 bots across 9 difficulty tiers — Recruit to Phoenix. EXP and rank saved to your profile.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#128266;</div>
-      <h3>Native FMOD Audio</h3>
-      <p>Original weapon SoundBanks — AK47, M4A1, and all 901 audio samples loaded from disk.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#128506;</div>
-      <h3>26 Maps</h3>
-      <p>All official maps: Arrival, Two Way, The Bank, Ghost Ship, Kill Port, and 21 more.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#128202;</div>
-      <h3>Web Portal</h3>
-      <p>Local dashboard with leaderboard, armory (185 weapons with ballistic stats), and account registration.</p>
-    </div>
-  </div>
-</section>
-
-<hr class="divider" />
-
-<section class="section">
-  <p class="section-title">26 Maps</p>
-  <h2>All official maps, ready to play</h2>
-  <div class="maps-grid">
-    <div class="map-chip">Arrival <span>Recommended</span></div>
-    <div class="map-chip">Two Way <span>TDM</span></div>
-    <div class="map-chip">Two Way Night <span>TDM</span></div>
-    <div class="map-chip">The Bank <span>TDM</span></div>
-    <div class="map-chip">Old Town <span>TDM</span></div>
-    <div class="map-chip">Kill Port <span>TDM</span></div>
-    <div class="map-chip">Ghost Ship <span>TDM</span></div>
-    <div class="map-chip">Ghost City <span>TDM</span></div>
-    <div class="map-chip">Heaven <span>TDM</span></div>
-    <div class="map-chip">Hospital <span>TDM</span></div>
-    <div class="map-chip">Grand Bazaar <span>TDM</span></div>
-    <div class="map-chip">Deadwood <span>TDM</span></div>
-    <div class="map-chip">Blackout <span>TDM</span></div>
-    <div class="map-chip">The Metro <span>TDM</span></div>
-    <div class="map-chip">Head Hunting <span>TDM</span></div>
-    <div class="map-chip">White Night <span>TDM</span></div>
-    <div class="map-chip">Under Siege <span>TDM</span></div>
-    <div class="map-chip">Underground <span>TDM</span></div>
-    <div class="map-chip">Underworld <span>TDM</span></div>
-    <div class="map-chip">Moon Night <span>TDM</span></div>
-    <div class="map-chip">Wolf and Duck <span>TDM</span></div>
-    <div class="map-chip">Dummy House <span>TDM</span></div>
-    <div class="map-chip">Hunting Hill <span>TDM</span></div>
-    <div class="map-chip">Lost Land <span>TDM</span></div>
-    <div class="map-chip">AWM Lego 2 <span>Aim Training</span></div>
-    <div class="map-chip">Aim Redline <span>Aim Training</span></div>
-  </div>
-</section>
-
-<hr class="divider" />
-
-<section class="section">
-  <p class="section-title">Quick Start</p>
-  <h2>Up and playing in 3 steps</h2>
   <div class="steps">
     <div class="step">
-      <div class="step-num">1</div>
-      <div class="step-body">
-        <h3>Download the Launcher</h3>
-        <p>Grab <strong>CPMStrikeLauncher.exe</strong> from the Releases page. No installer needed — single file.</p>
-      </div>
+      <div class="step-num">01</div>
+      <h3>Baixa o launcher</h3>
+      <p>Um arquivo só, sem instalador. Clica em "Baixar Launcher" aqui em cima.</p>
+      <span class="tag">30 MB · .exe</span>
     </div>
     <div class="step">
-      <div class="step-num">2</div>
-      <div class="step-body">
-        <h3>Place it next to the game client</h3>
-        <p>Put the launcher in the same folder as the <code>targets/district-187/</code> game client directory.</p>
-        <div class="code">CPMStrikeLauncher.exe<br>targets/district-187/client-rebirth/TheRaw.exe</div>
-      </div>
+      <div class="step-num">02</div>
+      <h3>Abre e clica em Jogar</h3>
+      <p>O servidor sobe automaticamente. Vai pedir um nome de usuário e uma senha na tela do jogo — pode inventar qualquer coisa.</p>
+      <span class="tag">Zero config</span>
     </div>
     <div class="step">
-      <div class="step-num">3</div>
-      <div class="step-body">
-        <h3>Click LAUNCH GAME</h3>
-        <p>Servers start automatically. Enter any username and password on the in-game login screen.</p>
-      </div>
-    </div>
-  </div>
-
-  <div style="margin-top:36px;">
-    <p class="section-title">Multiplayer with Friends</p>
-    <div class="steps" style="margin-top:16px;">
-      <div class="step">
-        <div class="step-num">A</div>
-        <div class="step-body">
-          <h3>Same LAN</h3>
-          <p>Both players run the launcher. Friends enter your local IP (e.g. <code>192.168.1.x:12000</code>) in the Online tab.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">B</div>
-        <div class="step-body">
-          <h3>Internet — VPN</h3>
-          <p>Install <strong>Radmin VPN</strong> or <strong>Hamachi</strong>. Create a network, share your VPN IP with friends.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">C</div>
-        <div class="step-body">
-          <h3>Internet — Port Forward</h3>
-          <p>Forward TCP 12000 and UDP 27888 on your router. Share your public IP. No extra software for friends.</p>
-        </div>
-      </div>
+      <div class="step-num">03</div>
+      <h3>Chama os amigos</h3>
+      <p>Manda esse link. Eles fazem o mesmo. Sem VPN, sem mexer em firewall, sem IP manual.</p>
+      <span class="tag">Multiplayer</span>
     </div>
   </div>
 </section>
 
-<hr class="divider" />
+<!-- SPECS -->
+<section class="specs-section">
+  <div class="specs-inner">
+    <p class="section-label">O jogo</p>
+    <h2 class="section-title">O que tem dentro</h2>
 
-<section class="section">
-  <p class="section-title">System Requirements</p>
-  <h2>Minimum &amp; Recommended</h2>
-  <div class="req-grid">
-    <div class="req-item"><h4>OS</h4><p>Windows 10 (64-bit)<br>Windows 11 recommended</p></div>
-    <div class="req-item"><h4>CPU</h4><p>Minimum: Intel Core 2 Duo<br>Recommended: i5 / Ryzen 5</p></div>
-    <div class="req-item"><h4>GPU</h4><p>DirectX 9 compatible<br>Vulkan support for DXVK (recommended)</p></div>
-    <div class="req-item"><h4>RAM</h4><p>Minimum: 2 GB<br>Recommended: 8 GB</p></div>
-    <div class="req-item"><h4>Storage</h4><p>Client: ~4 GB<br>HD Texture Packs: +1.7 GB (optional)</p></div>
-    <div class="req-item"><h4>Runtime</h4><p>Python 3.10+ (if running from source)<br>DirectX 9 Redistributable</p></div>
+    <div class="specs-grid">
+      <div class="spec"><div class="spec-label">Mapas</div><div class="spec-val">26</div></div>
+      <div class="spec"><div class="spec-label">FPS</div><div class="spec-val">144+</div></div>
+      <div class="spec"><div class="spec-label">Motor</div><div class="spec-val">Nativo</div></div>
+      <div class="spec"><div class="spec-label">Texturas</div><div class="spec-val">4K</div></div>
+      <div class="spec"><div class="spec-label">Áudio</div><div class="spec-val">FMOD</div></div>
+      <div class="spec"><div class="spec-label">Plataforma</div><div class="spec-val">Win 10/11</div></div>
+    </div>
   </div>
 </section>
-
-<hr class="divider" />
 
 <footer>
-  <p>CPM Strike &mdash; Standalone Edition &nbsp;&middot;&nbsp; <a href="https://github.com/Gleidisonjr/district187-reverse-engineering">GitHub</a></p>
-  <p style="font-size:11px; color:#3f3f46;">Native dedicated server &middot; DXVK v3.1.1 &middot; FMOD native audio &middot; 144 Hz+</p>
+  <p>CPM Strike &mdash; <a href="https://github.com/Gleidisonjr/district187-reverse-engineering">GitHub</a></p>
+  <p>Servidor dedicado nativo &middot; DXVK &middot; 144 Hz+</p>
 </footer>
 
 </body>
