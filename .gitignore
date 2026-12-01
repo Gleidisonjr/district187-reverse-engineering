@@ -88,3 +88,6 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 coverage.xml
+
+# Test artifacts (regenerados a cada run)
+targets/district-187/analytics/test_results.txt
