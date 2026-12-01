@@ -353,8 +353,13 @@ class TcpStream:
                 data = data[overlap:]
                 rel = cursor
             if rel > cursor:
-                # gap: preenche com zeros (perda) - marca gap
-                out.extend(b"\x00" * (rel - cursor))
+                gap = rel - cursor
+                # Guard: gaps > 64 KB indicate sequence-number wraparound or
+                # corrupt/out-of-order data — skip the segment rather than
+                # allocating gigabytes of zero fill.
+                if gap > 65536:
+                    continue
+                out.extend(b"\x00" * gap)
                 cursor = rel
             out.extend(data)
             cursor += len(data)
