@@ -118,6 +118,10 @@ static KickClientFn g_OrigKickClient = nullptr;
 // natively invokes CPlayerObj::Respawn() (Teleport + HP=100 + AddDefaultWeapons + MID 0x67 PS_ALIVE).
 typedef void* (__thiscall* OnClientEnterWorldFn)(void* pShell, void* hClient);
 static OnClientEnterWorldFn g_OrigOnClientEnterWorld = nullptr;
+// Hook CGameServerShell::OnAddClient (vtable slot 15, RVA 0x4FD10) — fires when LithTech UDP
+// handshake succeeds (LTGUID matched, CRC passed). If this never fires, LTGUID/firewall is the issue.
+typedef void (__thiscall* OnAddClientFn)(void* pShell, void* hClient);
+static OnAddClientFn g_OrigOnAddClient = nullptr;
 static void* g_LastPlayerObj = nullptr;
 static int   g_RespawnDelayTicks = -1;
 static uint8_t g_LastPlayerState = 255; // 255=untracked; 0=PS_ALIVE; 4=PS_DEAD
@@ -559,6 +563,11 @@ static void* __fastcall HookedOnClientEnterWorld(void* pShell, void* /*edx*/, vo
         g_RespawnDelayTicks = 90; // ~1.5s after world entry so client finishes InWorld handshake
     }
     return pPlayer;
+}
+
+static void __fastcall HookedOnAddClient(void* pShell, void* /*edx*/, void* hClient) {
+    LogLine("[HOOK] OnAddClient(hClient=%p) — UDP handshake ACCEPTED by LithTech engine\n", hClient);
+    if (g_OrigOnAddClient) g_OrigOnAddClient(pShell, hClient);
 }
 
 // GameServer.dll RVA 0x5FA20 signature (verified at 0x100960AF..0x100960C5):
@@ -1341,8 +1350,7 @@ int main(int argc, char** argv) {
 
     ServerAppHandler appHandler;
     LTRESULT res = pServer->SetAppHandler(&appHandler);
-    printf("[+] SetAppHandler -> %u\n", res);
-    fflush(stdout);
+    LogLine("[+] SetAppHandler -> %u\n", res);
 
     // Enable Engine_Server.dll NetDebugOut (+0x17EDF4 / +0x17EDF0) and CUDPDriver::Disconnect log (+0x17EDC8)
     *(int32_t*)((uint8_t*)hEngine + 0x17EDF4) = 5;
@@ -1381,22 +1389,20 @@ int main(int argc, char** argv) {
     // 3. Init Networking (UDP) & HostGame BEFORE LoadBinaries!
     // (CGameServerShell::OnServerInitialized checks GetTcpIpAddress and internet driver m_Socket)
     bool okNet = pServer->InitNetworking(nullptr, 0);
-    printf("[+] InitNetworking -> %s\n", okNet ? "OK" : "FAIL");
-    fflush(stdout);
+    LogLine("[+] InitNetworking -> %s\n", okNet ? "OK" : "FAIL");
 
     NetService* pServices = nullptr;
     bool okSvc = pServer->GetServiceList(pServices);
-    printf("[+] GetServiceList -> %s (head=%p)\n", okSvc ? "OK" : "FAIL", (void*)pServices);
+    LogLine("[+] GetServiceList -> %s (head=%p)\n", okSvc ? "OK" : "FAIL", (void*)pServices);
     HNETSERVICE hSelected = nullptr;
     for (NetService* cur = pServices; cur != nullptr; cur = cur->m_pNext) {
-        printf("    Service: handle=%p flags=0x%X name='%s'\n", cur->m_handle, cur->m_dwFlags, cur->m_sName);
+        LogLine("    Service: handle=%p flags=0x%X name='%s'\n", cur->m_handle, cur->m_dwFlags, cur->m_sName);
         if (!hSelected) hSelected = cur->m_handle;
     }
-    fflush(stdout);
 
     if (hSelected) {
         bool okSel = pServer->SelectService(hSelected);
-        printf("[+] SelectService(%p) -> %s\n", hSelected, okSel ? "OK" : "FAIL");
+        LogLine("[+] SelectService(%p) -> %s\n", hSelected, okSel ? "OK" : "FAIL");
         pServer->FreeServiceList(pServices);
     }
 
@@ -1408,15 +1414,21 @@ int main(int argc, char** argv) {
     hostInfo.m_dwMaxConnections = maxPlayers;
     wcsncpy(hostInfo.m_sName, L"District 187 Local Dedicated", 0xFFF);
     bool okHost = pServer->HostGame(&hostInfo);
-    printf("[+] HostGame(port=%u) -> %s (WSAGetLastError=%d)\n",
-           (unsigned)port, okHost ? "OK" : "FAIL", WSAGetLastError());
+    LogLine("[+] HostGame(port=%u) -> %s (WSAGetLastError=%d)\n",
+            (unsigned)port, okHost ? "OK" : "FAIL", WSAGetLastError());
+    if (!okHost) {
+        LogLine("[-] HostGame FAILED — UDP port %u may be in use by d187_dedicated_gateway.py or another instance.\n"
+                "    Kill that process first (taskkill /F /IM python.exe or /IM TheRawServer.exe).\n", (unsigned)port);
+        pDeleteServer();
+        FreeLibrary(hEngine);
+        return 5;
+    }
 
     char ipBuf[64] = {0};
     uint16_t boundPort = 0;
     if (pServer->GetTcpIpAddress(ipBuf, sizeof(ipBuf), boundPort)) {
-        printf("[+] Bound UDP endpoint: %s:%u\n", ipBuf, (unsigned)boundPort);
+        LogLine("[+] Bound UDP endpoint: %s:%u\n", ipBuf, (unsigned)boundPort);
     }
-    fflush(stdout);
 
     // 5. SetGameInfo with VC10-safe ServerGameOptions* (required by CGameServerShell::OnServerInitialized)
     static ServerGameOptions g_GameOpts;
@@ -1427,8 +1439,7 @@ int main(int argc, char** argv) {
     g_GameOpts.fieldA8 = (uint32_t)gameMode;
     ServerGameOptions* pOpts = &g_GameOpts;
     bool okInfo = pServer->SetGameInfo(&pOpts, sizeof(pOpts));
-    printf("[+] SetGameInfo(&pOpts) -> %s\n", okInfo ? "OK" : "FAIL");
-    fflush(stdout);
+    LogLine("[+] SetGameInfo(&pOpts) -> %s\n", okInfo ? "OK" : "FAIL");
 
     // 6. Load GameServer.dll
     bool okBin = pServer->LoadBinaries();
@@ -1469,6 +1480,12 @@ int main(int argc, char** argv) {
                     vtbl[5] = (void*)&HookedOnClientEnterWorld;
                     VirtualProtect(&vtbl[5], sizeof(void*), oldProt, &oldProt);
                     LogLine("[+] Installed OnClientEnterWorld hook (slot 5, orig=%p)\n", (void*)g_OrigOnClientEnterWorld);
+                }
+                if (VirtualProtect(&vtbl[15], sizeof(void*), PAGE_EXECUTE_READWRITE, &oldProt)) {
+                    g_OrigOnAddClient = (OnAddClientFn)vtbl[15];
+                    vtbl[15] = (void*)&HookedOnAddClient;
+                    VirtualProtect(&vtbl[15], sizeof(void*), oldProt, &oldProt);
+                    LogLine("[+] Installed OnAddClient hook (slot 15, orig=%p)\n", (void*)g_OrigOnAddClient);
                 }
             }
         }

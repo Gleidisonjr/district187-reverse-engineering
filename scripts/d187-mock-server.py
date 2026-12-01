@@ -192,17 +192,46 @@ def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
     """Kill running TheRawServer.exe (if we own it) and restart with a new map stem.
     bot_count (0-8): if > 0, launches TheRawServer.exe with --bots N (PvE bot spawning)."""
     import subprocess
+    import socket as _socket
     global g_raw_server_stem, g_raw_server_proc, g_raw_server_bots
 
-    # Kill any existing instance (ours or external)
+    # Kill any existing TheRawServer.exe instance (ours or external)
     try:
         subprocess.run(
             ["taskkill", "/F", "/IM", "TheRawServer.exe"],
             capture_output=True, timeout=5,
         )
-        time.sleep(0.5)
+        time.sleep(0.3)
     except Exception:
         pass
+
+    # CRITICAL: Kill d187_dedicated_gateway.py if it owns UDP 27888.
+    # If the Python gateway is bound to UDP 27888, TheRawServer.exe HostGame() will fail
+    # silently (no early return in old builds) and the client will never get a UDP world entry.
+    try:
+        subprocess.run(
+            ["taskkill", "/F", "/FI", "WINDOWTITLE eq d187_dedicated_gateway*"],
+            capture_output=True, timeout=3,
+        )
+    except Exception:
+        pass
+    # Broad kill: any python process holding port 27888 (netstat-based, best-effort)
+    try:
+        _ns = subprocess.run(
+            ["netstat", "-ano", "-p", "UDP"],
+            capture_output=True, timeout=5,
+        ).stdout.decode("utf-8", errors="ignore")
+        for _line in _ns.splitlines():
+            if ":27888" in _line:
+                parts = _line.split()
+                if parts:
+                    _pid = parts[-1].strip()
+                    if _pid.isdigit() and int(_pid) != os.getpid():
+                        subprocess.run(["taskkill", "/F", "/PID", _pid], capture_output=True)
+                        print(f"[+] [restart_raw_server] killed PID {_pid} holding UDP 27888", flush=True)
+    except Exception:
+        pass
+    time.sleep(0.3)
 
     if not os.path.exists(RAW_SERVER_EXE):
         print(f"[-] restart_raw_server: não encontrado em {RAW_SERVER_EXE}")
@@ -227,6 +256,29 @@ def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
     except Exception as e:
         print(f"[-] restart_raw_server falhou: {e}")
         return False
+
+
+def wait_for_raw_server_udp(port: int = 27888, timeout: float = 8.0) -> bool:
+    """Block until TheRawServer.exe is bound to UDP port or timeout.
+
+    Uses bind-attempt trick: if binding to the port fails (OSError/EADDRINUSE),
+    something is already holding it — i.e. TheRawServer.exe HostGame() succeeded.
+    Returns True if server is ready, False on timeout.
+    """
+    import socket as _socket
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            s = _socket.socket(_socket.AF_INET, _socket.SOCK_DGRAM)
+            s.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 0)
+            s.bind(("0.0.0.0", port))
+            s.close()
+            # Bind succeeded → port not in use → server not ready yet
+        except OSError:
+            # Bind failed → port already bound → TheRawServer.exe HostGame OK
+            return True
+        time.sleep(0.15)
+    return False
 
 # ---------------------------------------------------------------------------
 # GADB Character HRECORD Loader
@@ -394,6 +446,33 @@ PACKET_SN_USER_LEVEL_UP = 0x220411  # CDispatch_TCP_Result_SN_UserLevelUp @ 0x10
 # NHosting / NBattle Family
 PACKET_SN_HOST_CONNECT = 0x420303
 PACKET_SN_BATTLE_START = 0x420310
+
+# M13 Friends / Messenger (NMessanger)
+PACKET_SN_FRIEND_LIST     = 0x320101   # NMessanger::NData::FriendList (server push)
+PACKET_SN_FRIEND_LOAD     = 0x320102   # NMessanger::NData::FriendLoad
+PACKET_CN_FRIEND_ADD      = 0x320201   # CQ_Add (client requests add friend)
+PACKET_SN_FRIEND_ADD_RES  = 0x320202   # SA_AddResult
+PACKET_SN_FRIEND_ONLINE   = 0x320213   # SN_Online
+PACKET_SN_FRIEND_OFFLINE  = 0x320214   # SN_Offline
+PACKET_CN_FRIEND_DELETE   = 0x320221   # CQ_Delete friend
+PACKET_SN_FRIEND_DELETE   = 0x320222   # SA_Delete
+
+# M14 MailBox (NMailBox)
+PACKET_SN_MAILBOX_INFO    = 0x310201   # SN_Info (unread count badge)
+PACKET_SN_MAILBOX_MAIL    = 0x310202   # SN_Mail (inbox headers list)
+PACKET_CQ_MAIL_SEND       = 0x310211   # CQ_Send (write mail)
+PACKET_SA_MAIL_SEND       = 0x310212   # SA_Send (ack)
+PACKET_CQ_MAIL_DELETE     = 0x310218   # CQ_Delete
+PACKET_SA_MAIL_DELETE     = 0x310219   # SA_Delete
+PACKET_SN_GIFT_INFO       = 0x310301   # SN_Gift::Info (gift badge count)
+PACKET_SN_GIFT_LIST       = 0x310302   # SN_Gift (gift headers)
+
+# M22 UserRecord overlay
+PACKET_SN_USER_RECORD_INLINE = 0x220412  # SN_Record inline (lobby stats card)
+
+# M24 GM Inspector (NInsperctor)
+PACKET_SN_GM_LOGIN        = 0x380101   # NInsperctor::NChannel::Login
+PACKET_SN_GM_ALL_NOTIFY   = 0x380201   # NInsperctor::NInit::AllNotify
 
 # Standard IEEE 802.3 CRC32 lookup table (matching TheRaw.exe VA 0x802a58)
 CRC_TABLE = []
@@ -1889,7 +1968,13 @@ class HermitClientSession:
             self.send_pkt(resp)
             rlist = build_room_list_hermit(self.session_id, key_byte=self.key_byte)
             self.send_pkt(rlist)
-            print(f"[+] Dispatched SA_EnterUser 0x220112 (Channel {channel_id}) + SN_RoomList 0x220204!")
+            # Auto-push M13 FriendList (empty) + M14 MailboxInfo (0 unread) on lobby entry
+            self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
+            self.send_pkt(build_friend_load_hermit(self.session_id, key_byte=self.key_byte))
+            self.send_pkt(build_mailbox_info_hermit(self.session_id, unread=0, total=0, gifts=0, key_byte=self.key_byte))
+            self.send_pkt(build_gift_info_hermit(self.session_id, gift_count=0, key_byte=self.key_byte))
+            print(f"[+] Dispatched SA_EnterUser 0x220112 (Channel {channel_id}) + SN_RoomList 0x220204 "
+                  f"+ SN_FriendList (0x320101) empty + SN_MailboxInfo (0x310201) 0 unread!")
 
         # 6b. CQ_LeaveChannel (0x220114, Back button in Lobby) -> SA_LeaveChannel (0x220115) + SN_ChannelList (0x220102)
         elif pkt_id == 0x220114:
@@ -2209,6 +2294,16 @@ class HermitClientSession:
             self.room_users[0]["nickname"] = nick
             users = self.room_users
             p_cur, g_cur = self.cached_loadout if self.cached_loadout else get_user_loadout(uid_db)
+            # Wait for TheRawServer.exe UDP 27888 to be ready BEFORE sending SN_HostConnect.
+            # If the port is not yet bound, the client will get ICMP "port unreachable" and
+            # CMissionMgr::CheckConnectionResult will return LT_ESCABORT immediately.
+            # Also catches the HostGame-failed-silently bug (old builds without early return).
+            _srv_ready = wait_for_raw_server_udp(port=27888, timeout=8.0)
+            if not _srv_ready:
+                print("[!] WARNING: UDP 27888 not ready after 8s — sending SN_HostConnect anyway (may fail)", flush=True)
+            else:
+                print("[+] UDP 27888 confirmed ready — dispatching SN_HostConnect", flush=True)
+
             # IMPORTANT: Dispatch the 4 battle packets FIRST so the client transitions to the
             # "connecting to host" scene and does not drop the TCP session while we wait for
             # TheRawServer.exe to boot (restart can take 3-5s; client TCP idle timeout is ~3s).
@@ -2529,6 +2624,37 @@ class HermitClientSession:
                 print(f"[+] Chat '/achievements' -> Dispatched SN_AchieveList (0x2A0101, {len(rows)}) "
                       f"+ SN_AchieveReward (0x2A0102) + SN_AchieveComplete (0x2A0103)!")
                 return
+
+            elif low_cmd.startswith("/friends"):
+                # M13 — push friend list UI (empty friend list)
+                self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
+                self.send_pkt(build_friend_load_hermit(self.session_id, key_byte=self.key_byte))
+                chat_payload = ("[SISTEMA]: Lista de amigos enviada (0 amigos).").encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/friends' -> Dispatched SN_FriendList (0x320101) empty + SN_FriendLoad (0x320102)!")
+                return
+
+            elif low_cmd.startswith("/mail"):
+                # M14 — push mailbox UI (empty inbox)
+                self.send_pkt(build_mailbox_info_hermit(self.session_id, unread=0, total=0, gifts=0, key_byte=self.key_byte))
+                self.send_pkt(build_mailbox_mail_hermit(self.session_id, mails=[], key_byte=self.key_byte))
+                self.send_pkt(build_gift_info_hermit(self.session_id, gift_count=0, key_byte=self.key_byte))
+                chat_payload = ("[SISTEMA]: MailBox enviada (caixa vazia).").encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/mail' -> Dispatched SN_MailboxInfo (0x310201) + SN_Mail (0x310202) + SN_GiftInfo (0x310301)!")
+                return
+
+            elif low_cmd.startswith("/inspector"):
+                # M24 — unlock GM Inspector overlay
+                self.send_pkt(build_gm_login_hermit(self.session_id, key_byte=self.key_byte))
+                parts = raw_msg.split(None, 1)
+                msg = parts[1] if len(parts) > 1 else "GM Inspector ativo."
+                self.send_pkt(build_gm_all_notify_hermit(self.session_id, message=msg, key_byte=self.key_byte))
+                chat_payload = (f"[GM]: {msg}").encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/inspector' -> Dispatched SN_GM_Login (0x380101) + SN_GM_AllNotify (0x380201)!")
+                return
+
             try:
                 if self.lobby_ext is None:
                     from d187_lobby_extensions import LobbyExtensionService
@@ -2657,6 +2783,71 @@ class HermitClientSession:
             # Client sender VAs: 0x100c127f, 0x100c137f.
             print(f"[+] CN_CancelMatching (0x223111) received — cancelling QuickMatch queue")
             cancel_quickmatch_queue(self, reason_code=0)
+
+        # ============================================================================
+        # M13 Friends / Messenger request handlers (NMessanger)
+        # ============================================================================
+        elif pkt_id == PACKET_CN_FRIEND_ADD:
+            # Client requested adding a friend — return SA_AddResult code 0 (success) + refresh list
+            self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_ADD_RES, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
+            print(f"[+] CN_FriendAdd (0x320201) -> SA_AddResult (0x320202) + SN_FriendList empty!")
+
+        elif pkt_id == PACKET_CN_FRIEND_DELETE:
+            # Client requested deleting a friend
+            self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_DELETE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
+            print(f"[+] CN_FriendDelete (0x320221) -> SA_Delete (0x320222) + SN_FriendList empty!")
+
+        elif pkt_id == 0x320211:
+            # CN_FriendChat (Messenger whisper) — echo back
+            payload_text = plain_packet[16:144].decode("utf-8", "replace").rstrip("\x00")
+            resp_payload = struct.pack("<HH", 1, 0) + payload_text.encode("utf-8", "replace")[:64].ljust(64, b"\x00")
+            self.send_pkt(build_hermit_packet(0x320212, self.session_id, resp_payload, self.key_byte))
+            print(f"[+] CN_FriendChat (0x320211) -> SN_FriendChat (0x320212) echo!")
+
+        # ============================================================================
+        # M14 MailBox request handlers (NMailBox)
+        # ============================================================================
+        elif pkt_id == PACKET_CQ_MAIL_SEND:
+            # Client sent a mail — ack with SA_Send code 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_MAIL_SEND, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_MailSend (0x310211) -> SA_MailSend (0x310212)!")
+
+        elif pkt_id == PACKET_CQ_MAIL_DELETE:
+            # Client deleted mail(s)
+            self.send_pkt(build_hermit_packet(PACKET_SA_MAIL_DELETE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_mailbox_info_hermit(self.session_id, unread=0, key_byte=self.key_byte))
+            print(f"[+] CQ_MailDelete (0x310218) -> SA_MailDelete (0x310219) + SN_MailboxInfo updated!")
+
+        elif pkt_id == 0x310316:
+            # CQ_ReceiveItem (gift claim) -> SA_ReceiveItem
+            self.send_pkt(build_hermit_packet(0x310317, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_gift_info_hermit(self.session_id, gift_count=0, key_byte=self.key_byte))
+            print(f"[+] CQ_ReceiveItem (0x310316) -> SA_ReceiveItem (0x310317) + SN_GiftInfo updated!")
+
+        # ============================================================================
+        # M22 UserRecord overlay requests
+        # ============================================================================
+        elif pkt_id == 0x220413:
+            # CQ_UserRecord (request player stats card) -> SN_Record inline (0x220412)
+            if self.user_data:
+                payload = build_record_hermit(self.session_id, self.user_data, key_byte=self.key_byte)
+                self.send_pkt(payload)
+            print(f"[+] CQ_UserRecord (0x220413) -> SN_Record inline (0x220412)!")
+
+        # ============================================================================
+        # M24 GM Inspector requests
+        # ============================================================================
+        elif pkt_id == 0x380102:
+            # CQ_GM_Logout — acknowledge
+            self.send_pkt(build_hermit_packet(0x380103, self.session_id, struct.pack("<H", 0), self.key_byte))
+            print(f"[+] CQ_GM_Logout (0x380102) -> SN_GM_LogoutAck (0x380103)!")
 
         else:
             print(f"[?] Unknown / Unhandled Hermit Packet ID: 0x{pkt_id:X}")
@@ -3154,6 +3345,97 @@ def scoreboard_heartbeat_thread():
         except Exception as e:
             print(f"[-] Scoreboard heartbeat error: {e}")
         time.sleep(1.0)
+
+
+# ============================================================================
+# M13 Friends / Messenger builders (NMessanger family)
+# ============================================================================
+
+def build_friend_list_hermit(session_id: int, friends: list = None, key_byte: int = 0x0F) -> bytes:
+    """
+    SN_FriendList (0x320101) — NMessanger::NData::FriendList handler.
+    Layout (inferred from RTTI NMessanger_NFriend_SN_FriendList @ 0x104EE4C0):
+      uint16 count
+      per friend (40B each):
+        uint32 user_id
+        char[25] nickname (null-padded)
+        uint8  rank
+        uint8  is_online
+        uint8  _pad[9]
+    """
+    if friends is None:
+        friends = []
+    payload = struct.pack("<H", len(friends))
+    for f in friends:
+        nick_b = f.get("nickname", "").encode("utf-8", "replace")[:24].ljust(25, b"\x00")
+        payload += struct.pack("<I", f.get("user_id", 0))
+        payload += nick_b
+        payload += struct.pack("<BBB", f.get("rank", 1), 1 if f.get("online") else 0, 0)
+        payload += b"\x00" * 9
+    return build_hermit_packet(PACKET_SN_FRIEND_LIST, session_id, payload, key_byte)
+
+
+def build_friend_load_hermit(session_id: int, key_byte: int = 0x0F) -> bytes:
+    """SN_FriendLoad (0x320102) — signals friend list fully loaded."""
+    return build_hermit_packet(PACKET_SN_FRIEND_LOAD, session_id, struct.pack("<H", 0), key_byte)
+
+
+# ============================================================================
+# M14 MailBox builders (NMailBox family)
+# ============================================================================
+
+def build_mailbox_info_hermit(session_id: int, unread: int = 0, total: int = 0,
+                               gifts: int = 0, key_byte: int = 0x0F) -> bytes:
+    """
+    SN_MailboxInfo (0x310201) — badge counts on lobby icon.
+    Layout (inferred): uint16 unread_mail, uint16 total_mail, uint16 gift_count
+    """
+    payload = struct.pack("<HHH", unread, total, gifts)
+    return build_hermit_packet(PACKET_SN_MAILBOX_INFO, session_id, payload, key_byte)
+
+
+def build_mailbox_mail_hermit(session_id: int, mails: list = None, key_byte: int = 0x0F) -> bytes:
+    """
+    SN_Mail (0x310202) — inbox header list (empty inbox = count 0).
+    Layout (inferred): uint16 count, then per mail (96B):
+      uint32 mail_id, uint32 sender_id, char[25] sender_nick,
+      char[48] subject (UTF-8), uint32 timestamp, uint8 is_read
+    """
+    if mails is None:
+        mails = []
+    payload = struct.pack("<H", len(mails))
+    for m in mails:
+        nick_b = m.get("sender", "System").encode("utf-8", "replace")[:24].ljust(25, b"\x00")
+        subj_b = m.get("subject", "").encode("utf-8", "replace")[:47].ljust(48, b"\x00")
+        payload += struct.pack("<II", m.get("mail_id", 1), m.get("sender_id", 0))
+        payload += nick_b
+        payload += subj_b
+        payload += struct.pack("<IB", m.get("ts", 0), 0)
+    return build_hermit_packet(PACKET_SN_MAILBOX_MAIL, session_id, payload, key_byte)
+
+
+def build_gift_info_hermit(session_id: int, gift_count: int = 0, key_byte: int = 0x0F) -> bytes:
+    """SN_Gift::Info (0x310301) — gift badge count."""
+    payload = struct.pack("<HH", gift_count, 0)
+    return build_hermit_packet(PACKET_SN_GIFT_INFO, session_id, payload, key_byte)
+
+
+# ============================================================================
+# M24 GM Inspector builder (NInsperctor family)
+# ============================================================================
+
+def build_gm_login_hermit(session_id: int, key_byte: int = 0x0F) -> bytes:
+    """
+    SN_GM_Login (0x380101) — NInsperctor::NChannel::Login.
+    Unlocks GM Inspector overlay. Minimal payload: uint16 status (0 = OK).
+    """
+    return build_hermit_packet(PACKET_SN_GM_LOGIN, session_id, struct.pack("<HH", 0, 1), key_byte)
+
+
+def build_gm_all_notify_hermit(session_id: int, message: str = "", key_byte: int = 0x0F) -> bytes:
+    """SN_GM_AllNotify (0x380201) — broadcast inspector notification."""
+    msg_b = message.encode("utf-8", "replace")[:127].ljust(128, b"\x00")
+    return build_hermit_packet(PACKET_SN_GM_ALL_NOTIFY, session_id, msg_b, key_byte)
 
 
 # Auto-start the scoreboard heartbeat thread at module import time (safe: it
