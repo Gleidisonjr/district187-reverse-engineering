@@ -273,9 +273,27 @@ class com.cjgamelab.s2.view.component.popup.room.CreateRoomDialog extends com.cj
       }
       this.gambleModeMC.ticketTypeCB.dataProvider = dp;
       this.gambleModeMC.ticketTypeCB.selectedIndex = 3; // default: Tier Ouro
-      // D187: pre-select the "vs Bots" radio so the dialog defaults to bot mode.
-      this.gambleRoomBtn.selected = true;
-      this.normalRoomBtn.selected = false;
+      // D187: pre-select the "vs Bots" radio via the ButtonGroup controller.
+      // Setting .selected = true directly is a no-op in gfx.controls.Button when the
+      // field already matches, and it never deselects the sibling. The correct path is
+      // this.gambleRoomBtn.group.setSelectedButton(this.gambleRoomBtn) which
+      // (a) sets normalRoomBtn.selected = false,
+      // (b) sets gambleRoomBtn.selected = true,
+      // (c) dispatches "change" on the group.
+      var grp = this.gambleRoomBtn.group;
+      if (grp != null && grp.setSelectedButton != undefined)
+      {
+         grp.setSelectedButton(this.gambleRoomBtn);
+      }
+      else
+      {
+         // Fallback: bypass the equality guard by flipping to false first.
+         this.normalRoomBtn.selected = false;
+         this.gambleRoomBtn._selected = false;
+         this.gambleRoomBtn.selected = true;
+      }
+      // Force the gamble panel visible (the click handler would do this on a real user
+      // click; setSelectedButton only dispatches "change", not "click").
       this.gambleModeMC._visible = true;
       this.clanModeMC._visible = false;
    }
