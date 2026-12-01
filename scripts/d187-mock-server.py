@@ -258,27 +258,59 @@ def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
         return False
 
 
-def wait_for_raw_server_udp(port: int = 27888, timeout: float = 8.0) -> bool:
-    """Block until TheRawServer.exe is bound to UDP port or timeout.
+def wait_for_raw_server_udp(port: int = 27888, timeout: float = 15.0) -> bool:
+    """Block until TheRawServer.exe is fully ready to accept UDP clients or timeout.
 
-    Uses bind-attempt trick: if binding to the port fails (OSError/EADDRINUSE),
-    something is already holding it — i.e. TheRawServer.exe HostGame() succeeded.
-    Returns True if server is ready, False on timeout.
+    Two-phase check:
+    Phase 1 — port bind: HostGame() succeeded and UDP socket is open.
+    Phase 2 — log sentinel: 'Entering server tick loop' appears in server_host.log,
+               confirming StartWorld() completed and pServer->Update() is now running.
+
+    Without phase 2, the client sends its LithTech UDP handshake while the engine is
+    mid-StartWorld and cannot call Update(). Handshake packets pile up in the kernel
+    buffer, the client's timeout fires, and CheckConnectionResult returns LT_ESCABORT.
     """
     import socket as _socket
     deadline = time.time() + timeout
+
+    # Phase 1: wait for port 27888 to be bound (HostGame succeeded)
+    port_bound = False
     while time.time() < deadline:
         try:
             s = _socket.socket(_socket.AF_INET, _socket.SOCK_DGRAM)
             s.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 0)
             s.bind(("0.0.0.0", port))
             s.close()
-            # Bind succeeded → port not in use → server not ready yet
+            # Bind succeeded → port free → HostGame not done yet
         except OSError:
-            # Bind failed → port already bound → TheRawServer.exe HostGame OK
-            return True
+            # Bind failed → port held → HostGame OK
+            port_bound = True
+            break
         time.sleep(0.15)
-    return False
+
+    if not port_bound:
+        return False
+
+    # Phase 2: wait for 'Entering server tick loop' sentinel in server_host.log.
+    # This line is emitted by d187_server_host.cpp immediately after StartWorld()
+    # and SetMissionState() complete — the engine is now ticking and will process
+    # the LithTech UDP handshake in the very next Update() call.
+    tick_sentinel = "Entering server tick loop"
+    while time.time() < deadline:
+        try:
+            if os.path.exists(SERVER_HOST_LOG_PATH):
+                with open(SERVER_HOST_LOG_PATH, "r", errors="replace") as _lf:
+                    if tick_sentinel in _lf.read():
+                        return True
+        except OSError:
+            pass
+        time.sleep(0.2)
+
+    # Timed out before sentinel appeared — server port is bound but world loading
+    # is unusually slow. Send SN_HostConnect anyway; worst case the handshake fails.
+    print("[!] wait_for_raw_server_udp: 'Entering server tick loop' not seen in log "
+          f"within {timeout:.0f}s — sending SN_HostConnect anyway (may race)", flush=True)
+    return port_bound
 
 # ---------------------------------------------------------------------------
 # GADB Character HRECORD Loader
