@@ -78,6 +78,21 @@ def _load_handlers() -> Set[int]:
         elif tok in consts:
             handled.add(consts[tok])
 
+    # Source 3: resp_pkt_id = PACKET_X — login-family SA_ set via variable before
+    # build_login_success_response(resp_pkt_id, ...) so static regex can't see the opcode
+    # inside the builder call; capture the assignment instead.
+    for m in re.finditer(r"resp_pkt_id\s*=\s*(PACKET_[A-Z0-9_]+)", text):
+        tok = m.group(1)
+        if tok in consts:
+            handled.add(consts[tok])
+
+    # Source 4: resp_op / ack_op = PACKET_X — shop/equip/team handlers that pick the
+    # response opcode via a local variable then call build_hermit_packet(resp_op, ...)
+    for m in re.finditer(r"(?:resp_op|ack_op)\s*=\s*(PACKET_[A-Z0-9_]+)", text):
+        tok = m.group(1)
+        if tok in consts:
+            handled.add(consts[tok])
+
     return handled
 
 
@@ -216,6 +231,7 @@ def test_handler_opcodes_exist_in_schema(capsys):
         0x380101,  # SA_GM_Login (NInsperctor)
         0x380103,  # SA_GM_AllNotify (NInsperctor)
         0x380201,  # SA_GM_Kick / SA_InspectorResult
+        0x220315,  # SA_TeamSwap (NMatchup NTeam) — discovered post-schema via RE
     }
     stray = handlers - all_opcodes - meta_allow - known_post_schema
     if stray:

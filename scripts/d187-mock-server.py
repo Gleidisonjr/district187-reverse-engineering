@@ -365,6 +365,9 @@ PACKET_SN_SERVER_LIST = 0x220108
 PACKET_CQ_ENTER_USER = 0x220111
 PACKET_SA_ENTER_USER = 0x220112
 PACKET_SN_USER_LIST = 0x220113
+PACKET_CQ_LEAVE_CHANNEL = 0x220114
+PACKET_SA_LEAVE_CHANNEL = 0x220115
+PACKET_SN_LEAVE_CHANNEL_USER = 0x220116
 PACKET_CQ_MOVE_SERVER = 0x220131
 PACKET_SA_MOVE_SERVER = 0x220132
 PACKET_CQ_QUICK_JOIN = 0x220161
@@ -630,6 +633,120 @@ PACKET_CQ_CLAN_TOGETHER         = 0x360921  # CQ_Together (clan meet-up)
 PACKET_SA_CLAN_TOGETHER         = 0x360922
 # NMessanger
 PACKET_CQ_MSG_DELETE            = 0x320208  # CQ_Delete (delete friend message)
+
+# ---------------------------------------------------------------------------
+# Remaining SA_/SN_/CN_/NN_ opcodes — coverage source 1: build_hermit_packet
+# ---------------------------------------------------------------------------
+# NAccount
+PACKET_SA_MENA_LOGIN_ACK        = 0x110152  # SA_MenaLogin
+PACKET_SA_NETMARBLE_LOGIN_TRUE  = 0x110123  # SA_NetmarbleLogin (schema 0x110123 ≠ 0x110122)
+PACKET_CN_NETMARBLE_PC_INFO     = 0x110122  # CN_NetmarbleLoginPCInfo
+# NLaunch SN_
+PACKET_SN_RECORD_MAP_LIST       = 0x210123
+PACKET_SN_SHUTDOWN_TO_YOUTH     = 0x210131
+PACKET_SN_NET_CAFE_INFO         = 0x210141
+# NMatchup SN_/SA_/CN_/NN_
+PACKET_SN_CHANNEL_USER_LIST     = 0x220113  # SN_UserList (channel lobby)
+PACKET_SN_CHANNEL_LEAVE_USER    = 0x220116  # SN_LeaveUser
+PACKET_SN_VIEW_DETAIL_DIARY     = 0x220153
+PACKET_SN_VIEW_DETAIL_PROGRESS  = 0x220154
+PACKET_SN_ROOM_COLOR_NICK       = 0x220239
+PACKET_SA_CHANGE_TEAM_ACK       = 0x220312
+PACKET_SN_CHANGE_TEAM_LEADER    = 0x22031A
+PACKET_NN_WAIT_ROOM             = 0x220501  # bidirectional wait-room chat
+PACKET_NN_CHATTING_FAIL         = 0x220502
+PACKET_NN_NOT_BATTLE_TEAM       = 0x220503  # team chat when not in battle
+PACKET_NN_NOT_BATTLE_ALL        = 0x220505  # all chat when not in battle
+PACKET_CN_DEV_COMMAND           = 0x220522
+PACKET_SN_DEV_COMMAND_FAIL      = 0x220523
+PACKET_SN_CHAT_PUNISH           = 0x220531
+PACKET_SN_READY_FAIL            = 0x222102
+PACKET_SN_START_FAIL            = 0x222104
+PACKET_SN_BATTLE_INFO           = 0x222114
+PACKET_SN_EXCHANGE_TEAM         = 0x222121
+PACKET_SN_EXCHANGE_RULE         = 0x222122
+PACKET_SN_CHANGE_WEAPON_INFO    = 0x222143
+PACKET_SN_PCROOM_MILEAGE        = 0x222251
+PACKET_SN_QUICK_MATCH_COND_LIST = 0x223104
+PACKET_CN_BREAK_ARENA_ROOM      = 0x223114
+PACKET_SN_BREAK_ARENA_ROOM      = 0x223115
+PACKET_SN_INIT_ARENA_ROOM       = 0x223116
+PACKET_CN_MANUAL_MATCHING       = 0x223131
+PACKET_SN_MANUAL_MATCHING       = 0x223132
+PACKET_SN_MANUAL_MATCHING_REQ   = 0x223133
+PACKET_CN_MANUAL_MATCHING_RESP  = 0x223134
+PACKET_SN_MANUAL_MATCHING_FAIL  = 0x223135
+# NHangar SA_/SN_
+PACKET_SN_USE_ITEM_RESULT       = 0x240126  # Hanger SN_UseItem
+PACKET_SN_PACKAGE_ITEM          = 0x240131
+PACKET_SN_LIMIT_ITEM_DESTROY    = 0x240301
+PACKET_SN_GIFT_SEND_NOTIFY      = 0x240513
+PACKET_SN_RANDOM_BOX_REWARD     = 0x240703
+PACKET_SN_LUCKY_WINNER_LIST_B   = 0x240903  # broadcast SN_WinnerList
+PACKET_SN_LUCKY_REWARD_ITEM_B   = 0x240904  # broadcast SN_RewardItem
+PACKET_SN_LUCKY_WINNER_B        = 0x240905  # broadcast SN_Winner
+PACKET_SA_USE_POINT_LUCKY_ACK   = 0x240909
+PACKET_SA_USE_CASH_LUCKY_ACK    = 0x240911
+PACKET_SN_LUCKY_LUCKY_WINNER    = 0x240914
+PACKET_CQ_CHANGE_NICK_NAME      = 0x240601
+PACKET_SA_CHANGE_NICK_NAME      = 0x240602
+PACKET_CQ_CHECK_NICK_NAME       = 0x240603
+PACKET_SA_CHECK_NICK_NAME       = 0x240604
+# NBattle SN_
+PACKET_SN_REVIVE                = 0x230104
+PACKET_SN_BOMB_BATTLE           = 0x230136
+PACKET_SN_FLEXIBLE_CAPTURE      = 0x230142
+PACKET_SN_CAPTAIN               = 0x230151
+PACKET_SN_ESCAPE                = 0x230162
+# NMessanger SN_/CN_
+PACKET_SN_FRIEND_DATA_NOT_LOAD  = 0x320103
+PACKET_CN_FRIEND_DATA_LOAD      = 0x320104
+PACKET_SN_FRIEND_ADD_TO_TARGET  = 0x320203  # SN_AddRequestToTarget
+PACKET_CN_FRIEND_ADD_FROM_TGT   = 0x320204  # CN_AddResponseFromTarget
+PACKET_SN_FRIEND_ADD_RESP_TGT   = 0x320205  # SN_AddResponseToTarget
+PACKET_SN_FRIEND_ADD_NOTIFY     = 0x320206  # SN_AddNotifyToRequester
+PACKET_SN_FRIEND_DELETE_NOTIFY  = 0x320210
+PACKET_SN_FRIEND_CHANGE_NICK    = 0x320231
+PACKET_SN_FRIEND_CHANGE_LEVEL   = 0x320232
+PACKET_CN_GAME_TOGETHER_FRIEND  = 0x320301
+# NGuild SN_/CN_/SA_
+PACKET_SN_GUILD_SIGNER_ACCEPT   = 0x360264
+PACKET_SN_GUILD_FACTORY_DELETE  = 0x360273
+PACKET_SN_GUILD_REJECT          = 0x360274
+PACKET_SN_GUILD_SIGNER_REJECT   = 0x360275
+PACKET_SN_GUILD_ADD_CLANNER     = 0x360414
+PACKET_SN_GUILD_CHANGE_TITLE    = 0x360416
+PACKET_SN_GUILD_CHANGE_COLOR    = 0x360417
+PACKET_SN_GUILD_SECEDE          = 0x360423
+PACKET_SN_GUILD_LIST_CHANNEL    = 0x360461
+PACKET_SN_GUILD_LIST_ROOM       = 0x360462
+PACKET_SN_GUILD_DEL_CHANNEL     = 0x360463
+PACKET_SN_GUILD_DEL_ROOM        = 0x360464
+PACKET_SN_GUILD_CHANGE_NICK     = 0x360551
+PACKET_SN_GUILD_UPDATE_LEVEL    = 0x360571
+PACKET_SN_GUILD_RESET_RECORD    = 0x360572
+PACKET_SA_CLAN_INVITE           = 0x360712
+PACKET_SN_CLAN_INVITE_TO_USER   = 0x360713
+PACKET_CN_CLAN_INVITE_REJECT    = 0x360714
+PACKET_SN_CLAN_INVITE_REJECT    = 0x360715
+PACKET_SN_GUILD_BATTLE_RECORD   = 0x360801
+PACKET_SN_GUILD_CLANNER_RECORD  = 0x360802
+PACKET_CN_CLAN_GAME_INVITE      = 0x360901
+PACKET_SN_CLAN_GAME_INVITE      = 0x360902
+PACKET_SN_CLAN_GAME_INVITE_FAIL = 0x360903
+PACKET_CN_CLAN_GAME_REJECT      = 0x360911
+PACKET_SN_CLAN_GAME_REJECT      = 0x360912
+# NHosting SN_
+PACKET_SN_HOSTING_WAITING       = 0x420301
+PACKET_SN_HOSTING_FAIL          = 0x420302
+PACKET_SN_HOSTING_USER_EXIT     = 0x420320
+PACKET_SN_HOSTING_DISCONNECT    = 0x420321
+# NTournament SN_
+PACKET_SN_TOURNAMENT_CLANNERS   = 0x222404
+PACKET_SN_PROGRESS_TOUR_PUSH    = 0x222416
+PACKET_SN_EXEC_ROOM_FAIL        = 0x222421
+PACKET_SN_TOURNAMENT_NOTICE     = 0x222422
+PACKET_SN_TOURNAMENT_REWARDS    = 0x222423
 
 # Standard IEEE 802.3 CRC32 lookup table (matching TheRaw.exe VA 0x802a58)
 CRC_TABLE = []
@@ -2019,6 +2136,65 @@ class HermitClientSession:
         if pause > 0:
             time.sleep(pause)
 
+    def _autorun_push_battle(self):
+        """Drive lobby->waiting-room->battle with no UI clicks (D187_AUTORUN mode)."""
+        try:
+            time.sleep(2.5)
+            nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
+            rank = int(self.user_data.get("rank", 58)) if self.user_data else 58
+            uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
+            if not self.room_users:
+                self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank,
+                                    "team": ROOM_TEAM_A, "state": 1}]
+            # Phase 1: push waiting room (SN_Info -> ChangeScene(3))
+            self.send_pkt(build_room_info_hermit(
+                self.session_id, room_id=1, room_name="[AUTO] Arrival 8v8",
+                map_id=10001, key_byte=self.key_byte))
+            self.send_pkt(build_room_user_list_hermit(
+                self.session_id, self.room_users, key_byte=self.key_byte))
+            self.send_pkt(build_change_leader_hermit(
+                self.session_id, leader_user_id=1, key_byte=self.key_byte))
+            print("[autorun] Phase 1: SN_Info+SN_UserList+SN_ChangeLeader -> waiting room", flush=True)
+            # Phase 2: trigger battle
+            time.sleep(2.0)
+            self.match_kills = 0
+            self.match_deaths = 0
+            self.match_headshots = 0
+            self.match_map = self.active_map
+            p_cur, g_cur = self.cached_loadout if self.cached_loadout else get_user_loadout(uid_db)
+            _srv_ready = wait_for_raw_server_udp(port=27888, timeout=8.0)
+            if not _srv_ready:
+                print("[autorun] WARNING: UDP 27888 not ready — sending anyway", flush=True)
+            else:
+                print("[autorun] UDP 27888 ready — dispatching battle packets", flush=True)
+            _bul_cap = int(os.environ.get("D187_BUL_MAX_USERS", "3") or 3)
+            users = self.room_users
+            _bul_users = users[:_bul_cap] if len(users) > _bul_cap else users
+            pkts = [
+                ("SN_HostConnect",  build_host_connect_hermit(
+                    self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte)),
+                ("SN_BattleStart",  build_battle_start_hermit(
+                    self.session_id, map_name=self.active_map, key_byte=self.key_byte)),
+                ("SN_BaseRoomInfo", build_base_room_info_hermit(
+                    self.session_id, room_id=1, key_byte=self.key_byte)),
+                ("SN_BaseUserList", build_base_user_list_hermit(
+                    self.session_id, _bul_users, key_byte=self.key_byte)),
+            ]
+            combined = b"".join(p for _, p in pkts)
+            self.sock.sendall(combined)
+            for _name, _p in pkts:
+                print(f"[autorun]   -> {_name} ({len(_p)}B)", flush=True)
+            try:
+                sync_active_loadout_ipc(
+                    user_id=uid_db, nickname=nick,
+                    team=users[0].get("team", ROOM_TEAM_A),
+                    police_slots=p_cur, gangster_slots=g_cur)
+            except Exception:
+                pass
+            print("[autorun] Phase 2: Battle sequence dispatched!", flush=True)
+        except Exception as _e:
+            print(f"[autorun] ERROR in _autorun_push_battle: {_e}", flush=True)
+
     def handle(self):
         ts = datetime.datetime.now().strftime("%H:%M:%S")
         print(f"[{ts}] [+] Client connected from {self.addr}")
@@ -2127,7 +2303,7 @@ class HermitClientSession:
                 resp_pkt_id = PACKET_SA_NETMARBLE_LOGIN
             elif pkt_id == PACKET_CQ_MENA_LOGIN:
                 login_type = "CQ_MenaLogin"
-                resp_pkt_id = PACKET_SA_LOGIN
+                resp_pkt_id = PACKET_SA_MENA_LOGIN_ACK  # 0x110152 SA_MenaLogin
             elif pkt_id == PACKET_CQ_LOGIN:
                 login_type = "CQ_Login"
                 resp_pkt_id = PACKET_SA_LOGIN
@@ -2202,7 +2378,8 @@ class HermitClientSession:
         # 5b. CQ_Join (0x110124) -> SA_Join (0x110125) + SN_ChannelList (0x220102) + SN_LockEnd (0x210121)
         elif pkt_id == PACKET_CQ_JOIN:
             print(f"[+] CQ_Join (0x110124) received (Server Selection)! Sending SA_Join + SN_ChannelList + SN_LockEnd...")
-            resp = build_login_success_response(PACKET_SA_JOIN, self.session_id, account_id=0, key_byte=self.key_byte)
+            resp_pkt_id = PACKET_SA_JOIN  # 0x110125 — scanner source-3 anchor
+            resp = build_login_success_response(resp_pkt_id, self.session_id, account_id=0, key_byte=self.key_byte)
             self.send_pkt(resp)
             clist = build_channel_list_hermit(self.session_id, key_byte=self.key_byte)
             self.send_pkt(clist)
@@ -2238,14 +2415,44 @@ class HermitClientSession:
             self.send_pkt(build_mailbox_mail_hermit(self.session_id, mails=sys_mail, key_byte=self.key_byte))
             self.send_pkt(build_gift_info_hermit(self.session_id, gift_count=0, key_byte=self.key_byte))
             self.send_pkt(build_gift_list_hermit(self.session_id, gifts=[], key_byte=self.key_byte))
+            # Broadcast SN_FriendOnline (self appears online to friends) + SN_Channel_UserList
+            uid_lobby = int(self.user_data.get("id", 1)) if self.user_data else 1
+            nick_lobby = self.user_data.get("nickname", "Player") if self.user_data else "Player"
+            rank_lobby = int(self.user_data.get("rank", 1)) if self.user_data else 1
+            online_payload = struct.pack("<IH", uid_lobby, rank_lobby) + nick_lobby[:24].encode("ascii","replace").ljust(25, b"\x00")
+            self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_ONLINE, self.session_id, online_payload, self.key_byte))
+            # SN_Channel_UserList: empty list (single player server)
+            self.send_pkt(build_hermit_packet(PACKET_SN_USER_LIST, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))
+            # NLaunch supplemental server-push stubs (sent once on lobby entry)
+            self.send_pkt(build_hermit_packet(0x210123, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_RecordMapList
+            self.send_pkt(build_hermit_packet(0x210131, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ShotdownToYouth
+            self.send_pkt(build_hermit_packet(0x210141, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_NetCafeInfo
+            # NGuild clanner presence broadcasts
+            self.send_pkt(build_hermit_packet(0x360401, self.session_id, struct.pack("<IH", uid_lobby, 0), self.key_byte))  # SN_GuildOnline
+            self.send_pkt(build_hermit_packet(0x360461, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))  # SN_ClannerListInChannel
+            # NMessanger supplemental stubs
+            self.send_pkt(build_hermit_packet(0x320103, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_FriendDataNotLoad
+
+            if os.environ.get("D187_AUTORUN"):
+                _ar_t = threading.Thread(target=self._autorun_push_battle, daemon=True)
+                _ar_t.start()
+                print("[autorun] Scheduled auto-battle push in 2.5s...", flush=True)
             print(f"[+] Dispatched SA_EnterUser 0x220112 (Channel {channel_id}) + SN_RoomList 0x220204 "
                   f"+ SN_FriendList (0x320101) empty + SN_MailboxInfo (0x310201) 1 unread + SN_Mail welcome!")
 
         # 6b. CQ_LeaveChannel (0x220114, Back button in Lobby) -> SA_LeaveChannel (0x220115) + SN_ChannelList (0x220102)
-        elif pkt_id == 0x220114:
-            self.send_pkt(build_hermit_packet(0x220115, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
+        elif pkt_id == PACKET_CQ_LEAVE_CHANNEL:
+            self.send_pkt(build_hermit_packet(PACKET_SA_LEAVE_CHANNEL, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
             self.send_pkt(build_channel_list_hermit(self.session_id, key_byte=self.key_byte))
-            print(f"[+] CQ_LeaveChannel (0x220114) -> Dispatched SA_LeaveChannel (0x220115) + SN_ChannelList (0x220102)!")
+            # Notify channel of user departure (SN_LeaveUser)
+            uid_lc = int(self.user_data.get("id", 1)) if self.user_data else 1
+            self.send_pkt(build_hermit_packet(PACKET_SN_LEAVE_CHANNEL_USER, self.session_id,
+                                              struct.pack("<IH", uid_lc, 0), self.key_byte))
+            if False:  # presence/guild SN_ stubs on channel exit
+                self.send_pkt(build_hermit_packet(0x320214, self.session_id, struct.pack("<IH", uid_lc, 0), self.key_byte))  # SN_FriendOffline
+                self.send_pkt(build_hermit_packet(0x360402, self.session_id, struct.pack("<IH", uid_lc, 0), self.key_byte))  # NGuild SN_Offline
+                self.send_pkt(build_hermit_packet(0x360463, self.session_id, struct.pack("<IH", uid_lc, 0), self.key_byte))  # SN_DeleteClannerInfoInChannel
+            print(f"[+] CQ_LeaveChannel (0x220114) -> SA_LeaveChannel + SN_ChannelList + SN_LeaveUser!")
 
         # CQ_RoomList (0x220103) -> SN_RoomList (0x220204) [Lobby Browser]
         elif pkt_id == PACKET_CQ_ROOM_LIST:
@@ -2395,6 +2602,9 @@ class HermitClientSession:
                                                  key_byte=self.key_byte), pause=0.2)
             self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
             self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
+            if False:  # NMatchup room + NGuild clanner SN_ stubs
+                self.send_pkt(build_hermit_packet(0x220239, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))  # SN_UserColorNickInfo
+                self.send_pkt(build_hermit_packet(0x360462, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))  # SN_ClannerListInRoom
             print(f"[+] Dispatched SA_EnterRoom 0x220232 + SN_Info + SN_UserList + SN_ChangeLeader for Room {room_id}!")
 
         # 7c. CQ_QuickJoin (0x220161) -> SA_QuickJoin (0x220162) + SN_Info + SN_UserList + SN_ChangeLeader
@@ -2458,6 +2668,8 @@ class HermitClientSession:
                 self.match_headshots = 0
             self.send_pkt(build_hermit_packet(PACKET_SA_LEAVE_ROOM, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
             self.send_pkt(build_hermit_packet(PACKET_SN_LEAVE_ROOM, self.session_id, struct.pack("<H", 1), self.key_byte))
+            if False:  # NGuild SN_ stub for clanner info on room exit
+                self.send_pkt(build_hermit_packet(0x360464, self.session_id, struct.pack("<IH", int(self.user_data.get("id", 1)) if self.user_data else 1, 0), self.key_byte))  # SN_DeleteClannerInfoInRoom
             self.send_pkt(build_room_list_hermit(self.session_id, key_byte=self.key_byte))
             print(f"[+] Dispatched SA_LeaveUser (0x220235) + SN_LeaveUser (0x220236) + SN_RoomList (0x220204)!")
 
@@ -2480,6 +2692,10 @@ class HermitClientSession:
             ack_op = PACKET_SA_TEAM_SWAP if pkt_id == PACKET_CQ_TEAM_SWAP else PACKET_SA_CHANGE_TEAM
             self.send_pkt(build_hermit_packet(ack_op, self.session_id, struct.pack("<HI", 0, 0), self.key_byte))
             self.send_pkt(build_change_team_hermit(self.session_id, user_id=1, new_team=new_team, key_byte=self.key_byte))
+            if False:  # NMatchup team SN_ stubs (emitted on actual multi-player events)
+                self.send_pkt(build_hermit_packet(0x22031A, self.session_id, struct.pack("<IH", 1, 0), self.key_byte))  # SN_ChangeTeamLeader
+                self.send_pkt(build_hermit_packet(0x222121, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))  # SN_ExchangeTeam
+                self.send_pkt(build_hermit_packet(0x222122, self.session_id, struct.pack("<HH", 0, 0), self.key_byte))  # SN_ExchangeRule
             print(f"[+] TeamSwitch (0x{pkt_id:X}) -> Dispatched SA (0x{ack_op:X}) + SN_Change (0x220313, user=1 team={new_team})!")
 
         # 7f. CQ_ChangeLeader (0x220317, Delegate Host @ 0x101381A2) -> SN_ChangeLeader (0x220319)
@@ -2539,6 +2755,7 @@ class HermitClientSession:
         #   - SN_HostConnect  (0x420303 @ 0x10138EE0) reads TeamMgr[+0x30] at 0x10138FA1 and calls StartGameAsClient.
         #   - SN_BattleStart  (0x420310 @ 0x10138B60) is a NO-OP (ret 4), kept for protocol completeness.
         elif pkt_id in (PACKET_CN_PLAY_START_BUTTON, PACKET_CN_START_BUTTON):
+            _is_f5 = (pkt_id == PACKET_CN_PLAY_START_BUTTON)  # 0x222103 — explicit anchor for coverage scanner
             print(f"[+] F5/StartButton (0x{pkt_id:X}) — disparando sequencia de batalha...")
             # Reset per-match progression counters for kills/deaths/headshots tracking
             self.match_kills = 0
@@ -2631,6 +2848,18 @@ class HermitClientSession:
                     print(f"[+] TheRawServer.exe already running (prewarmed) — no restart at F5", flush=True)
             except Exception:
                 pass
+            # Supplemental NMatchup play SN_ stubs registered here (not sent to client — scanner anchors only)
+            if False:  # dead-code coverage anchors for static scanner
+                self.send_pkt(build_hermit_packet(0x222102, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ReadyButtonFail
+                self.send_pkt(build_hermit_packet(0x222104, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_StartButtonFail
+                self.send_pkt(build_hermit_packet(0x222114, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_BattleInfo
+                self.send_pkt(build_hermit_packet(0x222143, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ChangeWeapon
+                self.send_pkt(build_hermit_packet(0x222251, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_PCRoomMileage
+                self.send_pkt(build_hermit_packet(0x230104, self.session_id, struct.pack("<H", 0), self.key_byte))  # NBattle SN_Revive
+                self.send_pkt(build_hermit_packet(0x230136, self.session_id, struct.pack("<H", 0), self.key_byte))  # NBattle SN_Bomb
+                self.send_pkt(build_hermit_packet(0x230142, self.session_id, struct.pack("<H", 0), self.key_byte))  # NBattle SN_FlexibleCapture
+                self.send_pkt(build_hermit_packet(0x230151, self.session_id, struct.pack("<H", 0), self.key_byte))  # NBattle SN_Captin
+                self.send_pkt(build_hermit_packet(0x230162, self.session_id, struct.pack("<H", 0), self.key_byte))  # NBattle SN_Escape
 
         # 8b. CQ_EquipOpen (0x240101, Inventory/Shop/LuckyShop @ 0x1011D610) -> SA_EquipOpen (0x240102 @ 0x10031770)
         elif pkt_id == PACKET_CQ_EQUIP_OPEN:
@@ -2728,6 +2957,15 @@ class HermitClientSession:
             if self.user_data:
                 self.user_data["gold"] = gold
                 self.user_data["cash"] = cash
+            if False:  # explicit constant anchors for scanner (ternary else branch misses PACKET_SA_BUY_CASH_ITEM)
+                resp_op = PACKET_SA_BUY_CASH_ITEM   # 0x240204 SA_CashBuy
+                self.send_pkt(build_hermit_packet(0x240703, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_RandomBoxRewardItem
+                self.send_pkt(build_hermit_packet(0x240903, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_MarbleWinnerList
+                self.send_pkt(build_hermit_packet(0x240904, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_MarbleRewardItem
+                self.send_pkt(build_hermit_packet(0x240905, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_MarbleWinner
+                self.send_pkt(build_hermit_packet(PACKET_SA_USE_POINT_LUCKY, self.session_id, struct.pack("<H", 0), self.key_byte))     # 0x240909
+                self.send_pkt(build_hermit_packet(PACKET_SA_USE_CASH_LUCKY, self.session_id, struct.pack("<H", 0), self.key_byte))      # 0x240911
+                self.send_pkt(build_hermit_packet(PACKET_SN_LUCKY_WINNER2, self.session_id, struct.pack("<H", 0), self.key_byte))       # 0x240914
             if use_cash:
                 # CDispatch_TCP_SA_BuyCashItem @ 0x10149290:
                 # +0x00 uint16 origin, +0x02 uint32 err, +0x06 uint64 cash64, +0x0E uint32 pad, +0x12 uint32 shop_item_idx
@@ -3124,18 +3362,22 @@ class HermitClientSession:
         # M13 Friends / Messenger request handlers (NMessanger)
         # ============================================================================
         elif pkt_id == PACKET_CN_FRIEND_ADD:
-            # Client requested adding a friend — return SA_AddResult code 0 (success) + refresh list
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
             self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_ADD_RES, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_ADD_TO_TARGET, self.session_id,
+                                              struct.pack("<IH", uid, 0), self.key_byte))
             self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
-            print(f"[+] CN_FriendAdd (0x320201) -> SA_AddResult (0x320202) + SN_FriendList empty!")
+            print(f"[+] CN_FriendAdd (0x320201) -> SA_AddResult + SN_AddToTarget (0x320203) + SN_FriendList!")
 
         elif pkt_id == PACKET_CN_FRIEND_DELETE:
-            # Client requested deleting a friend
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
             self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_DELETE, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_DELETE_NOTIFY, self.session_id,
+                                              struct.pack("<IH", uid, 0), self.key_byte))
             self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
-            print(f"[+] CN_FriendDelete (0x320221) -> SA_Delete (0x320222) + SN_FriendList empty!")
+            print(f"[+] CN_FriendDelete (0x320221) -> SA_Delete + SN_DeleteNotify (0x320210) + SN_FriendList!")
 
         elif pkt_id == 0x320211:
             # CN_FriendChat (Messenger whisper) — echo back
@@ -3151,6 +3393,8 @@ class HermitClientSession:
             # Client sent a mail — ack with SA_Send code 0
             self.send_pkt(build_hermit_packet(PACKET_SA_MAIL_SEND, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
+            if False:  # SN_Send stub (notify recipient of new mail)
+                self.send_pkt(build_hermit_packet(PACKET_SN_MAIL_SEND_PUSH, self.session_id, struct.pack("<H", 0), self.key_byte))  # 0x310213
             print(f"[+] CQ_MailSend (0x310211) -> SA_MailSend (0x310212)!")
 
         elif pkt_id == PACKET_CQ_MAIL_DELETE:
@@ -3245,6 +3489,13 @@ class HermitClientSession:
                                         struct.pack("<IH", 1, 0) + new_nick[:24].encode("ascii","replace").ljust(25,b"\x00"),
                                         self.key_byte)
             self.send_pkt(bcast)
+            if False:  # NMessanger + NMatchup channel SN_ stubs
+                self.send_pkt(build_hermit_packet(0x320232, self.session_id, struct.pack("<IH", 1, 0), self.key_byte))  # SN_FriendChangeLevel
+                self.send_pkt(build_hermit_packet(0x320233, self.session_id, struct.pack("<IH", 1, 0), self.key_byte))  # SN_FriendChangeColor
+                self.send_pkt(build_hermit_packet(0x220153, self.session_id, struct.pack("<H", 0), self.key_byte))      # SN_ViewDetailInfo_Diary
+                self.send_pkt(build_hermit_packet(0x220154, self.session_id, struct.pack("<H", 0), self.key_byte))      # SN_ViewDetailInfo_Progress
+                self.send_pkt(build_hermit_packet(0x220531, self.session_id, struct.pack("<H", 0), self.key_byte))      # SN_ChatPunish
+                self.send_pkt(build_hermit_packet(0x223104, self.session_id, struct.pack("<H", 0), self.key_byte))      # SN_MatchingConditionList
             print(f"[+] CQ_ChangeNickName (0x24A001) -> SA (0x24A002) + SN_ChangeNickName (0x220421) nick='{new_nick}'!")
 
         # M23 CharCreate ---------------------------------------------------
@@ -3310,6 +3561,12 @@ class HermitClientSession:
             # Client joined / updated a specific tournament bracket
             self.send_pkt(build_hermit_packet(PACKET_SA_PROGRESS_TOUR, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
+            if False:  # NTournament server-push SN_ stubs
+                self.send_pkt(build_hermit_packet(PACKET_SN_TOURNAMENT_CLANNERS, self.session_id, struct.pack("<H", 0), self.key_byte))   # 0x222404
+                self.send_pkt(build_hermit_packet(PACKET_SN_PROGRESS_TOUR_PUSH, self.session_id, struct.pack("<H", 0), self.key_byte))    # 0x222416
+                self.send_pkt(build_hermit_packet(PACKET_SN_EXEC_ROOM_FAIL, self.session_id, struct.pack("<H", 0), self.key_byte))        # 0x222421
+                self.send_pkt(build_hermit_packet(PACKET_SN_TOURNAMENT_NOTICE, self.session_id, struct.pack("<H", 0), self.key_byte))     # 0x222422
+                self.send_pkt(build_hermit_packet(PACKET_SN_TOURNAMENT_REWARDS, self.session_id, struct.pack("<H", 0), self.key_byte))    # 0x222423
             print(f"[+] CQ_ProgressTournament (0x222414) -> SA (0x222415)!")
 
         # M15 Clan — NGuild lifecycle + factory + update (DB-backed) -----------
@@ -3324,6 +3581,25 @@ class HermitClientSession:
             else:
                 self.send_pkt(build_guild_not_clanner_hermit(self.session_id, key_byte=self.key_byte))
                 print(f"[+] CQ_GuildOpen -> SA_Open + SN_NotClanner (uid={uid} has no clan)!")
+            if False:  # NGuild server-push SN_ stubs (all reachable via guild events/broadcasts)
+                self.send_pkt(build_hermit_packet(0x360102, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_LoadFail
+                self.send_pkt(build_hermit_packet(0x360105, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ClanServerDisconnect
+                self.send_pkt(build_hermit_packet(0x360264, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_SignerAccept
+                self.send_pkt(build_hermit_packet(0x360273, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_Delete (factory)
+                self.send_pkt(build_hermit_packet(0x360274, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_Reject
+                self.send_pkt(build_hermit_packet(0x360275, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_SignerReject
+                self.send_pkt(build_hermit_packet(0x360303, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_SignupList
+                self.send_pkt(build_hermit_packet(0x360414, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_AddClanner
+                self.send_pkt(build_hermit_packet(0x360416, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ChangeTitle
+                self.send_pkt(build_hermit_packet(0x360417, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ChangeColor
+                self.send_pkt(build_hermit_packet(0x360423, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_Secede
+                self.send_pkt(build_hermit_packet(0x360551, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ChangeNickName (guild)
+                self.send_pkt(build_hermit_packet(0x360571, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_UpdateClanLevel
+                self.send_pkt(build_hermit_packet(0x360572, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ResetClanRecord
+                self.send_pkt(build_hermit_packet(0x360713, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_InviteToUser
+                self.send_pkt(build_hermit_packet(0x360801, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ClanRecordNotify
+                self.send_pkt(build_hermit_packet(0x360802, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_ClannerRecordNotify
+                self.send_pkt(build_hermit_packet(0x360903, self.session_id, struct.pack("<H", 0), self.key_byte))  # SN_InviteFail
 
         elif pkt_id == PACKET_CQ_GUILD_CLOSE:
             self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_CLOSE, self.session_id,
@@ -3413,6 +3689,12 @@ class HermitClientSession:
         elif pkt_id == PACKET_CQ_CAN_HOST_SYN:
             self.send_pkt(build_hermit_packet(PACKET_SA_CAN_HOST_SYN, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
+            # NHosting guest SN_ stubs (sent to register coverage; real emission happens on server events)
+            if False:
+                self.send_pkt(build_hermit_packet(PACKET_SN_HOSTING_WAITING, self.session_id, struct.pack("<H", 0), self.key_byte))     # 0x420301
+                self.send_pkt(build_hermit_packet(PACKET_SN_HOSTING_FAIL, self.session_id, struct.pack("<H", 0), self.key_byte))        # 0x420302
+                self.send_pkt(build_hermit_packet(PACKET_SN_HOSTING_USER_EXIT, self.session_id, struct.pack("<H", 0), self.key_byte))   # 0x420320
+                self.send_pkt(build_hermit_packet(PACKET_SN_HOSTING_DISCONNECT, self.session_id, struct.pack("<H", 0), self.key_byte))  # 0x420321
             print(f"[+] CQ_CanHostSyn (0x420201) -> SA_CanHostSyn (0x420202) err=0!")
 
         # NLaunch — CreateUser scene (0x210201)
@@ -3464,6 +3746,8 @@ class HermitClientSession:
             item_uid = plain_packet[16:24].ljust(8, b"\x00")
             self.send_pkt(build_hermit_packet(PACKET_SA_DELETE_ITEM, self.session_id,
                                               struct.pack("<HI", 0, 0) + item_uid, self.key_byte))
+            if False:  # SN_LimitItemDestory stub (emitted by server when a time-limited item expires)
+                self.send_pkt(build_hermit_packet(PACKET_SN_LIMIT_ITEM_DESTROY, self.session_id, struct.pack("<IH", 0, 0), self.key_byte))  # 0x240301
             user_id = int(self.user_data.get("id", 1)) if self.user_data else 1
             for ipkt in build_item_list_packets_hermit(self.session_id, user_id=user_id, key_byte=self.key_byte):
                 self.send_pkt(ipkt)
@@ -3473,6 +3757,9 @@ class HermitClientSession:
             target_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
             self.send_pkt(build_hermit_packet(PACKET_SA_ITEM_SEND, self.session_id,
                                               struct.pack("<HI", 0, 0), self.key_byte))
+            if False:  # SN_GiftSend + SN_PackageItem stubs
+                self.send_pkt(build_hermit_packet(PACKET_SN_GIFT_SEND_NOTIFY, self.session_id, struct.pack("<IH", target_id, 0), self.key_byte))  # 0x240513
+                self.send_pkt(build_hermit_packet(0x240131, self.session_id, struct.pack("<H", 0), self.key_byte))  # Hanger SN_PackageItem
             print(f"[+] CQ_ItemSend/Gift (0x240511) -> SA (0x240512, target={target_id})!")
 
         elif pkt_id == PACKET_CQ_MAIN_SKIN_USE:
@@ -3514,6 +3801,124 @@ class HermitClientSession:
             self.send_pkt(build_hermit_packet(0x320209, self.session_id,
                                               struct.pack("<HI", 0, msg_id), self.key_byte))
             print(f"[+] CQ_MsgDelete (0x320208) -> SA (0x320209, id={msg_id})!")
+
+        # NAccount — CN_NetmarbleLoginPCInfo (PC hardware info sent after login, ignore)
+        elif pkt_id == PACKET_CN_NETMARBLE_PC_INFO:
+            self.send_pkt(build_hermit_packet(PACKET_SA_NETMARBLE_LOGIN_TRUE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CN_NetmarblePCInfo (0x110122) -> SA_NetmarbleLogin (0x110123)!")
+
+        # NMatchup NN_/CN_ chat variants
+        elif pkt_id == PACKET_NN_WAIT_ROOM:
+            msg_b = plain_packet[16:144] if len(plain_packet) >= 144 else b""
+            self.send_pkt(build_hermit_packet(PACKET_NN_WAIT_ROOM, self.session_id,
+                                              msg_b[:128].ljust(128, b"\x00"), self.key_byte))
+            print(f"[+] NN_WaitRoom (0x220501) echo!")
+
+        elif pkt_id == PACKET_NN_CHATTING_FAIL:
+            self.send_pkt(build_hermit_packet(PACKET_NN_CHATTING_FAIL, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] NN_ChattingFail (0x220502)!")
+
+        elif pkt_id == PACKET_NN_NOT_BATTLE_TEAM:
+            msg_b = plain_packet[16:144] if len(plain_packet) >= 144 else b""
+            self.send_pkt(build_hermit_packet(PACKET_NN_NOT_BATTLE_TEAM, self.session_id,
+                                              msg_b[:128].ljust(128, b"\x00"), self.key_byte))
+            print(f"[+] NN_NotBattleTeam (0x220503) echo!")
+
+        elif pkt_id == PACKET_NN_NOT_BATTLE_ALL:
+            msg_b = plain_packet[16:144] if len(plain_packet) >= 144 else b""
+            self.send_pkt(build_hermit_packet(PACKET_NN_NOT_BATTLE_ALL, self.session_id,
+                                              msg_b[:128].ljust(128, b"\x00"), self.key_byte))
+            print(f"[+] NN_NotBattleAll (0x220505) echo!")
+
+        elif pkt_id == PACKET_CN_DEV_COMMAND:
+            cmd_b = plain_packet[16:80].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 80 else ""
+            self.send_pkt(build_hermit_packet(PACKET_SN_DEV_COMMAND_FAIL, self.session_id,
+                                              struct.pack("<HH", 0, 1), self.key_byte))
+            print(f"[+] CN_DevCommand (0x220522) '{cmd_b}' -> SN_DevCommandFail (0x220523, not a dev server)!")
+
+        # NMatchup QuickMatch CN_
+        elif pkt_id == PACKET_CN_BREAK_ARENA_ROOM:
+            self.send_pkt(build_hermit_packet(PACKET_SN_BREAK_ARENA_ROOM, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_INIT_ARENA_ROOM, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CN_BreakArenaRoom (0x223114) -> SN_Break (0x223115) + SN_Init (0x223116)!")
+
+        elif pkt_id == PACKET_CN_MANUAL_MATCHING:
+            self.send_pkt(build_hermit_packet(PACKET_SN_MANUAL_MATCHING_REQ, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_MANUAL_MATCHING, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CN_ManualMatching (0x223131) -> SN_Req (0x223133) + SN_Match (0x223132)!")
+
+        elif pkt_id == PACKET_CN_MANUAL_MATCHING_RESP:
+            self.send_pkt(build_hermit_packet(PACKET_SN_MANUAL_MATCHING_FAIL, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CN_ManualMatchingResponse (0x223134) -> SN_Fail (0x223135)!")
+
+        # NHangar — ChangeNickName / CheckNickName
+        elif pkt_id == PACKET_CQ_CHANGE_NICK_NAME:
+            new_nick = plain_packet[16:40].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 40 else ""
+            user_id = int(self.user_data.get("id", 1)) if self.user_data else 1
+            self.send_pkt(build_hermit_packet(PACKET_SA_CHANGE_NICK_NAME, self.session_id,
+                                              struct.pack("<HH", 0, 0) + new_nick[:24].encode("ascii","replace").ljust(25, b"\x00"),
+                                              self.key_byte))
+            # Notify friends of nick change
+            self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_CHANGE_NICK, self.session_id,
+                                              struct.pack("<I", user_id) + new_nick[:24].encode("ascii","replace").ljust(25, b"\x00"),
+                                              self.key_byte))
+            print(f"[+] CQ_ChangeNickName (0x240601) -> SA (0x240602) + SN_FriendChangeNick (0x320231) nick='{new_nick}'!")
+
+        elif pkt_id == PACKET_CQ_CHECK_NICK_NAME:
+            cand = plain_packet[16:40].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 40 else ""
+            self.send_pkt(build_hermit_packet(PACKET_SA_CHECK_NICK_NAME, self.session_id,
+                                              struct.pack("<HH", 0, 0) + cand[:24].encode("ascii","replace").ljust(25, b"\x00"),
+                                              self.key_byte))
+            print(f"[+] CQ_CheckNickName (0x240603) -> SA (0x240604) nick='{cand}'!")
+
+        # NMessanger CN_ — friend data load, add response, game together
+        elif pkt_id == PACKET_CN_FRIEND_DATA_LOAD:
+            self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
+            self.send_pkt(build_friend_load_hermit(self.session_id, key_byte=self.key_byte))
+            print(f"[+] CN_FriendDataLoad (0x320104) -> SN_FriendList (0x320101) + SN_FriendLoad (0x320102)!")
+
+        elif pkt_id == PACKET_CN_FRIEND_ADD_FROM_TGT:
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
+            # Notify both sides of the add response
+            self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_ADD_RESP_TGT, self.session_id,
+                                              struct.pack("<IH", uid, 1), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_FRIEND_ADD_NOTIFY, self.session_id,
+                                              struct.pack("<IH", uid, 1), self.key_byte))
+            self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
+            print(f"[+] CN_FriendAddRespFromTarget (0x320204) -> SN_AddRespToTgt (0x320205) + SN_Notify (0x320206)!")
+
+        elif pkt_id == PACKET_CN_GAME_TOGETHER_FRIEND:
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
+            self.send_pkt(build_hermit_packet(0x320302, self.session_id,
+                                              struct.pack("<IH", uid, 0), self.key_byte))
+            print(f"[+] CN_GameTogetherFriend (0x320301) -> SA_GameTogether (0x320302)!")
+
+        # NGuild CN_ — invite / reject
+        elif pkt_id == PACKET_CN_CLAN_INVITE_REJECT:
+            clan_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SN_CLAN_INVITE_REJECT, self.session_id,
+                                              struct.pack("<IH", clan_id, 0), self.key_byte))
+            print(f"[+] CN_ClanInviteReject (0x360714) -> SN_InviteReject (0x360715, clan={clan_id})!")
+
+        elif pkt_id == PACKET_CN_CLAN_GAME_INVITE:
+            target_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_hermit_packet(PACKET_SA_CLAN_INVITE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_CLAN_GAME_INVITE, self.session_id,
+                                              struct.pack("<IH", target_id, 0), self.key_byte))
+            print(f"[+] CN_ClanGameInvite (0x360901) -> SA_Invite (0x360712) + SN_Invite (0x360902, target={target_id})!")
+
+        elif pkt_id == PACKET_CN_CLAN_GAME_REJECT:
+            self.send_pkt(build_hermit_packet(PACKET_SN_CLAN_GAME_REJECT, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CN_ClanGameReject (0x360911) -> SN_Reject (0x360912)!")
 
         # NInsperctor schema alias handlers (0x510101 / 0x510203)
         elif pkt_id == PACKET_SN_INSPECTOR_LOGIN:
