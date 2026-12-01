@@ -1604,10 +1604,19 @@ def build_base_user_list_hermit(session_id: int, users: list, key_byte: int = 0x
 
 def build_host_connect_hermit(session_id: int, ip: str = "127.0.0.1", port: int = 27888, key_byte: int = 0x0F) -> bytes:
     """
-    SN_HostConnect (0x420303): Handler at 0x10138EE0 -> 0x10138F0B -> CMissionMgr::StartGameAsClient("ip:port", 0, 0)!
-    - Offset 0x10 (payload +0..+1): uint16 LE port (27888)
-    - Offset 0x12 (payload +2): uint8 pad (0)
-    - Offset 0x13 (payload +3..): null-terminated ASCII IP string ("127.0.0.1\x00")
+    SN_HostConnect (0x420303) -> Handler 0x10138EE0 in GameClient.dll.
+
+    Payload layout (VERIFIED 2026-12-01 via Metis MCP disassembly of 0x10138EE0, see
+    notes/d187-sn-hostconnect-payload-format-fix.md for full forensic breakdown):
+
+      packet +0x10 (payload +0..+1): uint16 LE port         ; read by `movzx edx, [esi+0x10]`
+      packet +0x12 (payload +2):     uint8 pad = 0
+      packet +0x13 (payload +3..):   ASCII null-terminated IP string
+                                     ; read by `lea ecx, [esi+0x13]` + strlen loop at 0x10138F30
+
+    Handler concatenates `ip + ":" + itoa(port)` into a CString then calls
+    CMissionMgr::StartGameAsClient(this=[0x10516990], cstr, 0, 0) at 0x10139057
+    (target function 0x100242D0). Failure => "Connect Error" popup via CFlashMenu.
     """
     ip_b = ip.encode("ascii")[:30] + b"\x00"
     payload = struct.pack("<HB", port & 0xFFFF, 0) + ip_b.ljust(32, b"\x00")
