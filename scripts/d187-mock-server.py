@@ -2189,16 +2189,23 @@ class HermitClientSession:
             # TheRawServer.exe to boot (restart can take 3-5s; client TCP idle timeout is ~3s).
             # IPC sync is deferred to background to avoid any disk-write blocking the send.
             try:
+                # Priority order: HostConnect FIRST (tells client where to UDP connect),
+                # then BattleStart (triggers scene transition), then room metadata.
+                # Previously SN_BaseUserList (4KB with 16 users) went 2nd and triggered the
+                # client's post-F5 TCP close before HostConnect was ever read.
                 pkts = [
-                    ("SN_BaseRoomInfo",  build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte)),
-                    ("SN_BaseUserList",  build_base_user_list_hermit(self.session_id, users, key_byte=self.key_byte)),
                     ("SN_HostConnect",   build_host_connect_hermit(self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte)),
                     ("SN_BattleStart",   build_battle_start_hermit(self.session_id, map_name=self.active_map, key_byte=self.key_byte)),
+                    ("SN_BaseRoomInfo",  build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte)),
+                    ("SN_BaseUserList",  build_base_user_list_hermit(self.session_id, users, key_byte=self.key_byte)),
                 ]
+                # Coalesce into one TCP segment to defeat Nagle-like per-send gaps that let
+                # the client interleave its "close TCP" packet between our sends.
+                combined = b"".join(p for _n, p in pkts)
+                self.sock.sendall(combined)
                 for _name, _p in pkts:
-                    self.send_pkt(_p)
                     print(f"[+]   -> dispatched {_name} ({len(_p)}B)", flush=True)
-                print(f"[+] SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112, {len(users)} users, local='{nick}' uid=0) + SN_HostConnect (0x420303) + SN_BattleStart (0x420310)!", flush=True)
+                print(f"[+] SN_HostConnect (0x420303) + SN_BattleStart (0x420310) + SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112, {len(users)} users, local='{nick}' uid=0) — batched {len(combined)}B!", flush=True)
             except Exception as _e:
                 import traceback as _tb
                 print(f"[!] F5 battle dispatch EXCEPTION: {type(_e).__name__}: {_e}", flush=True)
