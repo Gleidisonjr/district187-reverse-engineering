@@ -91,3 +91,6 @@ coverage.xml
 
 # Test artifacts (regenerados a cada run)
 targets/district-187/analytics/test_results.txt
+
+# Pytest ephemeral artifacts
+targets/*/analytics/test_results.txt
