@@ -106,54 +106,12 @@ if (!gc) {
     emit({t: Date.now(), evt:'module_found', module:'GameClient.dll',
           base: base.toString(16), size: gc.size});
 
-    // Hook: CMissionMgr::StartGameAsClient
-    // Disparado quando o cliente recebe SN_HostConnect e tenta conectar ao UDP server.
-    // Diagnóstico primário do bug de world-entry.
-    try {
-        Interceptor.attach(base.add(RVA.StartGameAsClient), {
-            onEnter: function(args) {
-                this.addr = readLitCStr(args[0]);
-                this.raw  = args[0].toString(16);
-                emit({t: Date.now(), evt:'StartGameAsClient_enter',
-                      addr_string: this.addr, raw_ptr: this.raw,
-                      unk1: args[1].toInt32(), unk2: args[2].toInt32()});
-            },
-            onLeave: function(rv) {
-                var r = rv.toInt32();
-                emit({t: Date.now(), evt:'StartGameAsClient_ret', retval: r,
-                      ok: r === 1,
-                      meaning: r === 1 ? 'async connect iniciado' : 'FAIL'});
-            }
-        });
-    } catch(e) {
-        emit({t: Date.now(), evt:'hook_warn', hook:'StartGameAsClient', rva: hex(RVA.StartGameAsClient), err: e.message});
-    }
-
-    // Hook: CMissionMgr::CheckConnectionResult
-    // Polling loop pós-F5. Retorna estado da conexão UDP.
-    // Valores LithTech: 0=Connecting, 4=Connected, 5=Disconnected,
-    //                   6=LT_ESCABORT(GUID mismatch/timeout), 7=addr_failed
-    var _ccCount = 0, _ccLast = -9999;
-    try {
-        Interceptor.attach(base.add(RVA.CheckConnectionResult), {
-            onEnter: function(args) { _ccCount++; this.t0 = Date.now(); },
-            onLeave: function(rv) {
-                var r = rv.toInt32();
-                if (_ccCount <= 5 || r !== _ccLast || _ccCount % 90 === 0) {
-                    var m = { 0:'Connecting', 4:'Connected_OK', 5:'Disconnected',
-                              6:'LT_ESCABORT(GUID_mismatch_or_timeout)',
-                              7:'eConnectAddress_Failed', 0x59:'LT_ESCABORT_0x59' };
-                    emit({t: Date.now(), evt:'CheckConnectionResult',
-                          retval: r, retval_hex: hex(r),
-                          meaning: m[r] || 'unknown_' + hex(r),
-                          call_n: _ccCount, elapsed_ms: Date.now() - this.t0});
-                    _ccLast = r;
-                }
-            }
-        });
-    } catch(e) {
-        emit({t: Date.now(), evt:'hook_warn', hook:'CheckConnectionResult', rva: hex(RVA.CheckConnectionResult), err: e.message});
-    }
+    // NOTE: StartGameAsClient (RVA.StartGameAsClient) and CheckConnectionResult
+    // (RVA.CheckConnectionResult) are NOT hooked here — their RVAs are unverified
+    // and caused ACCESS_VIOLATION crashes (trampoline patching wrong code).
+    // Re-enable only after confirming the exact addresses via disassembly.
+    emit({t: Date.now(), evt:'hook_info',
+          msg:'StartGameAsClient + CheckConnectionResult hooks DISABLED (RVAs unverified)'});
 
     // Hook: PlaySoundEvent — valida d187_frida_audio_expansion
     var _audioCount = 0;
