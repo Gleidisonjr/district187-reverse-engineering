@@ -211,7 +211,7 @@ if (!gc) {
 // ---- ws2_32.dll hooks — detecção de socket UDP (hipótese 4) ----------------
 var TARGET_PORT = 27888;
 
-var sendtoPtr = Module.getExportByName('ws2_32.dll', 'sendto');
+var sendtoPtr = Module.findExportByName('ws2_32.dll', 'sendto');
 if (sendtoPtr) {
     Interceptor.attach(sendtoPtr, {
         onEnter: function(args) {
@@ -224,7 +224,7 @@ if (sendtoPtr) {
     });
 }
 
-var bindPtr = Module.getExportByName('ws2_32.dll', 'bind');
+var bindPtr = Module.findExportByName('ws2_32.dll', 'bind');
 if (bindPtr) {
     Interceptor.attach(bindPtr, {
         onEnter: function(args) {
@@ -238,7 +238,7 @@ if (bindPtr) {
     });
 }
 
-var connectPtr = Module.getExportByName('ws2_32.dll', 'connect');
+var connectPtr = Module.findExportByName('ws2_32.dll', 'connect');
 if (connectPtr) {
     Interceptor.attach(connectPtr, {
         onEnter: function(args) {
@@ -529,9 +529,15 @@ class FridaMonitor:
                                       if k not in ("t", "evt"))
                     print(f"  [{evt}] {vals}")
         elif message.get("type") == "error":
-            desc = message.get("description", "")
-            self.logger.log({"evt": "frida_script_error", "msg": desc})
-            print(f"[!] Frida script error: {desc}")
+            desc  = message.get("description", "")
+            line  = message.get("lineNumber")
+            col   = message.get("columnNumber")
+            stack = message.get("stack", "")[:800]
+            self.logger.log({"evt": "frida_script_error", "msg": desc,
+                             "line": line, "col": col, "stack": stack})
+            print(f"[!] Frida script error at line {line}: {desc}")
+            if stack:
+                print(f"    stack: {stack[:200]}")
 
     def detach(self) -> None:
         try:
