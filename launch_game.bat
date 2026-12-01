@@ -1,9 +1,9 @@
 @echo off
 setlocal
-title District 187: Sin Streets - Launcher (Offline and Dedicated)
+title CPM Strike - Launcher (Offline and Dedicated)
 
 echo =====================================================================
-echo   District 187: Sin Streets - Ultra HD ^& High-FPS Edition
+echo   CPM Strike - Ultra HD ^& High-FPS Edition
 echo   Engine: LithTech Jupiter EX (Direct3D 9)
 echo   Visuals: HD Textures Mounted (HD1-HD6) + Ultra Settings
 echo   Performance: MaxFPS 0 (Uncapped / 144Hz+) + VSync Off
@@ -86,7 +86,7 @@ taskkill /f /im TheRaw.exe >nul 2>&1
 
 echo [*] Inicializando TheRaw.exe...
 cd /d "%CLIENT_DIR%"
-start "" "TheRaw.exe" -arch game -archcfg Default.archcfg -windowtitle "District 187: Sin Streets" +gs_ip 127.0.0.1 +gs_port 12000 +windowed 1 +ScreenWidth 1920 +ScreenHeight 1080 +FlashDevMode 1
+start "" "TheRaw.exe" -arch game -archcfg Default.archcfg -windowtitle "CPM Strike" +gs_ip 127.0.0.1 +gs_port 12000 +windowed 1 +ScreenWidth 1920 +ScreenHeight 1080 +FlashDevMode 1
 
 echo [+] Jogo disparado!
 echo =====================================================================

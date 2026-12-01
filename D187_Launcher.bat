@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title District 187: Sin Streets - Launcher
+title CPM Strike - Launcher
 
 set __COMPAT_LAYER=RunAsInvoker
 where pythonw >nul 2>&1

@@ -14,8 +14,8 @@ import webbrowser
 import customtkinter as ctk
 
 # ── Branding (rename here when game name is decided) ──────────────────────────
-GAME_TITLE        = "DISTRICT 187"
-GAME_SUBTITLE     = "Sin Streets — Standalone Edition"
+GAME_TITLE        = "CPM STRIKE"
+GAME_SUBTITLE     = "Online Multiplayer — Standalone Edition"
 GAME_VERSION      = "v1.0.0"
 WINDOW_TITLE      = f"{GAME_TITLE} Launcher"
 
@@ -512,7 +512,7 @@ class D187LauncherV2(ctk.CTk):
 
                 subprocess.Popen(
                     [THE_RAW_EXE, "-arch", "game", "-archcfg", "Default.archcfg",
-                     "-windowtitle", GAME_TITLE, "+gs_ip", ip, "+gs_port", port,
+                     "-windowtitle", "CPM Strike", "+gs_ip", ip, "+gs_port", port,
                      "+windowed", is_windowed, "+ScreenWidth", w, "+ScreenHeight", h],
                     cwd=CLIENT_DIR, env=env,
                 )

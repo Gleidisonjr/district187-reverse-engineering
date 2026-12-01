@@ -91,7 +91,7 @@ MAPS = _discover_playable_maps()
 class D187Launcher(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("District 187: Sin Streets — Launcher")
+        self.title("CPM Strike — Launcher")
         self.geometry("780x640")
         self.resizable(False, False)
         self.configure(bg="#0c0d12")
@@ -135,9 +135,9 @@ class D187Launcher(tk.Tk):
         header_frame = tk.Frame(self, bg=self.c_bg, height=80)
         header_frame.pack(fill="x", padx=24, pady=(16, 8))
 
-        title_lbl = tk.Label(header_frame, text="DISTRICT 187: SIN STREETS", font=("Segoe UI", 20, "bold"), fg=self.c_gold, bg=self.c_bg)
+        title_lbl = tk.Label(header_frame, text="CPM STRIKE", font=("Segoe UI", 20, "bold"), fg=self.c_gold, bg=self.c_bg)
         title_lbl.pack(anchor="w")
-        sub_lbl = tk.Label(header_frame, text="Dedicated Standalone Launcher & Solo/Online Combat Ecosystem", font=("Segoe UI", 10), fg=self.c_muted, bg=self.c_bg)
+        sub_lbl = tk.Label(header_frame, text="Online Multiplayer - Standalone Launcher & Solo/Online Combat Ecosystem", font=("Segoe UI", 10), fg=self.c_muted, bg=self.c_bg)
         sub_lbl.pack(anchor="w")
 
         # Status Bar Panel
@@ -469,7 +469,7 @@ class D187Launcher(tk.Tk):
                     THE_RAW_EXE,
                     "-arch", "game",
                     "-archcfg", "Default.archcfg",
-                    "-windowtitle", "District 187: Sin Streets",
+                    "-windowtitle", "CPM Strike",
                     "+gs_ip", target_ip,
                     "+gs_port", target_port,
                     "+windowed", "1" if borderless else "0",

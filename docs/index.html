@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>District 187: Sin Streets — Standalone Edition</title>
-  <meta name="description" content="District 187: Sin Streets – play the classic LithTech tactical shooter with friends on a private dedicated server." />
+  <title>CPM Strike — Standalone Edition</title>
+  <meta name="description" content="CPM Strike – play with friends on a private dedicated server. Native engine, HD textures, 144+ FPS." />
   <style>
     :root {
       --bg:     #0c0d12;
@@ -26,7 +26,7 @@
       text-align: center;
     }
     .badge { display: inline-block; padding: 4px 14px; background: var(--gold); color: #000; font-size: 11px; font-weight: 700; border-radius: 20px; letter-spacing: 1px; margin-bottom: 20px; }
-    .hero h1 { font-size: clamp(32px, 6vw, 64px); font-weight: 800; letter-spacing: -1px; }
+    .hero h1 { font-size: clamp(40px, 8vw, 80px); font-weight: 800; letter-spacing: -2px; }
     .hero h1 span { color: var(--gold); }
     .hero p { margin: 16px auto 0; max-width: 560px; color: var(--muted); font-size: 16px; line-height: 1.6; }
 
@@ -89,9 +89,8 @@
 
 <section class="hero">
   <div class="badge">STANDALONE EDITION</div>
-  <h1>DISTRICT <span>187</span></h1>
-  <h1 style="font-size:clamp(18px,3vw,28px); font-weight:400; letter-spacing:4px; color:var(--muted); margin-top:4px;">SIN STREETS</h1>
-  <p>Classic LithTech Jupiter EX tactical shooter — revived with a native dedicated server, HD textures, 144+ FPS, and full multiplayer support for you and your friends.</p>
+  <h1>CPM <span>STRIKE</span></h1>
+  <p>Tactical shooter with a native dedicated server, HD textures, 144+ FPS, and full multiplayer support for you and your friends — no subscriptions, no servers going down.</p>
 
   <div class="cta-row">
     <a href="https://github.com/Gleidisonjr/district187-reverse-engineering/releases/latest" class="btn-primary">
@@ -119,12 +118,12 @@
     <div class="feature-card">
       <div class="feature-icon">&#128421;</div>
       <h3>Native Dedicated Server</h3>
-      <p>LithTech Jupiter EX engine running natively on UDP 27888. Full 3D world, physics, hit detection — zero emulation.</p>
+      <p>Full 3D world with native physics and hit detection running on UDP 27888. Zero emulation.</p>
     </div>
     <div class="feature-card">
       <div class="feature-icon">&#127912;</div>
       <h3>Ultra HD Textures</h3>
-      <p>HD1–HD6 packs (2K / 4K) auto-mounted at startup. Original textures remain as fallback for lower-end machines.</p>
+      <p>HD1–HD6 packs (2K / 4K) auto-mounted at startup. Original textures remain as fallback.</p>
     </div>
     <div class="feature-card">
       <div class="feature-icon">&#9889;</div>
@@ -139,22 +138,22 @@
     <div class="feature-card">
       <div class="feature-icon">&#129302;</div>
       <h3>Bot Matches (Solo)</h3>
-      <p>Up to 15 bots across 9 difficulty tiers — from Recruit to Phoenix. EXP and rank saved to your profile.</p>
+      <p>Up to 15 bots across 9 difficulty tiers — Recruit to Phoenix. EXP and rank saved to your profile.</p>
     </div>
     <div class="feature-card">
       <div class="feature-icon">&#128266;</div>
       <h3>Native FMOD Audio</h3>
-      <p>Original weapon SoundBanks extracted and loaded from disk — AK47, M4A1, and all 901 audio samples.</p>
+      <p>Original weapon SoundBanks — AK47, M4A1, and all 901 audio samples loaded from disk.</p>
     </div>
     <div class="feature-card">
       <div class="feature-icon">&#128506;</div>
       <h3>26 Maps</h3>
-      <p>All official maps available: Arrival, Two Way, The Bank, Ghost Ship, Kill Port, and 21 more.</p>
+      <p>All official maps: Arrival, Two Way, The Bank, Ghost Ship, Kill Port, and 21 more.</p>
     </div>
     <div class="feature-card">
       <div class="feature-icon">&#128202;</div>
       <h3>Web Portal</h3>
-      <p>Local web dashboard with leaderboard, armory (185 weapons with ballistic stats), and account registration.</p>
+      <p>Local dashboard with leaderboard, armory (185 weapons with ballistic stats), and account registration.</p>
     </div>
   </div>
 </section>
@@ -162,7 +161,7 @@
 <hr class="divider" />
 
 <section class="section">
-  <p class="section-title">26 Maps Unlocked</p>
+  <p class="section-title">26 Maps</p>
   <h2>All official maps, ready to play</h2>
   <div class="maps-grid">
     <div class="map-chip">Arrival <span>Recommended</span></div>
@@ -204,22 +203,22 @@
       <div class="step-num">1</div>
       <div class="step-body">
         <h3>Download the Launcher</h3>
-        <p>Grab <strong>D187Launcher.exe</strong> from the Releases page. No installer needed — single file.</p>
+        <p>Grab <strong>CPMStrikeLauncher.exe</strong> from the Releases page. No installer needed — single file.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">2</div>
       <div class="step-body">
         <h3>Place it next to the game client</h3>
-        <p>Put D187Launcher.exe in the same folder as the <code>targets/district-187/</code> directory.</p>
-        <div class="code">D187Launcher.exe<br>targets/district-187/client-rebirth/TheRaw.exe</div>
+        <p>Put the launcher in the same folder as the <code>targets/district-187/</code> game client directory.</p>
+        <div class="code">CPMStrikeLauncher.exe<br>targets/district-187/client-rebirth/TheRaw.exe</div>
       </div>
     </div>
     <div class="step">
       <div class="step-num">3</div>
       <div class="step-body">
         <h3>Click LAUNCH GAME</h3>
-        <p>The launcher starts the Hermit server and LithTech dedicated server automatically. Enter any username and password on the login screen.</p>
+        <p>Servers start automatically. Enter any username and password on the in-game login screen.</p>
       </div>
     </div>
   </div>
@@ -238,7 +237,7 @@
         <div class="step-num">B</div>
         <div class="step-body">
           <h3>Internet — VPN</h3>
-          <p>Install <strong>Radmin VPN</strong> or <strong>Hamachi</strong>. Create a network, share the VPN IP with friends.</p>
+          <p>Install <strong>Radmin VPN</strong> or <strong>Hamachi</strong>. Create a network, share your VPN IP with friends.</p>
         </div>
       </div>
       <div class="step">
@@ -263,15 +262,15 @@
     <div class="req-item"><h4>GPU</h4><p>DirectX 9 compatible<br>Vulkan support for DXVK (recommended)</p></div>
     <div class="req-item"><h4>RAM</h4><p>Minimum: 2 GB<br>Recommended: 8 GB</p></div>
     <div class="req-item"><h4>Storage</h4><p>Client: ~4 GB<br>HD Texture Packs: +1.7 GB (optional)</p></div>
-    <div class="req-item"><h4>Runtime</h4><p>Python 3.10+ (for launcher)<br>DirectX 9 Redistributable</p></div>
+    <div class="req-item"><h4>Runtime</h4><p>Python 3.10+ (if running from source)<br>DirectX 9 Redistributable</p></div>
   </div>
 </section>
 
 <hr class="divider" />
 
 <footer>
-  <p>District 187: Sin Streets — Standalone Edition &nbsp;&middot;&nbsp; <a href="https://github.com/Gleidisonjr/district187-reverse-engineering">GitHub</a></p>
-  <p style="font-size:11px; color:#3f3f46;">LithTech Jupiter EX engine &middot; DXVK v3.1.1 &middot; FMOD Ex &middot; Native dedicated server</p>
+  <p>CPM Strike &mdash; Standalone Edition &nbsp;&middot;&nbsp; <a href="https://github.com/Gleidisonjr/district187-reverse-engineering">GitHub</a></p>
+  <p style="font-size:11px; color:#3f3f46;">Native dedicated server &middot; DXVK v3.1.1 &middot; FMOD native audio &middot; 144 Hz+</p>
 </footer>
 
 </body>
