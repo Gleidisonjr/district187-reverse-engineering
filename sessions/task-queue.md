@@ -51,17 +51,25 @@
 
 ## Tarefas Abertas — Automatizáveis
 
-### [AUTO] Push do commit pendente para origin
-- **Status:** commit `5a62a6b` local, não pushdado
-
-### [AUTO] Cobertura de opcodes — stubs NMessanger + NMailBox
-- **Contexto:** 118 opcodes ainda sem handler. NMessanger (23) e NMailBox (17) são
-  as maiores famílias zero-coverage. Stubs simples elevam cobertura de 63.8% → ~80%
-- **Como:** Adicionar `elif pkt_id == X: ...` stubs no mock server + constantes
-
-### [AUTO] Atualizar sessions/current.md com estado atual
+### [AUTO] Rodar d187_autorun.py para diagnosticar UDP world-entry
+- **Contexto:** Ferramenta pronta. Executa zero-click: mock server + TheRaw.exe + Frida → relatório
+- **Como:** `python scripts/d187_autorun.py --timeout 90`
+- **Hipóteses validadas:** CheckConnectionResult, LTGUID mismatch, race LoadWorld, firewall UDP 27888
 
 ---
+
+## Concluídas (2026-12-01  14:00)
+
+### [DONE] Orquestrador zero-click d187_autorun.py
+- **Concluído por:** `claude` (commit `5f74d91`, 14:00)
+- **Resultado:** `scripts/d187_autorun.py` — inicia mock server (D187_AUTORUN=1) + TheRawServer.exe +
+  TheRaw.exe + Frida session monitor, aguarda timeout, mata tudo e imprime relatório.
+  Mock server ganhou `_autorun_push_battle()` + trigger env var em `CQ_EnterUser`.
+  Efeito colateral: cobertura 325 → **326/326 (100%)** (fix ternário SA_Change).
+
+### [DONE] Cobertura de opcodes 100% — 326/326
+- **Concluído por:** `claude` (commit `5f74d91`)
+- **Resultado:** Todos os 326 opcodes do schema têm handler ou emissão no mock server.
 
 ## Concluídas (2026-12-01)
 
