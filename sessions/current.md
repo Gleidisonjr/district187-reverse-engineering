@@ -1,10 +1,10 @@
 # Session Handoff
 
-## Estado atual (2026-12-01 09:20)
+## Estado atual (2026-12-01 09:58)
 - **Agente:** Claude Code
 - **Alvo ativo:** `targets/district-187/` (District 187 / S2 Rebirth — Motor Nativo LithTech Jupiter EX)
-- **Último commit:** `fe78e4b` — M17 Tournament stub pushed para origin/main
-- **Branch:** `main` (sincronizado com origin — push confirmado `d3276a5..fe78e4b`)
+- **Último commit:** `27f5de5` — coverage CQ_ gaps closed, 99/326 (30.4%)
+- **Branch:** `main` (sincronizado com origin — push confirmado `ff08ede..27f5de5`)
 
 ---
 
@@ -26,16 +26,35 @@
 
 ---
 
-## ✅ Entregas desta sessão (4 commits, 2026-12-01 ~09:00–09:20)
+## ✅ Entregas desta sessão (1 commit, 2026-12-01 ~09:46–09:58)
 
 | Commit | O que | Cobertura |
 |--------|-------|-----------|
-| `04baada` | M09 LuckyShop (14 opc) + M08 RandomBox (3) + M12 Whisper (2) + M11 auto-emit fix | 8.59% → 12.27% |
-| `f2cc148` | M14 MailBox full (17 opc): SN_Mail welcome, SN_Gift, CQ_ReadTag/Refresh/GiftDelete | → 13.50% |
-| `2af7b75` | M15 Clan stub: 10 handlers NGuild (NInit/NFactory/NData/NUpdate) | → 16.56% |
-| `fe78e4b` | M17 Tournament stub: 4 CQ handlers NTournament::NGame | → 17.79% |
+| `27f5de5` | 21 handlers CQ_ restantes + 4 fixes em `else:` de blocos `in()` | 77/326 → 99/326 (30.4%) |
 
-**Cobertura total acumulada:** 28 → 58 opcodes (+30, de 8.59% para 17.79%)
+**Detalhe dos 21 handlers adicionados:**
+- `CQ_Login (0x110101)` + `CQ_MenaLogin (0x110151)` — variantes login via fix `else:` → `elif`
+- `CQ_ChangeTeam (0x220311)` — fix `else:` → `elif` no bloco ChangeTeam/TeamSwap
+- `CQ_ActiveItem (0x240121)` — fix ternário para `if pkt_id == PACKET_CQ_ACTIVE_ITEM:`
+- `CQ_UsePointLucky (0x240908)` — fix verificação explícita no bloco LuckyShop
+- NMatchup (8): SearchUser, ViewDetailInfo, ChangePassword, CompulsionAway, ChangeWeapon, ItemUse, DetailView
+- NHangar (3): DeleteItem, ItemSend, MainSkinUse
+- NGuild (4): KickClanner, ChangeClanMarkPreCheck, ChangeClanMark, ClanTogether
+- NMessanger (1): MsgDelete
+
+**Resultado: 0 CQ_ handlers descobertas via schema que não estejam cobertas.**
+
+---
+
+## Estado da Cobertura de Opcodes
+
+| Métrica | Valor |
+|---------|-------|
+| Total opcodes no schema | 326 |
+| Cobertos (pkt_id == X) | 99 |
+| Cobertura % | 30.4% |
+| CQ_ descobertas sem handler | **0** |
+| Famílias SN_-only (impossível cobrir via handler scan) | 3 (NAchivement, NHosting, NInsperctor) |
 
 ---
 
@@ -45,31 +64,21 @@
 |------|--------|--------|
 | M01–M10 | ✅ Funcional (Login/Lobby/Room/Match/Shop) | Fases 1–18 |
 | M11 Scoreboard | ✅ Auto-emit + IPC round_end fix | `04baada` |
-| M12 Chat | 🟡 Parcial (Whisper implementado; battle chat não) | `04baada` |
+| M12 Chat | ✅ Whisper + Battle chat + WaitRoom + Radio | `ff08ede` |
 | M13 Friends | ✅ Stub auto-push | `9aea9a1` |
 | M14 MailBox | ✅ Completo (inbox + gift + refresh + delete) | `f2cc148` |
-| M15 Clan | 🟡 Stub (open/search/signup/name-change) | `2af7b75` |
+| M15 Clan | ✅ DB-backed (open/search/signup/kick/mark/together) | `ff08ede` |
 | M16 Achievements | ✅ Funcional | `f122bb4` |
-| M17 Tournament | 🟡 Stub (list/update/progress) | `fe78e4b` |
-| M18 QuickMatch | ✅ Funcional | `f122bb4` |
+| M17 Tournament | ✅ Stub (list/update/progress) | `fe78e4b` |
+| M18 QuickMatch | ✅ Funcional + DetailView | `27f5de5` |
 | M19 Invite | ✅ Funcional | `9aea9a1` |
 | M20 Advertise/Notice | ✅ Funcional | `f122bb4` |
 | M21 MapEvent | ✅ Funcional | `f122bb4` |
 | M22 UserRecord/NickChange | ✅ Funcional | `9aea9a1` |
-| M23 CharCreate | ✅ Stub | `9aea9a1` |
+| M23 CharCreate | ✅ Stub + CreateUser scene | `27f5de5` |
 | M24 GM Inspector | ✅ Stub | `9aea9a1` |
 
-**22/24 menus com algum nível de implementação.**
-
----
-
-## Zero-Handler Families Restantes (indetectáveis via handler scan)
-
-| Família | Motivo |
-|---------|--------|
-| `NAchivement` | 3 opcodes, todos SN_ (server→client push) |
-| `NHosting` | 7 opcodes, todos SN_ — incluem 0x420303/420310 que já usamos como SN_ |
-| `NInsperctor` | Schema usa 0x510101/510203; nossa impl usa 0x380101/380201 (RE direto) |
+**24/24 menus com algum nível de implementação.**
 
 ---
 
@@ -79,9 +88,9 @@
 |---|---|
 | `TheRaw.exe` | Executável original LithTech + DXVK v3.1.1 |
 | `TheRawServer.exe` | Build MSVC x86 — OnAddClient hook slot 15, bot cap 15, XP bridge |
-| `scripts/d187-mock-server.py` | TCP 12000 — 22 menus, 58/326 opcodes, ~3900 linhas |
+| `scripts/d187-mock-server.py` | TCP 12000 — 24 menus, 99/326 opcodes, ~4100 linhas |
 | `scripts/d187_dedicated_gateway.py` | UDP 27888 — NavMeshBotDirector + tier AI |
-| `tests/` | **150 passed / 0 failed** — `pytest tests/` em ~68s |
+| `tests/` | **182 passed / 0 failed** — `pytest tests/` em ~52s |
 | `.github/workflows/` | CI lint + unit + integration + nightly E2E |
 
 ---
@@ -89,11 +98,10 @@
 ## Tarefas Abertas (ver `sessions/task-queue.md`)
 
 1. **UDP World-Entry bug** — Frida diagnóstico `CMissionMgr::StartGameAsClient` (PRIORIDADE MÁXIMA)
-2. **PT-BR String Repack + Tier Icons no HUD**
-3. **Validar ferramentas Frida ao vivo** — `d187_frida_hud_mods.py`, etc.
-4. **Primeira captura S2 Rebirth oficial** — servidor `179.61.147.154:13000`
-5. **M15 Clan full** — adicionar tabelas `clans`/`clan_members` em SQLite
-6. **M12 battle chat** — `NN_BattleTeam (0x220507)`, `NN_BattleAll (0x220509)`
+2. **Validar ferramentas Frida ao vivo** — `d187_frida_hud_mods.py`, etc.
+3. **Primeira captura S2 Rebirth oficial** — servidor `179.61.147.154:13000`
+4. **SN_ coverage push** — SN_ families só cobertas via build/emit, não via handler scan. Próxima fronteira é aumentar cobertura acima de 30% via handlers SN_ que o cliente envia de volta (ex: confirmações de round).
+5. **M15 Clan completo** — NGuild_NOnline/Offline presence (0x360401/402) ainda não implementados
 
 ---
 
