@@ -923,7 +923,9 @@ static void SpawnBots(HMODULE hGS) {
     }
     LogLine("[BOT] FindClass(\"CPlayerObj\") -> hClass=%p\n", hClass);
 
-    // Spawn positions near Arrival Gangster spawn cluster (player observed at -2885,165,-970)
+    // Spawn positions clustered near the two team-starts (SWAT + Gangster) of Arrival.
+    // Human spawns at (-2885,165,-970) as observed in 85s UDP soak test. We fan 15 slots
+    // out in a diamond around that + a mirror cluster for enemy team coverage.
     static const float kBotPos[][3] = {
         { -2820.0f, 165.0f, -920.0f },
         { -2760.0f, 165.0f, -870.0f },
@@ -933,8 +935,16 @@ static void SpawnBots(HMODULE hGS) {
         { -2520.0f, 165.0f, -670.0f },
         { -2460.0f, 165.0f, -620.0f },
         { -2400.0f, 165.0f, -570.0f },
+        {  2820.0f, 165.0f,  920.0f },
+        {  2760.0f, 165.0f,  870.0f },
+        {  2700.0f, 165.0f,  820.0f },
+        {  2640.0f, 165.0f,  770.0f },
+        {  2580.0f, 165.0f,  720.0f },
+        {  2520.0f, 165.0f,  670.0f },
+        {  2460.0f, 165.0f,  620.0f },
     };
-    int actualBots = g_BotCount < 8 ? g_BotCount : 8;
+    const int kMaxBots = (int)(sizeof(kBotPos) / sizeof(kBotPos[0])); // 15
+    int actualBots = g_BotCount < kMaxBots ? g_BotCount : kMaxBots;
     int spawned = 0;
     for (int i = 0; i < actualBots; i++) {
         D187_OCS_Wrapper ocs; memset(&ocs, 0, sizeof(ocs));
@@ -1255,7 +1265,7 @@ int main(int argc, char** argv) {
             maxSeconds = atoi(argv[++i]);
         } else if (strcmp(argv[i], "--bots") == 0 && i + 1 < argc) {
             int n = atoi(argv[++i]);
-            g_BotCount = (n >= 0 && n <= 8) ? n : 0;
+            g_BotCount = (n >= 0 && n <= 15) ? n : 0;
         }
     }
 
