@@ -1097,7 +1097,72 @@ public:
         return 0;
     }
     virtual LTRESULT ConsoleOutputFn(const char* pMsg) {
-        if (pMsg) LogLine("[Engine] %s\n", pMsg);
+        if (!pMsg) return 0;
+        // ---------------------------------------------------------------------
+        // Filter "LoadObjects - Server is missing class <name>" messages.
+        //
+        // RE finding (see notes/d187-missing-classes-gearitem-ctfflag-controlpoint.md):
+        //   GameServer.dll (ObjectDLLSetup @ RVA 0x5B9C0) registers exactly
+        //   133 server-side object classes via a static linked list anchored
+        //   at 0x101F056C. The following 5 class symbols appear inside shipped
+        //   .World00p files but were NEVER compiled into this D187/S2 Rebirth
+        //   build of GameServer.dll (they live in ClientFx.dll / GameClient.dll
+        //   only, or were stripped entirely):
+        //     - Controller    (singleton DEdit director; present in all 22 worlds)
+        //     - GearItem      (DeadWood1 only - 16 refs)
+        //     - CTFFlag       (DeadWood1 only -  4 refs)
+        //     - CTFFlagBase   (DeadWood1 only -  4 refs)
+        //     - ControlPoint  (DeadWood1 only - 10 refs)
+        //
+        //   Engine_Server.dll CServerMgr::LoadObjects (@ 0x1006027E) treats a
+        //   NULL ClassDef as a WARNING, not a fatal error: the object is simply
+        //   skipped. We support TDM/BOMB/ELIMINATION only; none of these modes
+        //   consume CTF/DOM/Gear classes, so the ONLY runtime effect is:
+        //     - DeadWood1 loses its CTF/DOM gameplay props (safe for TDM).
+        //     - Controller orphan entity never spawns (no observed impact).
+        //
+        // Policy:
+        //   - Downgrade the 5 known-absent classes to [EXPECTED] (one-shot per class).
+        //   - Any OTHER missing-class name is a real bug and stays as [WARN].
+        // ---------------------------------------------------------------------
+        const char* pNeedle = strstr(pMsg, "is missing class");
+        if (pNeedle) {
+            // Extract the class name (last whitespace-separated token, strip quotes)
+            const char* pName = pNeedle + strlen("is missing class");
+            while (*pName == ' ' || *pName == '\t' || *pName == '\'') ++pName;
+            char cls[64] = {0};
+            size_t i = 0;
+            while (*pName && *pName != '\'' && *pName != '\n' && *pName != '\r' && i < sizeof(cls) - 1) {
+                cls[i++] = *pName++;
+            }
+            // Trim trailing spaces/punct
+            while (i > 0 && (cls[i-1] == ' ' || cls[i-1] == '\t')) cls[--i] = 0;
+
+            static const char* kExpected[] = {
+                "Controller", "GearItem", "CTFFlag", "CTFFlagBase", "ControlPoint"
+            };
+            bool expected = false;
+            for (const char* e : kExpected) {
+                if (strcmp(cls, e) == 0) { expected = true; break; }
+            }
+            // One-shot per class to keep the log clean during world load
+            static char s_seen[16][64] = {{0}};
+            static int  s_nSeen = 0;
+            bool firstTime = true;
+            for (int k = 0; k < s_nSeen; ++k) {
+                if (strcmp(s_seen[k], cls) == 0) { firstTime = false; break; }
+            }
+            if (firstTime && s_nSeen < 16) {
+                strncpy(s_seen[s_nSeen++], cls, sizeof(s_seen[0]) - 1);
+            }
+            if (firstTime) {
+                LogLine("[Engine][%s] %s (class='%s' not registered by GameServer.dll ObjectDLLSetup)\n",
+                        expected ? "EXPECTED" : "WARN", pMsg, cls);
+            }
+            // Silently drop subsequent duplicates of the same class
+            return 0;
+        }
+        LogLine("[Engine] %s\n", pMsg);
         return 0;
     }
     virtual LTRESULT OutOfMemory() {
