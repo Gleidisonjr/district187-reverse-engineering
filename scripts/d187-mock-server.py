@@ -504,6 +504,22 @@ PACKET_SA_CREATE_USER      = 0x210202  # server: account created ok
 PACKET_SN_GM_LOGIN        = 0x380101   # NInsperctor::NChannel::Login
 PACKET_SN_GM_ALL_NOTIFY   = 0x380201   # NInsperctor::NInit::AllNotify
 
+# M17 Tournament — NTournament::NGame (15 opcodes; 4 CQ_ handlers)
+PACKET_CQ_TOURNAMENT_LIST    = 0x222401  # NTournament::NGame::CQ_JoinTournamentList
+PACKET_SA_TOURNAMENT_LIST    = 0x222402  # NTournament::NGame::SA_JoinTournamentList
+PACKET_SN_TOURNAMENT_LIST    = 0x222403  # NTournament::NGame::SN_JoinTournamentList
+PACKET_SN_CLANNER_TOUR_LIST  = 0x222404  # NTournament::NGame::SN_JoinClannerList
+PACKET_CQ_TOURNAMENT_UPDATE  = 0x222405  # NTournament::NGame::CQ_TournamentUpdate
+PACKET_SA_TOURNAMENT_UPDATE  = 0x222406  # NTournament::NGame::SA_TournamentUpdate
+PACKET_CQ_PROGRESS_TOUR_LIST = 0x222411  # NTournament::NGame::CQ_ProgressTournamentList
+PACKET_SA_PROGRESS_TOUR_LIST = 0x222412  # NTournament::NGame::SA_ProgressTournamentList
+PACKET_SN_PROGRESS_TOUR_LIST = 0x222413  # NTournament::NGame::SN_ProgressTournamentList
+PACKET_CQ_PROGRESS_TOUR      = 0x222414  # NTournament::NGame::CQ_ProgressTournament
+PACKET_SA_PROGRESS_TOUR      = 0x222415  # NTournament::NGame::SA_ProgressTournament
+PACKET_SN_PROGRESS_TOUR      = 0x222416  # NTournament::NGame::SN_ProgressTournament
+PACKET_SN_TOURNAMENT_NOTICE  = 0x222422  # NTournament::NGame::SN_NoticeList
+PACKET_SN_TOURNAMENT_REWARD  = 0x222423  # NTournament::NGame::SN_RewardList
+
 # M15 Clan — NGuild family (key opcodes for scene open + factory flow)
 PACKET_CQ_GUILD_OPEN         = 0x360111  # NGuild::NInit::CQ_Open
 PACKET_SA_GUILD_OPEN         = 0x360112  # NGuild::NInit::SA_Open
@@ -3105,6 +3121,34 @@ class HermitClientSession:
             box_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 1
             self.send_pkt(build_random_box_reward_list_hermit(self.session_id, box_id=box_id, key_byte=self.key_byte))
             print(f"[+] CQ_RandomBoxRewardList (0x240701) -> SA_RewardList (0x240702, box={box_id})!")
+
+        # M17 Tournament — NTournament::NGame -----------------------------------
+        elif pkt_id == PACKET_CQ_TOURNAMENT_LIST:
+            # Client requests tournament list — return empty (no active tournaments)
+            payload = struct.pack("<HH", 0, 0)  # error=0, count=0
+            self.send_pkt(build_hermit_packet(PACKET_SA_TOURNAMENT_LIST, self.session_id, payload, self.key_byte))
+            # SN broadcast with empty list
+            self.send_pkt(build_hermit_packet(PACKET_SN_TOURNAMENT_LIST, self.session_id, struct.pack("<H", 0), self.key_byte))
+            print(f"[+] CQ_JoinTournamentList (0x222401) -> SA (0x222402) + SN (0x222403) empty!")
+
+        elif pkt_id == PACKET_CQ_TOURNAMENT_UPDATE:
+            # Client requests tournament data refresh
+            self.send_pkt(build_hermit_packet(PACKET_SA_TOURNAMENT_UPDATE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_TournamentUpdate (0x222405) -> SA (0x222406)!")
+
+        elif pkt_id == PACKET_CQ_PROGRESS_TOUR_LIST:
+            # Client requests in-progress tournament list
+            payload = struct.pack("<HH", 0, 0)  # error=0, count=0
+            self.send_pkt(build_hermit_packet(PACKET_SA_PROGRESS_TOUR_LIST, self.session_id, payload, self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_PROGRESS_TOUR_LIST, self.session_id, struct.pack("<H", 0), self.key_byte))
+            print(f"[+] CQ_ProgressTournamentList (0x222411) -> SA (0x222412) + SN (0x222413) empty!")
+
+        elif pkt_id == PACKET_CQ_PROGRESS_TOUR:
+            # Client joined / updated a specific tournament bracket
+            self.send_pkt(build_hermit_packet(PACKET_SA_PROGRESS_TOUR, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_ProgressTournament (0x222414) -> SA (0x222415)!")
 
         # M15 Clan — NGuild lifecycle + factory + update ----------------------
         elif pkt_id == PACKET_CQ_GUILD_OPEN:
