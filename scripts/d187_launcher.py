@@ -40,32 +40,32 @@ except Exception:
     enforce_borderless_window = None
 
 _CURATED_MAPS = [
-    ("Arrival (Recomendado)", "Arrival.World00p"),
-    ("Two Way (Çifte Yol)", "twoway.World00p"),
+    ("Arrival (Recommended)", "Arrival.World00p"),
+    ("Two Way", "twoway.World00p"),
     ("Two Way Night", "twoway_night.World00p"),
-    ("The Bank (Banka)", "thebank.World00p"),
-    ("Old Town (Eski Şehir)", "oldtown.World00p"),
-    ("Kill Port (Ölüm Limanı)", "Kill_Port.World00p"),
-    ("Ghost Ship (Hayalet Gemi)", "Ghost_Ship.World00p"),
+    ("The Bank", "thebank.World00p"),
+    ("Old Town", "oldtown.World00p"),
+    ("Kill Port", "Kill_Port.World00p"),
+    ("Ghost Ship", "Ghost_Ship.World00p"),
     ("Ghost City", "ghostcity.World00p"),
-    ("Heaven (10025_Heaven)", "10025_Heaven.World00p"),
-    ("Hospital (10031_Hospital)", "10031_Hospital.World00p"),
-    ("Grand Bazar (10023_GrandBazar)", "10023_GrandBazar.World00p"),
-    ("DeadWood (DeadWood1)", "DeadWood1.World00p"),
-    ("Blackout (10033_BlackOut)", "10033_BlackOut.World00p"),
-    ("The Metro (10034_TheMetro)", "10034_TheMetro.World00p"),
-    ("Headhunting (10035_HeadHunting)", "10035_HeadHunting.World00p"),
-    ("White Night (10036_WhiteNight)", "10036_WhiteNight.World00p"),
-    ("Under Siege (10039_UnderSiege)", "10039_UnderSiege.World00p"),
-    ("Underground (10026_UnderGround)", "10026_UnderGround.World00p"),
-    ("Underworld (10016_underworld)", "10016_underworld.World00p"),
-    ("Moon Night (10018_moonnight)", "10018_moonnight.World00p"),
-    ("Wolf and Duck (10030_wolfandduck)", "10030_wolfandduck.World00p"),
-    ("Dummy House (10029_DummyHouse)", "10029_DummyHouse.World00p"),
-    ("Hunting Hill (huntinghill)", "huntinghill.World00p"),
-    ("Lost Land (lostland)", "lostland.World00p"),
-    ("AWM Lego 2 (awm_lego_2)", "awm_lego_2.World00p"),
-    ("Aim Redline (aim_redline)", "aim_redline.World00p"),
+    ("Heaven", "10025_Heaven.World00p"),
+    ("Hospital", "10031_Hospital.World00p"),
+    ("Grand Bazaar", "10023_GrandBazar.World00p"),
+    ("Deadwood", "DeadWood1.World00p"),
+    ("Blackout", "10033_BlackOut.World00p"),
+    ("The Metro", "10034_TheMetro.World00p"),
+    ("Head Hunting", "10035_HeadHunting.World00p"),
+    ("White Night", "10036_WhiteNight.World00p"),
+    ("Under Siege", "10039_UnderSiege.World00p"),
+    ("Underground", "10026_UnderGround.World00p"),
+    ("Underworld", "10016_underworld.World00p"),
+    ("Moon Night", "10018_moonnight.World00p"),
+    ("Wolf and Duck", "10030_wolfandduck.World00p"),
+    ("Dummy House", "10029_DummyHouse.World00p"),
+    ("Hunting Hill", "huntinghill.World00p"),
+    ("Lost Land", "lostland.World00p"),
+    ("AWM Lego 2", "awm_lego_2.World00p"),
+    ("Aim Redline", "aim_redline.World00p"),
 ]
 
 def _discover_playable_maps():
@@ -263,7 +263,7 @@ class D187Launcher(tk.Tk):
         self.btn_launch = tk.Button(self, text="🚀 ENTRAR NO JOGO / LAUNCH GAME", font=("Segoe UI", 14, "bold"), bg="#F59E0B", fg="#000000", activebackground="#D97706", activeforeground="#000000", border=0, pady=12, cursor="hand2", command=self.launch_game)
         self.btn_launch.pack(fill="x", padx=24, pady=(8, 4))
 
-        self.feedback_lbl = tk.Label(self, text="Pronto. Na tela de login in-game, digite seu usuário (ex: gleidison) + qualquer senha.", font=("Segoe UI", 8), fg=self.c_muted, bg=self.c_bg)
+        self.feedback_lbl = tk.Label(self, text="Ready. Enter your username and any password on the in-game login screen.", font=("Segoe UI", 8), fg=self.c_muted, bg=self.c_bg)
         self.feedback_lbl.pack(fill="x", padx=24, pady=(0, 12))
 
     def on_mode_change(self):
@@ -481,7 +481,7 @@ class D187Launcher(tk.Tk):
                 if borderless and enforce_borderless_window is not None:
                     threading.Thread(target=enforce_borderless_window, kwargs={"timeout_sec": 12.0}, daemon=True).start()
                 self._set_feedback(
-                    f"TheRaw.exe iniciado ({screen_w}x{screen_h}) -> {target_ip}:{target_port}. Faça login in-game (ex: gleidison).",
+                    f"Game launched ({screen_w}x{screen_h}) -> {target_ip}:{target_port}. Enter your username on the login screen.",
                     self.c_green,
                 )
             except Exception as e:
