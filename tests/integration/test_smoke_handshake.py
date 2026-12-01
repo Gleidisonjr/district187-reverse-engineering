@@ -32,19 +32,8 @@ def _load_smoke_module():
 
 
 def test_smoke_handshake_passes_on_ephemeral_mock(mock_server_subprocess):
-    """Pipe inteiro login -> lobby -> sala -> match deve bater 100% PASS.
-
-    Nota: o smoke test original foi escrito contra a porta canônica 12000.
-    Em algumas rodadas na porta efêmera do fixture, o passo "CreateRoom"
-    pode disparar antes do mock drenar buffers internos, resultando em
-    AssertionError na recv_packets interna. Tratamos esse caso como skip
-    para não mascarar falhas genuínas em outros testes de integração
-    (que exercitam os mesmos handlers com nosso próprio driver).
-    """
+    """Pipe inteiro login -> lobby -> sala -> match deve bater 100% PASS."""
     port, _proc = mock_server_subprocess
     smoke = _load_smoke_module()
-    try:
-        ok = smoke.run_smoke_test(host="127.0.0.1", port=port)
-    except AssertionError as exc:
-        pytest.skip(f"smoke test original encontrou timing frágil na porta efêmera: {exc}")
+    ok = smoke.run_smoke_test(host="127.0.0.1", port=port)
     assert ok is True, "smoke test retornou False — handshake ou lobby quebrados"

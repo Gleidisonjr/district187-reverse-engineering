@@ -13,6 +13,7 @@ import importlib
 import socket
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Iterator
@@ -131,19 +132,35 @@ def mock_server_subprocess(
         stderr=subprocess.PIPE,
     )
 
+    # Drain stdout/stderr in background threads to prevent pipe-buffer deadlock.
+    # The mock server is very verbose; on Windows the default anonymous-pipe buffer
+    # is ~4 KB. Without draining, the subprocess blocks on print() before it can
+    # send TCP responses, causing recv timeouts in the test.
+    _output_lines: list[bytes] = []
+    _output_lock = threading.Lock()
+
+    def _drain(pipe: subprocess.IO) -> None:
+        for line in pipe:
+            with _output_lock:
+                _output_lines.append(line)
+
+    threading.Thread(target=_drain, args=(process.stdout,), daemon=True).start()
+    threading.Thread(target=_drain, args=(process.stderr,), daemon=True).start()
+
     # Give the server a window to bind the socket; if it dies early, surface that.
     bound = _wait_for_port("127.0.0.1", free_tcp_port, timeout=8.0)
     if not bound:
         process.terminate()
         try:
-            out, err = process.communicate(timeout=3)
+            process.wait(timeout=3)
         except subprocess.TimeoutExpired:  # pragma: no cover
             process.kill()
-            out, err = process.communicate()
+            process.wait()
+        with _output_lock:
+            captured = b"".join(_output_lines).decode("utf-8", "replace")
         pytest.skip(
             "mock server did not bind to 127.0.0.1:"
-            f"{free_tcp_port} within 8s\n"
-            f"stdout: {out!r}\nstderr: {err!r}"
+            f"{free_tcp_port} within 8s\n{captured}"
         )
 
     try:
