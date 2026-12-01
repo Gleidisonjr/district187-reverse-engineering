@@ -1,11 +1,50 @@
 # Session Handoff
 
-## Estado atual
-- **Agente:** Claude Code
+## Estado atual (2026-12-01 00:42)
+- **Agente:** Claude Code (sessão longa, encerrada com ~500k ctx / $54)
 - **Alvo ativo:** `targets/district-187/` (District 187 / S2 Rebirth — Motor Nativo LithTech Jupiter EX)
-- **Timestamp:** 2026-12-01 00:00 (sincronizado com git)
-- **Último commit:** `a2c4589` — fix(smoke-test): update battle packet order (SN_HostConnect first for CMissionMgr init)
-- **Branch:** `main` (local == origin/main, 0 commits de diferença)
+- **Último commit:** `5dd804a` — docs(d187): verify SN_HostConnect (0x420303) payload layout via static RE
+- **Branch:** `main` (sincronizado com origin)
+
+## 🔥 BUG ABERTO — Próximo foco
+
+**Sintoma:** Após F5 (start match) o cliente fecha TCP Hermit mas **NUNCA abre UDP para `TheRawServer.exe:27888`**. Server host mostra `Active UDP Clients: 0` indefinidamente. Jogador não entra no mundo 3D.
+
+**Status do crash:** RESOLVIDO (`a79dcb4` — cap `SN_BaseUserList` em 3 entries pra evitar overflow do buffer 1024B do handler `0x100CB7B0`). Não crasha mais, mas também não entra no jogo.
+
+**Payload `SN_HostConnect` verificado via RE estático:** 100% CORRETO byte-a-byte (`5dd804a` + `notes/d187-sn-hostconnect-payload-format-fix.md`). Hipótese inicial refutada.
+
+**4 hipóteses mapeadas pra próximo agente atacar:**
+1. `CMissionMgr::CheckConnectionResult @ GameClient.dll 0x10024920` retornando `LT_ESCABORT` ou `eConnectAddress_Failed` — handshake UDP do engine LithTech
+2. **LTGUID mismatch** entre `D187_ServerHost.exe` e o que o cliente negocia no UDP engine
+3. **Race** — `LoadWorld` no `TheRawServer.exe` pode não ter liberado socket UDP quando cliente tenta conectar
+4. Loopback firewall drop do UDP 27888
+
+**Recomendação pro próximo agente:** usar Frida injection no nosso `TheRaw.exe` (ApexGuard foi removido do nosso cliente — pode injetar sem risco) pra hookar `CMissionMgr::StartGameAsClient @ 0x100242D0` e seguir o call stack até achar onde falha. Ver `scripts/d187_frida_combat_audio.py` como template.
+
+## ✅ Entregas desta sessão (24 commits)
+
+### Fase 22+ (menu quick-wins)
+- `f122bb4` 5 menus auto-emit (Notice 0x221401, MapEvent 0x221501/2, Achievements 0x2A0101..3, Scoreboard 0x222214, QuickMatch 0x223101..13)
+
+### Fase 21 (performance modernization suite — 6 agentes paralelos)
+- `4b30919` DXVK tuning + shader warmup + priority tuner + ReShade + HD texture preloader + Win11 modern gaming stack
+
+### Fase 20 (QA profissional — 5 agentes paralelos)
+- `923890b` 149 testes pytest + CI/CD GitHub Actions + protocol coverage dashboard + pre-commit + CODEOWNERS
+
+### Fase 19 (Frida runtime tools — 3 agentes paralelos)
+- `d9be53c` HUD mods + Weapon live tuner + FMOD audio expansion
+- `3d1cd73` Round-end scoreboard protocol + SN_Info field expansion + combat audio hook
+- `5fc879a` Master blueprint de 26 menus
+
+### Fase captura
+- `92c3efa` + hotfixes Live capture pipeline (pktmon anti-cheat-safe + Hermit decoder)
+
+### Fixes críticos
+- `a2c4589` Smoke test battle packet order fix
+- `a79dcb4` **F5 crash fix (BaseUserList cap=3)**
+- `5dd804a` Doc SN_HostConnect payload layout verified
 
 ---
 
