@@ -294,17 +294,18 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     print(f"  [OK] CQ_EquipOpen/ChangePart/Unequip/BuyCash/Close verified -> cnt={il_cnt} items, first_gid={first_gid}!")
 
     # 6. Start Match via authentic Leader F5 Basla opcode (CN_PlayStartButton 0x222103 @ 0x1013B779)
-    #    -> SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112) + SN_HostConnect (0x420303) + SN_BattleStart (0x420310)
+    #    Authentic send order (comment at mock_server.py line 1549: CMissionMgr must be initialized first):
+    #    -> SN_HostConnect (0x420303) + SN_BattleStart (0x420310) + SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112)
     start_btn = build_pkt(0x222103, session_id, struct.pack("<IB", 1, 0))
     sock.sendall(start_btn)
     print("  [->] Sent CN_PlayStartButton (0x222103, authentic Leader F5 Basla @ 0x1013B779)")
     battle_ops = recv_opcodes(sock, min_count=4, timeout=6.0)
-    for op, name in [(0x222111, "SN_BaseRoomInfo"), (0x222112, "SN_BaseUserList"),
-                     (0x420303, "SN_HostConnect"), (0x420310, "SN_BattleStart")]:
+    for op, name in [(0x420303, "SN_HostConnect"), (0x420310, "SN_BattleStart"),
+                     (0x222111, "SN_BaseRoomInfo"), (0x222112, "SN_BaseUserList")]:
         assert op in battle_ops, f"Expected {name} 0x{op:X} in {[hex(o) for o in battle_ops]}"
-    assert battle_ops.index(0x222111) < battle_ops.index(0x420303), "SN_BaseRoomInfo must precede SN_HostConnect"
-    assert battle_ops.index(0x222112) < battle_ops.index(0x420303), "SN_BaseUserList must precede SN_HostConnect"
-    print(f"  [<-] Received SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112) + SN_HostConnect (0x420303) + SN_BattleStart (0x420310) -> UDP 127.0.0.1:27888!")
+    assert battle_ops.index(0x420303) < battle_ops.index(0x222111), "SN_HostConnect must precede SN_BaseRoomInfo (CMissionMgr init requirement)"
+    assert battle_ops.index(0x420303) < battle_ops.index(0x222112), "SN_HostConnect must precede SN_BaseUserList"
+    print(f"  [<-] Received SN_HostConnect (0x420303) + SN_BattleStart (0x420310) + SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112) -> UDP 127.0.0.1:27888!")
 
     # 6a. ESC -> Exit in-game (NPlay_CN_ExitButton 0x222131 -> NPlay_SN_ExitButton 0x222132 + WaitRoom Scene[3])
     sock.sendall(build_pkt(0x222131, session_id, b""))
