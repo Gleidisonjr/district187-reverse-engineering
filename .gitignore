@@ -74,3 +74,8 @@ _tmp_loc/
 # FFDec export caches
 targets/*/swf_work/menu_as2/
 targets/*/swf_work/*_dump/
+
+# Network capture dumps (large, regenerable)
+targets/*/live_capture/
+# Rebuilt SWF artifact (regenerable from swf_work/menu_as2_patch_only/)
+targets/*/swf_work/Menu_patched.gfx
