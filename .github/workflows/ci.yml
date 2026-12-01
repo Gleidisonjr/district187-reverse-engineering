@@ -76,7 +76,7 @@ jobs:
 
       - name: Upload coverage XML
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-xml-py${{ matrix.python-version }}
           path: artifacts/coverage.xml
@@ -84,7 +84,7 @@ jobs:
 
       - name: Upload HTML coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-html-py${{ matrix.python-version }}
           path: artifacts/htmlcov
@@ -92,7 +92,7 @@ jobs:
 
       - name: Upload pytest log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pytest-unit-log-py${{ matrix.python-version }}
           path: |
@@ -132,7 +132,7 @@ jobs:
 
       - name: Upload integration log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pytest-integration-log
           path: |
@@ -172,7 +172,7 @@ jobs:
 
       - name: Upload protocol/capture log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pytest-protocol-capture-log
           path: |
@@ -217,7 +217,7 @@ jobs:
 
       - name: Fallback - upload coverage XML as artifact
         if: steps.codecov_token.outputs.has_token != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-xml-final
           path: coverage-report/coverage.xml
