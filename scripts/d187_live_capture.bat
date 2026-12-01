@@ -67,7 +67,7 @@ pktmon filter remove >nul 2>&1
 
 REM ---- 4) Add filter pelo IP alvo ----
 echo [2/5] Adicionando filtro para %TARGET_IP%...
-pktmon filter add "D187_Live" -i %TARGET_IP% -p 6
+pktmon filter add "D187_Live" -i %TARGET_IP% -t TCP
 if %errorlevel% neq 0 (
     echo [ERRO] Falha ao adicionar filtro pktmon.
     pause
