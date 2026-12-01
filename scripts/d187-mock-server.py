@@ -504,6 +504,36 @@ PACKET_SA_CREATE_USER      = 0x210202  # server: account created ok
 PACKET_SN_GM_LOGIN        = 0x380101   # NInsperctor::NChannel::Login
 PACKET_SN_GM_ALL_NOTIFY   = 0x380201   # NInsperctor::NInit::AllNotify
 
+# M15 Clan — NGuild family (key opcodes for scene open + factory flow)
+PACKET_CQ_GUILD_OPEN         = 0x360111  # NGuild::NInit::CQ_Open
+PACKET_SA_GUILD_OPEN         = 0x360112  # NGuild::NInit::SA_Open
+PACKET_CQ_GUILD_CLOSE        = 0x360121  # NGuild::NInit::CQ_Close
+PACKET_SA_GUILD_CLOSE        = 0x360122  # NGuild::NInit::SA_Close
+PACKET_SN_GUILD_LOAD_FAIL    = 0x360102  # NGuild::NInit::SN_LoadFail
+PACKET_SN_GUILD_NOT_CLANNER  = 0x360103  # NGuild::NInit::SN_NotClanner (no clan)
+PACKET_SN_GUILD_DISCONNECT   = 0x360105  # NGuild::NInit::SN_ClanServerDisconnect
+PACKET_CQ_GUILD_SEARCH       = 0x360201  # NGuild::NFactory::CQ_Search
+PACKET_SA_GUILD_SEARCH       = 0x360202  # NGuild::NFactory::SA_Search
+PACKET_CQ_GUILD_CHECK_NAME   = 0x360211  # NGuild::NFactory::CQ_CheckName
+PACKET_SA_GUILD_CHECK_NAME   = 0x360212  # NGuild::NFactory::SA_CheckName
+PACKET_CQ_GUILD_SIGNUP_LIST  = 0x360241  # NGuild::NFactory::CQ_SignupList
+PACKET_SA_GUILD_SIGNUP_LIST  = 0x360242  # NGuild::NFactory::SA_SignupList
+PACKET_CQ_GUILD_SIGNUP       = 0x360251  # NGuild::NFactory::CQ_Signup (apply to join)
+PACKET_SA_GUILD_SIGNUP       = 0x360252  # NGuild::NFactory::SA_Signup
+PACKET_SN_GUILD_SIGNUP       = 0x360253  # NGuild::NFactory::SN_Signup (broadcast)
+PACKET_CQ_GUILD_ACCEPT       = 0x360261  # NGuild::NFactory::CQ_Accept (leader accepts)
+PACKET_SA_GUILD_ACCEPT       = 0x360262  # NGuild::NFactory::SA_Accept
+PACKET_SN_GUILD_ACCEPT       = 0x360263  # NGuild::NFactory::SN_Accept
+PACKET_CQ_GUILD_DELETE       = 0x360271  # NGuild::NFactory::CQ_Delete (reject/leave)
+PACKET_SA_GUILD_DELETE       = 0x360272  # NGuild::NFactory::SA_Delete
+PACKET_SN_GUILD_CLANNER_LIST = 0x360302  # NGuild::NData::SN_ClannerList
+PACKET_SN_GUILD_SIGNUP_LIST2 = 0x360303  # NGuild::NData::SN_SignupList
+PACKET_CQ_GUILD_CHANGE_NAME_PRE  = 0x360531  # NGuild::NUpdate::CQ_ChangeClanNamePreCheck
+PACKET_SA_GUILD_CHANGE_NAME_PRE  = 0x360532  # NGuild::NUpdate::SA_ChangeClanNamePreCheck
+PACKET_CQ_GUILD_CHANGE_NAME  = 0x360533  # NGuild::NUpdate::CQ_ChangeClanName
+PACKET_SA_GUILD_CHANGE_NAME  = 0x360534  # NGuild::NUpdate::SA_ChangeClanName
+PACKET_SN_GUILD_CHANGE_NAME  = 0x360535  # NGuild::NUpdate::SN_ChangeClanName
+
 # M09 LuckyShop — NHangar::NMarble (14 opcodes from tPacket schema)
 PACKET_CQ_LUCKY_WINNER_LIST  = 0x240901  # client: request winner history
 PACKET_SA_LUCKY_WINNER_LIST  = 0x240902  # server: winner history ack
@@ -2758,6 +2788,15 @@ class HermitClientSession:
                 print(f"[+] Chat '/spin' -> SA_UsePointLucky (0x240909) + SN_LuckyRewardItem (0x240912) item=0x{won_item:X}!")
                 return
 
+            elif low_cmd.startswith("/clan"):
+                # M15 — open clan scene stub (simulate CQ_Open flow server-side)
+                self.send_pkt(build_guild_open_ack_hermit(self.session_id, key_byte=self.key_byte))
+                self.send_pkt(build_guild_not_clanner_hermit(self.session_id, key_byte=self.key_byte))
+                chat_payload = ("[CLAN]: Painel de clã aberto (sem clã).").encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/clan' -> SA_GuildOpen (0x360112) + SN_NotClanner (0x360103)!")
+                return
+
             elif low_cmd.startswith("/winners"):
                 # M09 — push recent lucky-shop winner list (synthetic)
                 nick_w = self.user_data.get("nickname", "Player") if self.user_data else "Player"
@@ -3066,6 +3105,71 @@ class HermitClientSession:
             box_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 1
             self.send_pkt(build_random_box_reward_list_hermit(self.session_id, box_id=box_id, key_byte=self.key_byte))
             print(f"[+] CQ_RandomBoxRewardList (0x240701) -> SA_RewardList (0x240702, box={box_id})!")
+
+        # M15 Clan — NGuild lifecycle + factory + update ----------------------
+        elif pkt_id == PACKET_CQ_GUILD_OPEN:
+            self.send_pkt(build_guild_open_ack_hermit(self.session_id, key_byte=self.key_byte))
+            # User has no clan in this stub — push SN_NotClanner to show create/search UI
+            self.send_pkt(build_guild_not_clanner_hermit(self.session_id, key_byte=self.key_byte))
+            print(f"[+] CQ_GuildOpen (0x360111) -> SA_Open (0x360112) + SN_NotClanner (0x360103)!")
+
+        elif pkt_id == PACKET_CQ_GUILD_CLOSE:
+            self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_CLOSE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_GuildClose (0x360121) -> SA_Close (0x360122)!")
+
+        elif pkt_id == PACKET_CQ_GUILD_SEARCH:
+            # Search with empty results (no clans in standalone server)
+            self.send_pkt(build_guild_search_result_hermit(self.session_id, clans=[], key_byte=self.key_byte))
+            print(f"[+] CQ_GuildSearch (0x360201) -> SA_Search (0x360202) empty list!")
+
+        elif pkt_id == PACKET_CQ_GUILD_CHECK_NAME:
+            # Clan name always available in stub
+            clan_name_raw = plain_packet[16:40].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 40 else ""
+            self.send_pkt(build_guild_check_name_hermit(self.session_id, available=True, key_byte=self.key_byte))
+            print(f"[+] CQ_GuildCheckName (0x360211) -> SA_CheckName (0x360212) available, name='{clan_name_raw}'!")
+
+        elif pkt_id == PACKET_CQ_GUILD_SIGNUP_LIST:
+            self.send_pkt(build_guild_signup_list_hermit(self.session_id, applicants=[], key_byte=self.key_byte))
+            print(f"[+] CQ_GuildSignupList (0x360241) -> SA_SignupList (0x360242) empty!")
+
+        elif pkt_id == PACKET_CQ_GUILD_SIGNUP:
+            # Apply to join a clan — ack + broadcast
+            self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_SIGNUP, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            # SN_Signup broadcast (simulates leader seeing the application)
+            nick_b = self.user_data.get("nickname", "Player")[:24].encode("ascii","replace").ljust(25,b"\x00") if self.user_data else b"\x00"*25
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
+            sn_payload = struct.pack("<I", uid) + nick_b + struct.pack("<B", 0)
+            self.send_pkt(build_hermit_packet(PACKET_SN_GUILD_SIGNUP, self.session_id, sn_payload, self.key_byte))
+            print(f"[+] CQ_GuildSignup (0x360251) -> SA_Signup (0x360252) + SN_Signup (0x360253)!")
+
+        elif pkt_id == PACKET_CQ_GUILD_ACCEPT:
+            self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_ACCEPT, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_hermit_packet(PACKET_SN_GUILD_ACCEPT, self.session_id,
+                                              struct.pack("<IH", 1, 0), self.key_byte))
+            print(f"[+] CQ_GuildAccept (0x360261) -> SA_Accept (0x360262) + SN_Accept (0x360263)!")
+
+        elif pkt_id == PACKET_CQ_GUILD_DELETE:
+            self.send_pkt(build_hermit_packet(PACKET_SA_GUILD_DELETE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            # After delete/leave: push NotClanner again so UI returns to create/search
+            self.send_pkt(build_guild_not_clanner_hermit(self.session_id, key_byte=self.key_byte))
+            print(f"[+] CQ_GuildDelete (0x360271) -> SA_Delete (0x360272) + SN_NotClanner!")
+
+        elif pkt_id == PACKET_CQ_GUILD_CHANGE_NAME_PRE:
+            self.send_pkt(build_guild_change_name_pre_hermit(self.session_id, available=True, key_byte=self.key_byte))
+            print(f"[+] CQ_GuildChangeNamePreCheck (0x360531) -> SA (0x360532) available!")
+
+        elif pkt_id == PACKET_CQ_GUILD_CHANGE_NAME:
+            new_name = plain_packet[16:40].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 40 else "NewClan"
+            self.send_pkt(build_guild_change_name_hermit(self.session_id, new_name, key_byte=self.key_byte))
+            # SN broadcast
+            name_b = new_name[:24].encode("ascii", "replace").ljust(25, b"\x00")
+            self.send_pkt(build_hermit_packet(PACKET_SN_GUILD_CHANGE_NAME, self.session_id,
+                                              struct.pack("<HH", 0, 0) + name_b, self.key_byte))
+            print(f"[+] CQ_GuildChangeName (0x360533) -> SA (0x360534) + SN (0x360535) name='{new_name}'!")
 
         # M12 Chat Whisper — NMatchup::NChat ------------------------------
         elif pkt_id == PACKET_CQ_WHISPER:
@@ -3877,6 +3981,94 @@ def build_whisper_hermit(session_id: int, from_nick: str, message: str,
     msg_b  = message[:127].encode("ascii", "replace").ljust(128, b"\x00")
     payload = nick_b + msg_b
     return build_hermit_packet(PACKET_SN_WHISPER, session_id, payload, key_byte)
+
+
+# ---------------------------------------------------------------------------
+# M15 — Clan (NGuild family) builders
+# ---------------------------------------------------------------------------
+
+def build_guild_open_ack_hermit(session_id: int, error: int = 0,
+                                 key_byte: int = 0x0F) -> bytes:
+    """SA_Open (0x360112) — ack clan scene open request."""
+    return build_hermit_packet(PACKET_SA_GUILD_OPEN, session_id,
+                               struct.pack("<HH", error, 0), key_byte)
+
+
+def build_guild_not_clanner_hermit(session_id: int, key_byte: int = 0x0F) -> bytes:
+    """SN_NotClanner (0x360103) — user has no clan; show create/search UI."""
+    return build_hermit_packet(PACKET_SN_GUILD_NOT_CLANNER, session_id,
+                               struct.pack("<H", 0), key_byte)
+
+
+def build_guild_search_result_hermit(session_id: int, clans=None,
+                                      key_byte: int = 0x0F) -> bytes:
+    """SA_Search (0x360202) — list of clans matching search query.
+
+    Layout: uint16 error + uint16 count + N×(uint32 clan_id + 25B name +
+    uint16 member_count + uint8 level + uint32 leader_id + 25B leader_nick).
+    """
+    clans = clans or []
+    payload = struct.pack("<HH", 0, len(clans))
+    for c in clans:
+        name_b   = c.get("name", "Clan")[:24].encode("ascii", "replace").ljust(25, b"\x00")
+        leader_b = c.get("leader", "Leader")[:24].encode("ascii", "replace").ljust(25, b"\x00")
+        payload += struct.pack("<I", c.get("clan_id", 1))
+        payload += name_b
+        payload += struct.pack("<HBI", c.get("members", 1), c.get("level", 1), c.get("leader_id", 1))
+        payload += leader_b
+    return build_hermit_packet(PACKET_SA_GUILD_SEARCH, session_id, payload, key_byte)
+
+
+def build_guild_check_name_hermit(session_id: int, available: bool = True,
+                                   key_byte: int = 0x0F) -> bytes:
+    """SA_CheckName (0x360212) — 0=available, 1=taken."""
+    error = 0 if available else 1
+    return build_hermit_packet(PACKET_SA_GUILD_CHECK_NAME, session_id,
+                               struct.pack("<HH", error, 0), key_byte)
+
+
+def build_guild_signup_list_hermit(session_id: int, applicants=None,
+                                    key_byte: int = 0x0F) -> bytes:
+    """SA_SignupList (0x360242) — pending join applications.
+
+    Layout: uint16 count + N×(uint32 uid + 25B nick + uint8 rank).
+    """
+    applicants = applicants or []
+    payload = struct.pack("<H", len(applicants))
+    for a in applicants:
+        nick_b = a.get("nickname", "Player")[:24].encode("ascii", "replace").ljust(25, b"\x00")
+        payload += struct.pack("<I", a.get("user_id", 1)) + nick_b + struct.pack("<B", a.get("rank", 1))
+    return build_hermit_packet(PACKET_SA_GUILD_SIGNUP_LIST, session_id, payload, key_byte)
+
+
+def build_guild_clanner_list_hermit(session_id: int, members=None,
+                                     key_byte: int = 0x0F) -> bytes:
+    """SN_ClannerList (0x360302) — full member roster (sent on clan scene open).
+
+    Layout: uint16 count + N×(uint32 uid + 25B nick + uint8 rank + uint8 online).
+    """
+    members = members or []
+    payload = struct.pack("<H", len(members))
+    for m in members:
+        nick_b = m.get("nickname", "Member")[:24].encode("ascii", "replace").ljust(25, b"\x00")
+        payload += (struct.pack("<I", m.get("user_id", 1)) + nick_b +
+                    struct.pack("<BB", m.get("rank", 1), int(m.get("online", False))))
+    return build_hermit_packet(PACKET_SN_GUILD_CLANNER_LIST, session_id, payload, key_byte)
+
+
+def build_guild_change_name_pre_hermit(session_id: int, available: bool = True,
+                                        key_byte: int = 0x0F) -> bytes:
+    """SA_ChangeClanNamePreCheck (0x360532) — 0=ok to proceed, 1=taken."""
+    return build_hermit_packet(PACKET_SA_GUILD_CHANGE_NAME_PRE, session_id,
+                               struct.pack("<HH", 0 if available else 1, 0), key_byte)
+
+
+def build_guild_change_name_hermit(session_id: int, new_name: str,
+                                    key_byte: int = 0x0F) -> bytes:
+    """SA_ChangeClanName (0x360534) + SN broadcast (0x360535)."""
+    name_b = new_name[:24].encode("ascii", "replace").ljust(25, b"\x00")
+    payload = struct.pack("<HH", 0, 0) + name_b
+    return build_hermit_packet(PACKET_SA_GUILD_CHANGE_NAME, session_id, payload, key_byte)
 
 
 # Auto-start the scoreboard heartbeat thread at module import time (safe: it
