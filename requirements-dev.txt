@@ -8,7 +8,7 @@ coverage[toml]==7.6.4
 
 # Linting / typing
 ruff==0.6.9
-mypy==1.11.2
+mypy==2.4.1
 
 # Workflow
 pre-commit==3.8.0
