@@ -150,13 +150,22 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     # These are collected but do NOT count toward min_count so the loop keeps running
     # until the actually expected response packets arrive.
     ASYNC_PUSH_OPCODES = {
-        0x320101,  # SN_FriendList (M13 Friends auto-push on lobby entry)
+        0x320101,  # SN_FriendList (M13 auto-push on lobby entry)
         0x320102,  # SN_FriendLoad
-        0x310201,  # SN_MailboxInfo (M14 MailBox badge on lobby entry)
+        0x310201,  # SN_MailboxInfo (M14 badge on lobby entry)
         0x310301,  # SN_GiftInfo
         0x221401,  # SN_Notice (global ticker)
-        0x220411,  # SN_UserLevelUp (rank-up anim)
+        0x220401,  # SN_UserState (M22 state change)
+        0x220411,  # SN_UserLevel (rank-up anim)
+        0x220412,  # SN_UserRecordInline (M22 stats card)
+        0x220421,  # SN_ChangeNickName (M22 broadcast)
+        0x220431,  # SN_ChangeTitle (M22 broadcast)
+        0x221103,  # SN_InviteUserList (M19 broadcast)
+        0x221105,  # SN_Invite incoming push (M19)
+        0x221107,  # SN_InviteReject (M19)
         0x222214,  # SN_UserScore (per-kill update)
+        0x380101,  # SN_GM_Login (M24)
+        0x380201,  # SN_GM_AllNotify (M24)
     }
 
     def recv_packets(sock, min_count=1, timeout=2.0):

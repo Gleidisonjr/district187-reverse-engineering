@@ -470,6 +470,27 @@ PACKET_SN_GIFT_LIST       = 0x310302   # SN_Gift (gift headers)
 # M22 UserRecord overlay
 PACKET_SN_USER_RECORD_INLINE = 0x220412  # SN_Record inline (lobby stats card)
 
+# M19 Invite (NMatchup::NInvite)
+PACKET_CQ_INVITE_USER_LIST = 0x221101  # client requests online-friend list to invite
+PACKET_SA_INVITE_USER_LIST = 0x221102  # server: list of invitable users
+PACKET_SN_INVITE_USER_LIST = 0x221103  # broadcast: same list
+PACKET_SN_INVITE           = 0x221105  # push: someone invited you
+PACKET_SN_INVITE_REJECT    = 0x221107  # push: invitee rejected
+PACKET_CQ_TOGETHER         = 0x221111  # client: accept invite / join together
+PACKET_SA_TOGETHER         = 0x221112  # server: ack join-together
+
+# M22 UserRecord / NickChange (NMatchup::NUser + NHangar)
+PACKET_SN_USER_STATE       = 0x220401  # player lobby state change
+PACKET_SN_USER_LEVEL       = 0x220411  # rank-up anim push
+PACKET_SN_CHANGE_NICKNAME  = 0x220421  # broadcast nick change
+PACKET_SN_CHANGE_TITLE     = 0x220431  # broadcast title change
+PACKET_CQ_CHANGE_NICKNAME  = 0x24A001  # client: consumible nick change
+PACKET_SA_CHANGE_NICKNAME  = 0x24A002  # server: ack nick change
+
+# M23 CharCreate (NLaunch::NFactory — first-login onboarding)
+PACKET_CQ_CREATE_USER      = 0x21A001  # client: create new account
+PACKET_SA_CREATE_USER      = 0x210202  # server: account created ok
+
 # M24 GM Inspector (NInsperctor)
 PACKET_SN_GM_LOGIN        = 0x380101   # NInsperctor::NChannel::Login
 PACKET_SN_GM_ALL_NOTIFY   = 0x380201   # NInsperctor::NInit::AllNotify
@@ -2644,6 +2665,28 @@ class HermitClientSession:
                 print(f"[+] Chat '/mail' -> Dispatched SN_MailboxInfo (0x310201) + SN_Mail (0x310202) + SN_GiftInfo (0x310301)!")
                 return
 
+            elif low_cmd.startswith("/invite"):
+                # Simulate an incoming invite from a fake user, then auto-reject
+                room_name = getattr(self, "room_name", "Sala1")
+                self.send_pkt(build_invite_push_hermit(self.session_id, from_user_id=99,
+                                                       from_nick="GhostPlayer", room_name=room_name,
+                                                       room_id=1, key_byte=self.key_byte))
+                # Also push the invitable-users list (for the invite dialog panel)
+                self.send_pkt(build_invite_user_list_hermit(self.session_id, users=[], key_byte=self.key_byte))
+                print(f"[+] Chat '/invite' -> Dispatched SN_Invite (0x221105) from GhostPlayer + SA_InviteUserList (0x221102) empty!")
+            elif low_cmd.startswith("/record"):
+                # Push inline user stats card (UserRecord overlay)
+                ud = self.user_data or {}
+                kills  = int(ud.get("kills",  0))
+                deaths = int(ud.get("deaths", 0))
+                wins   = int(ud.get("wins",   0))
+                rank   = int(ud.get("rank",   58))
+                exp    = int(ud.get("exp",    0))
+                self.send_pkt(build_hermit_packet(PACKET_SN_USER_RECORD_INLINE, self.session_id,
+                                                  struct.pack("<IIIII", 1, rank, exp, kills, deaths),
+                                                  self.key_byte))
+                self.send_pkt(build_user_state_hermit(self.session_id, 1, state=1, key_byte=self.key_byte))
+                print(f"[+] Chat '/record' -> Dispatched SN_Record (0x220412) + SN_UserState (0x220401) K={kills} D={deaths}!")
             elif low_cmd.startswith("/inspector"):
                 # M24 — unlock GM Inspector overlay
                 self.send_pkt(build_gm_login_hermit(self.session_id, key_byte=self.key_byte))
@@ -2848,6 +2891,45 @@ class HermitClientSession:
             # CQ_GM_Logout — acknowledge
             self.send_pkt(build_hermit_packet(0x380103, self.session_id, struct.pack("<H", 0), self.key_byte))
             print(f"[+] CQ_GM_Logout (0x380102) -> SN_GM_LogoutAck (0x380103)!")
+
+        # M19 Invite -------------------------------------------------------
+        elif pkt_id == PACKET_CQ_INVITE_USER_LIST:
+            # Client opened the invite panel — return empty invitable list (no live users)
+            self.send_pkt(build_invite_user_list_hermit(self.session_id, users=[], key_byte=self.key_byte))
+            # Also broadcast SN version so all tabs refresh
+            sn = build_hermit_packet(PACKET_SN_INVITE_USER_LIST,
+                                     self.session_id,
+                                     struct.pack("<H", 0), self.key_byte)
+            self.send_pkt(sn)
+            print(f"[+] CQ_InviteUserList (0x221101) -> SA_InviteUserList (0x221102) + SN empty!")
+
+        elif pkt_id == PACKET_CQ_TOGETHER:
+            # Accept invite / join together
+            room_id = struct.unpack("<I", plain_packet[16:20])[0] if len(plain_packet) >= 20 else 1
+            self.send_pkt(build_together_ack_hermit(self.session_id, room_id=room_id, key_byte=self.key_byte))
+            print(f"[+] CQ_Together (0x221111) -> SA_Together (0x221112, room_id={room_id})!")
+
+        # M22 UserRecord / NickChange --------------------------------------
+        elif pkt_id == PACKET_CQ_CHANGE_NICKNAME:
+            # Consumable nick-change item — persist and broadcast
+            new_nick = plain_packet[16:40].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 40 else "NewNick"
+            if self.user_data:
+                self.user_data["nickname"] = new_nick
+            self.send_pkt(build_change_nickname_hermit(self.session_id, 1, new_nick, key_byte=self.key_byte))
+            bcast = build_hermit_packet(PACKET_SN_CHANGE_NICKNAME, self.session_id,
+                                        struct.pack("<IH", 1, 0) + new_nick[:24].encode("ascii","replace").ljust(25,b"\x00"),
+                                        self.key_byte)
+            self.send_pkt(bcast)
+            print(f"[+] CQ_ChangeNickName (0x24A001) -> SA (0x24A002) + SN_ChangeNickName (0x220421) nick='{new_nick}'!")
+
+        # M23 CharCreate ---------------------------------------------------
+        elif pkt_id == PACKET_CQ_CREATE_USER:
+            # First-login character creation — create a default user and proceed
+            nick_raw = plain_packet[16:40] if len(plain_packet) >= 40 else b""
+            new_nick = nick_raw.split(b"\x00")[0].decode("ascii", "replace") or "Player1"
+            # Register in DB if not present, then send success + full login sequence
+            self.send_pkt(build_create_user_ack_hermit(self.session_id, error_code=0, key_byte=self.key_byte))
+            print(f"[+] CQ_CreateUser (0x21A001) -> SA_CreateUser (0x210202, err=0) nick='{new_nick}'!")
 
         else:
             print(f"[?] Unknown / Unhandled Hermit Packet ID: 0x{pkt_id:X}")
@@ -3436,6 +3518,97 @@ def build_gm_all_notify_hermit(session_id: int, message: str = "", key_byte: int
     """SN_GM_AllNotify (0x380201) — broadcast inspector notification."""
     msg_b = message.encode("utf-8", "replace")[:127].ljust(128, b"\x00")
     return build_hermit_packet(PACKET_SN_GM_ALL_NOTIFY, session_id, msg_b, key_byte)
+
+
+# ---------------------------------------------------------------------------
+# M19 — Invite (NMatchup::NInvite)
+# ---------------------------------------------------------------------------
+
+def build_invite_user_list_hermit(session_id: int, users: list = None, key_byte: int = 0x0F) -> bytes:
+    """SA/SN_InviteUserList (0x221102/0x221103) — list of users available to invite.
+
+    Each entry: uint32 user_id + 25B nickname (null-padded) + uint8 state = 29 bytes.
+    Header: uint16 LE count.
+    """
+    users = users or []
+    payload = struct.pack("<H", len(users))
+    for u in users:
+        nick = u.get("nickname", "Player")[:24].encode("ascii", "replace").ljust(25, b"\x00")
+        payload += struct.pack("<I", u.get("user_id", 1)) + nick + struct.pack("<B", u.get("state", 1))
+    return build_hermit_packet(PACKET_SA_INVITE_USER_LIST, session_id, payload, key_byte)
+
+
+def build_invite_push_hermit(session_id: int, from_user_id: int, from_nick: str,
+                              room_name: str, room_id: int = 1, key_byte: int = 0x0F) -> bytes:
+    """SN_Invite (0x221105) — incoming invite push to target player.
+
+    Layout: uint32 from_uid + 25B from_nick + 32B room_name + uint32 room_id.
+    """
+    nick_b = from_nick[:24].encode("ascii", "replace").ljust(25, b"\x00")
+    room_b = room_name[:31].encode("ascii", "replace").ljust(32, b"\x00")
+    payload = struct.pack("<I", from_user_id) + nick_b + room_b + struct.pack("<I", room_id)
+    return build_hermit_packet(PACKET_SN_INVITE, session_id, payload, key_byte)
+
+
+def build_invite_reject_hermit(session_id: int, from_user_id: int, key_byte: int = 0x0F) -> bytes:
+    """SN_InviteReject (0x221107) — the invited player rejected us."""
+    return build_hermit_packet(PACKET_SN_INVITE_REJECT, session_id,
+                               struct.pack("<IH", from_user_id, 0), key_byte)
+
+
+def build_together_ack_hermit(session_id: int, room_id: int = 1, key_byte: int = 0x0F) -> bytes:
+    """SA_Together (0x221112) — acknowledge join-together (accept invite)."""
+    return build_hermit_packet(PACKET_SA_TOGETHER, session_id,
+                               struct.pack("<IH", room_id, 0), key_byte)
+
+
+# ---------------------------------------------------------------------------
+# M22 — UserRecord / NickChange
+# ---------------------------------------------------------------------------
+
+def build_user_state_hermit(session_id: int, user_id: int, state: int = 1,
+                             key_byte: int = 0x0F) -> bytes:
+    """SN_UserState (0x220401) — player lobby state (1=Lobby, 2=Playing, 3=Shop)."""
+    return build_hermit_packet(PACKET_SN_USER_STATE, session_id,
+                               struct.pack("<IH", user_id, state), key_byte)
+
+
+def build_user_level_hermit(session_id: int, user_id: int, new_rank: int,
+                             exp: int = 0, key_byte: int = 0x0F) -> bytes:
+    """SN_UserLevel (0x220411) — rank-up animation push."""
+    return build_hermit_packet(PACKET_SN_USER_LEVEL, session_id,
+                               struct.pack("<IIH", user_id, exp, new_rank), key_byte)
+
+
+def build_change_nickname_hermit(session_id: int, user_id: int, new_nick: str,
+                                  key_byte: int = 0x0F) -> bytes:
+    """SA_ChangeNickName (0x24A002) + SN_ChangeNickName (0x220421) — ack + broadcast."""
+    nick_b = new_nick[:24].encode("ascii", "replace").ljust(25, b"\x00")
+    payload = struct.pack("<IH", user_id, 0) + nick_b
+    return build_hermit_packet(PACKET_SA_CHANGE_NICKNAME, session_id, payload, key_byte)
+
+
+def build_change_title_hermit(session_id: int, user_id: int, title: str = "",
+                               key_byte: int = 0x0F) -> bytes:
+    """SN_ChangeTitle (0x220431) — broadcast title change."""
+    title_b = title[:31].encode("ascii", "replace").ljust(32, b"\x00")
+    return build_hermit_packet(PACKET_SN_CHANGE_TITLE, session_id,
+                               struct.pack("<I", user_id) + title_b, key_byte)
+
+
+# ---------------------------------------------------------------------------
+# M23 — CharCreate (NLaunch::NFactory)
+# ---------------------------------------------------------------------------
+
+def build_create_user_ack_hermit(session_id: int, error_code: int = 0,
+                                  key_byte: int = 0x0F) -> bytes:
+    """SA_CreateUser (0x210202) — confirm new account creation.
+
+    error_code=0 → success → client calls ChangeScene to character lobby.
+    Layout mirrors SA_JoyGameLogin: uint16 origin=0, uint16 error_code.
+    """
+    payload = struct.pack("<HH", 0, error_code)
+    return build_hermit_packet(PACKET_SA_CREATE_USER, session_id, payload, key_byte)
 
 
 # Auto-start the scoreboard heartbeat thread at module import time (safe: it

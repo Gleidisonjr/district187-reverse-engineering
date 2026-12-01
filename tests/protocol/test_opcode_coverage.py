@@ -183,6 +183,13 @@ def test_handler_opcodes_exist_in_schema(capsys):
         0x222213,  # NMatchup extension
         0x220413,  # CQ_UserRecord (M22 UserRecord overlay — Fase 20)
         0x380102,  # CQ_GM_Logout (M24 GM Inspector — Fase 20)
+        # M19 Invite (Fase 21)
+        0x221101,  # CQ_InviteUserList
+        0x221111,  # CQ_Together (accept invite)
+        # M22 NickChange (Fase 21)
+        0x24A001,  # CQ_ChangeNickName
+        # M23 CharCreate (Fase 21)
+        0x21A001,  # CQ_CreateUser
     }
     stray = handlers - all_opcodes - meta_allow - known_post_schema
     if stray:
