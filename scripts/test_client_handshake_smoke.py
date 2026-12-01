@@ -146,11 +146,25 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     assert 0x220102 in received_opcodes, "Missing SN_ChannelList (0x220102)"
     print("  [OK] SN_ChannelList (0x220102) verified -> 57B Channel entries delivered!")
 
+    # Opcodes that the server pushes asynchronously (not in response to a specific request).
+    # These are collected but do NOT count toward min_count so the loop keeps running
+    # until the actually expected response packets arrive.
+    ASYNC_PUSH_OPCODES = {
+        0x320101,  # SN_FriendList (M13 Friends auto-push on lobby entry)
+        0x320102,  # SN_FriendLoad
+        0x310201,  # SN_MailboxInfo (M14 MailBox badge on lobby entry)
+        0x310301,  # SN_GiftInfo
+        0x221401,  # SN_Notice (global ticker)
+        0x220411,  # SN_UserLevelUp (rank-up anim)
+        0x222214,  # SN_UserScore (per-kill update)
+    }
+
     def recv_packets(sock, min_count=1, timeout=2.0):
         buf = bytearray()
         pkts = []
+        counted = 0  # tracks only non-async packets toward min_count
         deadline = time.time() + timeout
-        while len(pkts) < min_count and time.time() < deadline:
+        while counted < min_count and time.time() < deadline:
             try:
                 chunk = sock.recv(4096)
             except socket.timeout:
@@ -169,6 +183,8 @@ def run_smoke_test(host="127.0.0.1", port=12000):
                 dec_p = decrypt(raw_p)
                 _, _, _, _, op_code = struct.unpack('>IHHII', dec_p[:16])
                 pkts.append((op_code, dec_p))
+                if op_code not in ASYNC_PUSH_OPCODES:
+                    counted += 1
         return pkts
 
     def recv_opcodes(sock, min_count=1, timeout=1.5):

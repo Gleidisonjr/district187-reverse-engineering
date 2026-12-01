@@ -181,6 +181,8 @@ def test_handler_opcodes_exist_in_schema(capsys):
         0x220103,  # SN_GroupList alias
         0x220314,  # CQ_TeamSwap
         0x222213,  # NMatchup extension
+        0x220413,  # CQ_UserRecord (M22 UserRecord overlay — Fase 20)
+        0x380102,  # CQ_GM_Logout (M24 GM Inspector — Fase 20)
     }
     stray = handlers - all_opcodes - meta_allow - known_post_schema
     if stray:
