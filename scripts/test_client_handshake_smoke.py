@@ -197,12 +197,16 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     ch_ops = recv_opcodes(sock, min_count=2)
     assert 0x220112 in ch_ops, f"Expected SA_EnterUser 0x220112 in {ch_ops}"
     print(f"  [<-] Received SA_EnterUser (0x220112) & SN_RoomList (0x220204) -> ChangeScene(2) into CLobbyScene!")
+    # Drain async push packets (SN_FriendList/Load, SN_MailboxInfo/GiftInfo) that M13/M14 push on
+    # lobby entry — they land in the buffer BEFORE CQ_CreateRoom is sent and would exhaust the
+    # recv_packets timeout below before SA_Create arrives on slower/ephemeral test servers.
+    _ = recv_packets(sock, min_count=99, timeout=0.8)
 
     # 5. Create Room -> SA_Create + SN_Info + SN_UserList + SN_ChangeLeader (wait room ready for F5)
     create_room = build_pkt(0x220201, session_id, b"Arrival 8v8\x00".ljust(32, b"\x00"))
     sock.sendall(create_room)
     print("  [->] Sent CQ_CreateRoom (0x220201)")
-    room_pkts = dict(recv_packets(sock, min_count=4, timeout=3.0))
+    room_pkts = dict(recv_packets(sock, min_count=4, timeout=5.0))
     for op, name in [(0x220202, "SA_Create"), (0x220203, "SN_Info"), (0x220233, "SN_UserList"),
                      (0x220319, "SN_ChangeLeader")]:
         assert op in room_pkts, f"Missing {name} (0x{op:X}) in {[hex(o) for o in room_pkts]}"
