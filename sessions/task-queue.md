@@ -9,12 +9,6 @@
 
 ## Tarefas Abertas
 
-### [OPEN] M15 Clan + M17 Tournament (HIGH effort — deferred)
-- **Contexto:** Únicos menus ainda não implementados. M15 Clan tem 66 opcodes (6 subfamílias NGuild) e requer tabelas SQL (`clans`, `clan_members`, etc.). M17 Tournament depende de M15.
-- **Referência:** `notes/d187-menu-audit-master-blueprint.md`
-- **Pré-requisito:** RFC separado para schema SQL do clã antes de implementar.
-
-
 ### [OPEN] Validar ferramentas Frida em sessão ao vivo
 - **Contexto:** `d187_frida_hud_mods.py`, `d187_frida_weapon_tuner.py`, `d187_frida_audio_expansion.py` passaram apenas em validação estática (`ast.parse + --help`). Runtime requer sessão `TheRaw.exe` ativa.
 - **Arquivos:** `scripts/d187_frida_hud_mods.py`, `scripts/d187_frida_weapon_tuner.py`, `scripts/d187_frida_audio_expansion.py`.
@@ -40,6 +34,14 @@
 ---
 
 ## Concluídas (2026-12-01)
+
+### [DONE] M15 Clan + M17 Tournament
+- **Concluído por:** `claude` (sessão anterior — verificado em 2026-12-01 09:40)
+- **Resultado:** M15 Clan: 10 handlers CQ_ NGuild (open/close/search/check-name/signup-list/signup/accept/delete/change-name-pre/change-name) + DB-backed (`clans`, `clan_members`, `clan_signups` tables em `s2rebirth.db`). M17 Tournament: 4 handlers CQ_ NTournament (list/update/progress-list/progress). Ambos em `d187-mock-server.py` linhas ~3285–3385.
+
+### [DONE] Framework de Automação Offline — testes + validador + Makefile
+- **Concluído por:** `claude` (2026-12-01 ~09:50)
+- **Resultado:** `tests/unit/test_ptbr_strdb.py` (13 testes SKDB v2 parsing/round-trip/PT-BR content), `tests/unit/test_tier_badges.py` (11 testes _TIER_BADGE dict + nick injection), `scripts/d187_validate_offline.py` (12 checks offline: schema, cobertura, strdb, badges, NHosting, deploy round-trip; flags `--verbose`/`--json`), Makefile target `validate`, NHosting CQ_CanHostSyn handler (0x420201→0x420202) adicionado ao mock server, cobertura de opcodes expandida para incluir `build_hermit_packet()` server-push emissions.
 
 ### [DONE] PT-BR String Repack + Tier Icons no HUD
 - **Concluído por:** `claude` (2026-12-01 09:40)

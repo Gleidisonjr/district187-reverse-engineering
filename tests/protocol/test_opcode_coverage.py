@@ -41,8 +41,13 @@ def _load_schema() -> Dict:
 
 
 def _load_handlers() -> Set[int]:
-    """Extrai todos os `elif pkt_id == X` do mock server, resolvendo
-    tanto constantes PACKET_* quanto literais hexadecimais."""
+    """Extrai opcodes cobertos no mock server via duas fontes:
+
+    1. ``pkt_id == PACKET_X / 0xXXX`` — handlers CQ_ (client→server).
+    2. ``build_hermit_packet(PACKET_X, ...)`` — SN_ server-push emitidos
+       ativamente (ex: NAchivement, NHosting SN_* side), que nunca aparecem
+       em ``pkt_id ==`` porque o server os envia sem trigger de cliente.
+    """
     with open(MOCK_SERVER, "r", encoding="utf-8") as f:
         text = f.read()
 
@@ -52,6 +57,8 @@ def _load_handlers() -> Set[int]:
         consts[m.group(1)] = int(m.group(2), 16)
 
     handled: Set[int] = set()
+
+    # Source 1: pkt_id == ... (CQ_ / client-originated handlers)
     for m in re.finditer(
         r"pkt_id\s*==\s*(PACKET_[A-Z0-9_]+|0x[0-9A-Fa-f]+)", text
     ):
@@ -60,6 +67,17 @@ def _load_handlers() -> Set[int]:
             handled.add(int(tok, 16))
         elif tok in consts:
             handled.add(consts[tok])
+
+    # Source 2: build_hermit_packet(PACKET_X, ...) — SN_ server-push emissions
+    for m in re.finditer(
+        r"build_hermit_packet\(\s*(PACKET_[A-Z0-9_]+|0x[0-9A-Fa-f]+)", text
+    ):
+        tok = m.group(1)
+        if tok.startswith("0x"):
+            handled.add(int(tok, 16))
+        elif tok in consts:
+            handled.add(consts[tok])
+
     return handled
 
 
@@ -190,6 +208,14 @@ def test_handler_opcodes_exist_in_schema(capsys):
         0x24A001,  # CQ_ChangeNickName
         # M23 CharCreate (Fase 21)
         0x21A001,  # CQ_CreateUser
+        # SA_ response opcodes emitidos pelo server (não estão no schema de 326
+        # porque o schema lista apenas os pacotes do sentido client→server)
+        0x420202,  # SA_CanHostSyn (NHosting response)
+        0x24A002,  # SA_ChangeNickName response
+        0x320222,  # SA/SN NMessanger response (adicional)
+        0x380101,  # SA_GM_Login (NInsperctor)
+        0x380103,  # SA_GM_AllNotify (NInsperctor)
+        0x380201,  # SA_GM_Kick / SA_InspectorResult
     }
     stray = handlers - all_opcodes - meta_allow - known_post_schema
     if stray:

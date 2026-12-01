@@ -8,7 +8,7 @@ RUFF   ?= $(PYTHON) -m ruff
 MYPY   ?= $(PYTHON) -m mypy
 
 .PHONY: help install-dev test test-all test-unit test-integration test-protocol \
-        test-capture test-e2e coverage lint lint-fix typecheck clean
+        test-capture test-e2e coverage validate lint lint-fix typecheck clean
 
 help:
 	@echo "District 187 RE - available targets:"
@@ -21,6 +21,7 @@ help:
 	@echo "  test-capture      Run tests/capture"
 	@echo "  test-e2e          Run tests/e2e"
 	@echo "  coverage          Run suite with coverage (HTML + term)"
+	@echo "  validate          Offline validation (schema+coverage+strdb+badges)"
 	@echo "  lint              ruff check"
 	@echo "  lint-fix          ruff check --fix"
 	@echo "  typecheck         mypy scripts"
@@ -52,6 +53,9 @@ test-e2e:
 
 coverage:
 	$(PYTEST) --cov --cov-report=html --cov-report=term
+
+validate:
+	$(PYTHON) scripts/d187_validate_offline.py --verbose
 
 lint:
 	$(RUFF) check scripts tests
