@@ -258,6 +258,27 @@ def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
         return False
 
 
+def get_raw_server_bound_ip() -> str:
+    """Read server_host.log and return the actual IP the LithTech engine bound UDP to.
+    Falls back to '127.0.0.1' if not found.
+
+    On machines with WSL2, the engine may pick the WSL2 vEthernet adapter IP (e.g.
+    172.24.16.1) instead of loopback. SN_HostConnect MUST use this IP — sending
+    127.0.0.1 causes the LithTech UDP handshake to fail silently (Active UDP Clients=0).
+    """
+    import re as _re
+    try:
+        if os.path.exists(SERVER_HOST_LOG_PATH):
+            with open(SERVER_HOST_LOG_PATH, "r", errors="replace") as _lf:
+                for _line in _lf:
+                    _m = _re.search(r"\[\+\] Bound UDP endpoint: ([\d.]+):(\d+)", _line)
+                    if _m:
+                        return _m.group(1)
+    except Exception:
+        pass
+    return "127.0.0.1"
+
+
 def wait_for_raw_server_udp(port: int = 27888, timeout: float = 15.0) -> bool:
     """Block until TheRawServer.exe is fully ready to accept UDP clients or timeout.
 
@@ -2202,9 +2223,10 @@ class HermitClientSession:
             _bul_cap = int(os.environ.get("D187_BUL_MAX_USERS", "3") or 3)
             users = self.room_users
             _bul_users = users[:_bul_cap] if len(users) > _bul_cap else users
+            _srv_ip = get_raw_server_bound_ip()
             pkts = [
                 ("SN_HostConnect",  build_host_connect_hermit(
-                    self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte)),
+                    self.session_id, ip=_srv_ip, port=27888, key_byte=self.key_byte)),
                 ("SN_BattleStart",  build_battle_start_hermit(
                     self.session_id, map_name=self.active_map, key_byte=self.key_byte)),
                 ("SN_BaseRoomInfo", build_base_room_info_hermit(
@@ -2843,8 +2865,11 @@ class HermitClientSession:
                 _bul_users = users[:_bul_cap] if len(users) > _bul_cap else users
                 if len(_bul_users) < len(users):
                     print(f"[+] SN_BaseUserList capped {len(users)}->{len(_bul_users)} users (prevent 1024B overflow crash)", flush=True)
+                _srv_ip = get_raw_server_bound_ip()
+                if _srv_ip != "127.0.0.1":
+                    print(f"[+] Server bound on {_srv_ip}:27888 (WSL2/vEthernet) — using real IP in SN_HostConnect", flush=True)
                 pkts = [
-                    ("SN_HostConnect",   build_host_connect_hermit(self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte)),
+                    ("SN_HostConnect",   build_host_connect_hermit(self.session_id, ip=_srv_ip, port=27888, key_byte=self.key_byte)),
                     ("SN_BattleStart",   build_battle_start_hermit(self.session_id, map_name=self.active_map, key_byte=self.key_byte)),
                     ("SN_BaseRoomInfo",  build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte)),
                     ("SN_BaseUserList",  build_base_user_list_hermit(self.session_id, _bul_users, key_byte=self.key_byte)),

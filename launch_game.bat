@@ -14,6 +14,20 @@ echo.
 
 :: 1. Compatibility Layer
 set __COMPAT_LAYER=RunAsInvoker
+set "CLIENT_DIR=%~dp0targets\district-187\client-rebirth"
+
+:: 1.5 Firewall: garantir que UDP 27888 e os executaveis do jogo nao sejam bloqueados
+netsh advfirewall firewall show rule name="D187 UDP 27888 In" >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [*] Adicionando regras de firewall para D187...
+    netsh advfirewall firewall add rule name="D187 UDP 27888 In"  protocol=UDP dir=in  localport=27888 action=allow >nul 2>&1
+    netsh advfirewall firewall add rule name="D187 UDP 27888 Out" protocol=UDP dir=out remoteport=27888 action=allow >nul 2>&1
+    netsh advfirewall firewall add rule name="D187 TheRaw"       program="%CLIENT_DIR%\TheRaw.exe"       dir=in action=allow >nul 2>&1
+    netsh advfirewall firewall add rule name="D187 TheRawServer" program="%CLIENT_DIR%\TheRawServer.exe" dir=in action=allow >nul 2>&1
+    echo [+] Regras de firewall adicionadas.
+) else (
+    echo [+] Regras de firewall D187 ja existem.
+)
 
 :: 2. Check / Start Local Hermit Server (TCP 12000)
 echo [*] Verificando Servidor Hermit local na porta 12000...
@@ -41,7 +55,6 @@ set /a _tries=0
 :HERMIT_DONE
 
 :: 2.5 Check / Start Native LithTech Dedicated Server Host (UDP 27888)
-set "CLIENT_DIR=%~dp0targets\district-187\client-rebirth"
 set "SERVER_HOST_EXE=%CLIENT_DIR%\TheRawServer.exe"
 tasklist /FI "IMAGENAME eq TheRawServer.exe" /NH | findstr /I "TheRawServer.exe" >nul
 if %errorlevel% equ 0 goto RAW_SERVER_ALREADY_UP
