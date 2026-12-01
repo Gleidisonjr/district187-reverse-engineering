@@ -2065,6 +2065,22 @@ class HermitClientSession:
                     kills=self.match_kills, deaths=self.match_deaths,
                     headshots=self.match_headshots, map_name=self.match_map
                 )
+                # D187: apply tier multiplier to per-bot-kill XP. The base update above
+                # treats every kill as neutral; here we top up based on the opponent tier.
+                try:
+                    import d187_xp_bridge as _xb
+                    import d187_bot_catalog as _bc
+                    tier_key = _bc.tier_name(int(getattr(self, "bot_tier", 3)))
+                    tier_bonus = 0
+                    for k in range(self.match_kills):
+                        is_hs = (k < self.match_headshots)
+                        res = _xb.award_bot_kill(user_id=user_id, tier_key=tier_key, is_headshot=is_hs)
+                        tier_bonus += int(res.get("xp_gained", 0))
+                    end_res = _xb.award_match_end(user_id=user_id, won=won, tier_key=tier_key)
+                    print(f"[+] D187 tier XP bonus: tier={tier_key} per-kill_total={tier_bonus} match_end={end_res['xp_gained']} new_exp={end_res['new_exp']} rank_up={end_res['rank_up']}", flush=True)
+                    match_bonus["xp_gained"] = int(match_bonus.get("xp_gained", 0)) + tier_bonus + int(end_res["xp_gained"])
+                except Exception as _e:
+                    print(f"[!] XP bridge non-fatal error: {_e}", flush=True)
                 if self.user_data:
                     self.user_data["gold"] = self.user_data.get("gold", 0) + match_bonus["gold_gained"]
                     self.user_data["exp"] = self.user_data.get("exp", 0) + match_bonus["xp_gained"]
