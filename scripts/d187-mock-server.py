@@ -2209,22 +2209,24 @@ class HermitClientSession:
                 # then BattleStart (triggers scene transition), then room metadata.
                 # Previously SN_BaseUserList (4KB with 16 users) went 2nd and triggered the
                 # client's post-F5 TCP close before HostConnect was ever read.
-                # DIAG: D187_F5_PACKETS env var controls which packets go in the F5 batch.
-                # D187_F5_USERS env var limits the SN_BaseUserList to first N entries (default = all).
+                # FIX (2026-12-01): Empirical bisection via scripts/d187_autotest.py showed
+                # TheRaw.exe CRASHES when SN_BaseUserList payload exceeds ~1024 bytes (4+ user
+                # entries at 270B stride each). Root cause: suspected stack buffer overflow in
+                # the client's NPlay::SN_BaseUserList handler (0x100CB7B0). Workaround: cap the
+                # BaseUserList entries to a safe max (D187_BUL_MAX_USERS, default 3). Bots
+                # beyond that still exist in room_users (wait-room list via SN_UserList) and
+                # TheRawServer.exe spawns them server-side via native CPlayerObj.
                 import os as _os
-                _f5_sel = _os.environ.get("D187_F5_PACKETS", "HostConnect,BattleStart,BaseRoomInfo,BaseUserList")
-                _f5_set = {t.strip() for t in _f5_sel.split(",") if t.strip()}
-                _user_limit = int(_os.environ.get("D187_F5_USERS", "0") or 0)
-                _bul_users = users[:_user_limit] if _user_limit > 0 else users
-                _all_pkts = [
+                _bul_cap = int(_os.environ.get("D187_BUL_MAX_USERS", "3") or 3)
+                _bul_users = users[:_bul_cap] if len(users) > _bul_cap else users
+                if len(_bul_users) < len(users):
+                    print(f"[+] SN_BaseUserList capped {len(users)}->{len(_bul_users)} users (prevent 1024B overflow crash)", flush=True)
+                pkts = [
                     ("SN_HostConnect",   build_host_connect_hermit(self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte)),
                     ("SN_BattleStart",   build_battle_start_hermit(self.session_id, map_name=self.active_map, key_byte=self.key_byte)),
                     ("SN_BaseRoomInfo",  build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte)),
                     ("SN_BaseUserList",  build_base_user_list_hermit(self.session_id, _bul_users, key_byte=self.key_byte)),
                 ]
-                pkts = [(n, p) for (n, p) in _all_pkts if n.replace("SN_", "") in _f5_set]
-                if len(pkts) != len(_all_pkts) or _user_limit > 0:
-                    print(f"[DIAG] F5 filter: pkts={[n for n,_ in pkts]} users={len(_bul_users)}/{len(users)}", flush=True)
                 # Coalesce into one TCP segment to defeat Nagle-like per-send gaps that let
                 # the client interleave its "close TCP" packet between our sends.
                 combined = b"".join(p for _n, p in pkts)
