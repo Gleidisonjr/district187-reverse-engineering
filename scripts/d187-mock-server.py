@@ -466,6 +466,15 @@ PACKET_CQ_MAIL_DELETE     = 0x310218   # CQ_Delete
 PACKET_SA_MAIL_DELETE     = 0x310219   # SA_Delete
 PACKET_SN_GIFT_INFO       = 0x310301   # SN_Gift::Info (gift badge count)
 PACKET_SN_GIFT_LIST       = 0x310302   # SN_Gift (gift headers)
+PACKET_SN_MAIL_SEND_PUSH  = 0x310213   # SN_Send (notify recipient of new mail)
+PACKET_CQ_MAIL_READ_TAG   = 0x310214   # CQ_ReadTag (mark mail as read)
+PACKET_SA_MAIL_READ_TAG   = 0x310215   # SA_ReadTag (ack)
+PACKET_CQ_MAIL_REFRESH    = 0x310216   # CQ_Refresh (re-fetch inbox)
+PACKET_CQ_GIFT_RECEIVE    = 0x310316   # CQ_ReceiveItem (claim gift item)
+PACKET_SA_GIFT_RECEIVE    = 0x310317   # SA_ReceiveItem (ack)
+PACKET_CQ_GIFT_REFRESH    = 0x310318   # CQ_Gift_Refresh (re-fetch gift list)
+PACKET_CQ_GIFT_DELETE     = 0x31031A   # CQ_Gift_Delete
+PACKET_SA_GIFT_DELETE     = 0x31031B   # SA_Gift_Delete
 
 # M22 UserRecord overlay
 PACKET_SN_USER_RECORD_INLINE = 0x220412  # SN_Record inline (lobby stats card)
@@ -2014,13 +2023,21 @@ class HermitClientSession:
             self.send_pkt(resp)
             rlist = build_room_list_hermit(self.session_id, key_byte=self.key_byte)
             self.send_pkt(rlist)
-            # Auto-push M13 FriendList (empty) + M14 MailboxInfo (0 unread) on lobby entry
+            # Auto-push M13 FriendList + M14 MailboxInfo + SN_Mail (welcome) + SN_Gift on lobby entry
             self.send_pkt(build_friend_list_hermit(self.session_id, friends=[], key_byte=self.key_byte))
             self.send_pkt(build_friend_load_hermit(self.session_id, key_byte=self.key_byte))
-            self.send_pkt(build_mailbox_info_hermit(self.session_id, unread=0, total=0, gifts=0, key_byte=self.key_byte))
+            self.send_pkt(build_mailbox_info_hermit(self.session_id, unread=1, total=1, gifts=0, key_byte=self.key_byte))
+            import time as _mail_time
+            sys_mail = [{
+                "mail_id": 1, "sender_id": 0, "sender": "System",
+                "subject": "Bem-vindo ao District 187!",
+                "ts": int(_mail_time.time()), "is_read": 0,
+            }]
+            self.send_pkt(build_mailbox_mail_hermit(self.session_id, mails=sys_mail, key_byte=self.key_byte))
             self.send_pkt(build_gift_info_hermit(self.session_id, gift_count=0, key_byte=self.key_byte))
+            self.send_pkt(build_gift_list_hermit(self.session_id, gifts=[], key_byte=self.key_byte))
             print(f"[+] Dispatched SA_EnterUser 0x220112 (Channel {channel_id}) + SN_RoomList 0x220204 "
-                  f"+ SN_FriendList (0x320101) empty + SN_MailboxInfo (0x310201) 0 unread!")
+                  f"+ SN_FriendList (0x320101) empty + SN_MailboxInfo (0x310201) 1 unread + SN_Mail welcome!")
 
         # 6b. CQ_LeaveChannel (0x220114, Back button in Lobby) -> SA_LeaveChannel (0x220115) + SN_ChannelList (0x220102)
         elif pkt_id == 0x220114:
@@ -2926,12 +2943,44 @@ class HermitClientSession:
             self.send_pkt(build_mailbox_info_hermit(self.session_id, unread=0, key_byte=self.key_byte))
             print(f"[+] CQ_MailDelete (0x310218) -> SA_MailDelete (0x310219) + SN_MailboxInfo updated!")
 
-        elif pkt_id == 0x310316:
-            # CQ_ReceiveItem (gift claim) -> SA_ReceiveItem
-            self.send_pkt(build_hermit_packet(0x310317, self.session_id,
+        elif pkt_id == PACKET_CQ_GIFT_RECEIVE:
+            # CQ_ReceiveItem (gift claim) -> SA_ReceiveItem + updated gift info
+            self.send_pkt(build_hermit_packet(PACKET_SA_GIFT_RECEIVE, self.session_id,
                                               struct.pack("<HH", 0, 0), self.key_byte))
             self.send_pkt(build_gift_info_hermit(self.session_id, gift_count=0, key_byte=self.key_byte))
-            print(f"[+] CQ_ReceiveItem (0x310316) -> SA_ReceiveItem (0x310317) + SN_GiftInfo updated!")
+            self.send_pkt(build_gift_list_hermit(self.session_id, gifts=[], key_byte=self.key_byte))
+            print(f"[+] CQ_ReceiveItem (0x310316) -> SA_ReceiveItem (0x310317) + SN_GiftInfo + SN_Gift empty!")
+
+        elif pkt_id == PACKET_CQ_MAIL_READ_TAG:
+            # CQ_ReadTag — mark mail as read, ack with SA_ReadTag
+            self.send_pkt(build_hermit_packet(PACKET_SA_MAIL_READ_TAG, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            print(f"[+] CQ_ReadTag (0x310214) -> SA_ReadTag (0x310215)!")
+
+        elif pkt_id == PACKET_CQ_MAIL_REFRESH:
+            # CQ_Refresh — resend current inbox (1 system welcome mail)
+            import time as _time
+            sys_mail = [{
+                "mail_id": 1, "sender_id": 0, "sender": "System",
+                "subject": "Bem-vindo ao District 187!",
+                "ts": int(_time.time()), "is_read": 0,
+            }]
+            self.send_pkt(build_mailbox_info_hermit(self.session_id, unread=1, total=1, gifts=0, key_byte=self.key_byte))
+            self.send_pkt(build_mailbox_mail_hermit(self.session_id, mails=sys_mail, key_byte=self.key_byte))
+            print(f"[+] CQ_MailRefresh (0x310216) -> SN_MailboxInfo + SN_Mail (1 sys mail)!")
+
+        elif pkt_id == PACKET_CQ_GIFT_REFRESH:
+            # CQ_Gift_Refresh — resend gift inbox (empty for now)
+            self.send_pkt(build_gift_info_hermit(self.session_id, gift_count=0, key_byte=self.key_byte))
+            self.send_pkt(build_gift_list_hermit(self.session_id, gifts=[], key_byte=self.key_byte))
+            print(f"[+] CQ_GiftRefresh (0x310318) -> SN_GiftInfo + SN_Gift empty!")
+
+        elif pkt_id == PACKET_CQ_GIFT_DELETE:
+            # CQ_Gift_Delete — ack deletion + resend gift info
+            self.send_pkt(build_hermit_packet(PACKET_SA_GIFT_DELETE, self.session_id,
+                                              struct.pack("<HH", 0, 0), self.key_byte))
+            self.send_pkt(build_gift_info_hermit(self.session_id, gift_count=0, key_byte=self.key_byte))
+            print(f"[+] CQ_GiftDelete (0x31031A) -> SA_GiftDelete (0x31031B) + SN_GiftInfo updated!")
 
         # ============================================================================
         # M22 UserRecord overlay requests
@@ -3600,6 +3649,24 @@ def build_gift_info_hermit(session_id: int, gift_count: int = 0, key_byte: int =
     """SN_Gift::Info (0x310301) — gift badge count."""
     payload = struct.pack("<HH", gift_count, 0)
     return build_hermit_packet(PACKET_SN_GIFT_INFO, session_id, payload, key_byte)
+
+
+def build_gift_list_hermit(session_id: int, gifts=None, key_byte: int = 0x0F) -> bytes:
+    """SN_Gift (0x310302) — gift inbox list.
+
+    Layout: uint16 count + N×(uint32 gift_id + uint32 item_id + uint32 sender_id +
+    25B sender_nick + 48B message + uint32 ts + uint8 is_claimed).
+    """
+    gifts = gifts or []
+    payload = struct.pack("<H", len(gifts))
+    for g in gifts:
+        nick_b = g.get("sender", "System")[:24].encode("utf-8", "replace").ljust(25, b"\x00")
+        msg_b  = g.get("message", "")[:47].encode("utf-8", "replace").ljust(48, b"\x00")
+        payload += struct.pack("<III", g.get("gift_id", 1), g.get("item_id", _LUCKY_POOL[0]),
+                               g.get("sender_id", 0))
+        payload += nick_b + msg_b
+        payload += struct.pack("<IB", g.get("ts", 0), int(g.get("is_claimed", False)))
+    return build_hermit_packet(PACKET_SN_GIFT_LIST, session_id, payload, key_byte)
 
 
 # ============================================================================
