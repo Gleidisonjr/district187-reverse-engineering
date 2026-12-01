@@ -495,6 +495,31 @@ PACKET_SA_CREATE_USER      = 0x210202  # server: account created ok
 PACKET_SN_GM_LOGIN        = 0x380101   # NInsperctor::NChannel::Login
 PACKET_SN_GM_ALL_NOTIFY   = 0x380201   # NInsperctor::NInit::AllNotify
 
+# M09 LuckyShop — NHangar::NMarble (14 opcodes from tPacket schema)
+PACKET_CQ_LUCKY_WINNER_LIST  = 0x240901  # client: request winner history
+PACKET_SA_LUCKY_WINNER_LIST  = 0x240902  # server: winner history ack
+PACKET_SN_LUCKY_WINNER_LIST  = 0x240903  # broadcast: updated winner list
+PACKET_SN_LUCKY_REWARD_ITEM  = 0x240904  # push: someone got a reward
+PACKET_SN_LUCKY_WINNER       = 0x240905  # push: single winner broadcast
+PACKET_CQ_SELECT_GAMBLE      = 0x240906  # client: select gacha slot
+PACKET_SA_SELECT_GAMBLE      = 0x240907  # server: slot selection ack
+PACKET_CQ_USE_POINT_LUCKY    = 0x240908  # client: spend point to spin
+PACKET_SA_USE_POINT_LUCKY    = 0x240909  # server: spin result (point)
+PACKET_CQ_USE_CASH_LUCKY     = 0x240910  # client: spend cash to spin
+PACKET_SA_USE_CASH_LUCKY     = 0x240911  # server: spin result (cash)
+PACKET_SN_LUCKY_REWARD_ITEM2 = 0x240912  # broadcast: lucky reward item
+PACKET_SN_LUCKY_WINNER_LIST2 = 0x240913  # broadcast: lucky winner list
+PACKET_SN_LUCKY_WINNER2      = 0x240914  # broadcast: lucky winner
+
+# M08 RandomBox — NHangar::NRandomBox (3 opcodes)
+PACKET_CQ_RANDOM_BOX_REWARD_LIST = 0x240701  # client: request box contents
+PACKET_SA_RANDOM_BOX_REWARD_LIST = 0x240702  # server: box contents list
+PACKET_SN_RANDOM_BOX_REWARD_ITEM = 0x240703  # broadcast: box reward given
+
+# M12 Chat Whisper — NMatchup::NChat
+PACKET_CQ_WHISPER = 0x220511  # client: private message to target nick
+PACKET_SN_WHISPER = 0x220513  # server: deliver whisper (or echo)
+
 # Standard IEEE 802.3 CRC32 lookup table (matching TheRaw.exe VA 0x802a58)
 CRC_TABLE = []
 for i in range(256):
@@ -2406,6 +2431,11 @@ class HermitClientSession:
             self.send_pkt(build_slot_info_hermit(self.session_id, user_id=user_id, slot_idx=0,
                                                  key_byte=self.key_byte, slots=self.cached_loadout))
             print(f"[+] -> Also dispatched {len(ilist_pkts)}x SN_ItemList (0x210111) + SN_SlotInfo (0x210113) for mode={req_mode} (user_id={user_id})!")
+            # M09: mode=5 opens LuckyShop (Scene[13]) — push winner list immediately so UI renders
+            if req_mode == 5:
+                self.send_pkt(build_lucky_winner_list_hermit(self.session_id, winners=[], key_byte=self.key_byte))
+                self.send_pkt(build_lucky_sn_winner_list_hermit(self.session_id, winners=[], key_byte=self.key_byte))
+                print(f"[+] -> LuckyShop mode=5: pushed SA_WinnerList (0x240902) + SN_LuckyWinnerList (0x240913)!")
 
         # 8c. CQ_EquipClose (0x240103) -> SA_EquipClose (0x240104 @ 0x10031890 -> ChangeScene(3) or ChangeScene(2))
         elif pkt_id == PACKET_CQ_EQUIP_CLOSE:
@@ -2698,6 +2728,35 @@ class HermitClientSession:
                 print(f"[+] Chat '/inspector' -> Dispatched SN_GM_Login (0x380101) + SN_GM_AllNotify (0x380201)!")
                 return
 
+            elif low_cmd.startswith("/spin"):
+                # M09 — trigger a LuckyShop spin server-side (point spend)
+                import random
+                won_item = random.choice(_LUCKY_POOL)
+                nick_spin = self.user_data.get("nickname", "Player") if self.user_data else "Player"
+                uid_spin = int(self.user_data.get("id", 1)) if self.user_data else 1
+                self.send_pkt(build_spin_result_hermit(self.session_id, won_item, is_cash=False, key_byte=self.key_byte))
+                self.send_pkt(build_lucky_reward_broadcast_hermit(self.session_id, uid_spin, won_item, nick_spin, self.key_byte))
+                chat_payload = (f"[LUCKY]: Girou e ganhou item_id=0x{won_item:X}!").encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/spin' -> SA_UsePointLucky (0x240909) + SN_LuckyRewardItem (0x240912) item=0x{won_item:X}!")
+                return
+
+            elif low_cmd.startswith("/winners"):
+                # M09 — push recent lucky-shop winner list (synthetic)
+                nick_w = self.user_data.get("nickname", "Player") if self.user_data else "Player"
+                uid_w = int(self.user_data.get("id", 1)) if self.user_data else 1
+                import random
+                sample_winners = [
+                    {"user_id": uid_w,  "nickname": nick_w,     "item_id": random.choice(_LUCKY_POOL)},
+                    {"user_id": 9001,   "nickname": "TopShooter","item_id": random.choice(_LUCKY_POOL)},
+                    {"user_id": 9002,   "nickname": "LuckyAce",  "item_id": random.choice(_LUCKY_POOL)},
+                ]
+                self.send_pkt(build_lucky_sn_winner_list_hermit(self.session_id, winners=sample_winners, key_byte=self.key_byte))
+                chat_payload = ("[LUCKY]: Lista de vencedores enviada.").encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/winners' -> SN_LuckyWinnerList (0x240913) with {len(sample_winners)} entries!")
+                return
+
             try:
                 if self.lobby_ext is None:
                     from d187_lobby_extensions import LobbyExtensionService
@@ -2931,6 +2990,44 @@ class HermitClientSession:
             self.send_pkt(build_create_user_ack_hermit(self.session_id, error_code=0, key_byte=self.key_byte))
             print(f"[+] CQ_CreateUser (0x21A001) -> SA_CreateUser (0x210202, err=0) nick='{new_nick}'!")
 
+        # M09 LuckyShop — NHangar::NMarble --------------------------------
+        elif pkt_id == PACKET_CQ_LUCKY_WINNER_LIST:
+            # Client opened LuckyShop — return recent winners (empty list for now)
+            self.send_pkt(build_lucky_winner_list_hermit(self.session_id, winners=[], key_byte=self.key_byte))
+            print(f"[+] CQ_LuckyWinnerList (0x240901) -> SA_WinnerList (0x240902) empty!")
+
+        elif pkt_id == PACKET_CQ_SELECT_GAMBLE:
+            gamble_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 0
+            self.send_pkt(build_select_gamble_ack_hermit(self.session_id, gamble_id=gamble_id, key_byte=self.key_byte))
+            print(f"[+] CQ_SelectGamble (0x240906) -> SA_SelectGamble (0x240907, gamble_id={gamble_id})!")
+
+        elif pkt_id in (PACKET_CQ_USE_POINT_LUCKY, PACKET_CQ_USE_CASH_LUCKY):
+            is_cash = (pkt_id == PACKET_CQ_USE_CASH_LUCKY)
+            import random
+            won_item = random.choice(_LUCKY_POOL)
+            nick = self.user_data.get("nickname", "Player") if self.user_data else "Player"
+            uid = int(self.user_data.get("id", 1)) if self.user_data else 1
+            self.send_pkt(build_spin_result_hermit(self.session_id, won_item, is_cash=is_cash, key_byte=self.key_byte))
+            self.send_pkt(build_lucky_reward_broadcast_hermit(self.session_id, uid, won_item, nick, self.key_byte))
+            spin_type = "Cash" if is_cash else "Point"
+            print(f"[+] CQ_Use{spin_type}LuckyShop (0x{pkt_id:06X}) -> SA+SN reward item_id=0x{won_item:X}!")
+
+        # M08 RandomBox — NHangar::NRandomBox ------------------------------
+        elif pkt_id == PACKET_CQ_RANDOM_BOX_REWARD_LIST:
+            box_id = struct.unpack_from("<I", plain_packet, 16)[0] if len(plain_packet) >= 20 else 1
+            self.send_pkt(build_random_box_reward_list_hermit(self.session_id, box_id=box_id, key_byte=self.key_byte))
+            print(f"[+] CQ_RandomBoxRewardList (0x240701) -> SA_RewardList (0x240702, box={box_id})!")
+
+        # M12 Chat Whisper — NMatchup::NChat ------------------------------
+        elif pkt_id == PACKET_CQ_WHISPER:
+            # Layout: 25B target_nick + 128B message
+            target_nick = plain_packet[16:41].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 41 else "?"
+            message = plain_packet[41:169].split(b"\x00")[0].decode("ascii", "replace") if len(plain_packet) >= 169 else ""
+            from_nick = self.user_data.get("nickname", "Server") if self.user_data else "Server"
+            # Echo back to sender as if the message was delivered from themselves
+            self.send_pkt(build_whisper_hermit(self.session_id, from_nick, f"[To {target_nick}] {message}", self.key_byte))
+            print(f"[+] CQ_Whisper (0x220511) -> SN_Whisper (0x220513) to='{target_nick}' msg='{message[:40]}'!")
+
         else:
             print(f"[?] Unknown / Unhandled Hermit Packet ID: 0x{pkt_id:X}")
             # Send general success / pong if in doubt
@@ -2971,6 +3068,9 @@ def ipc_kill_events_thread():
                                     score = {**sess.user_data,
                                              "xp_gained": sess.match_kills * 50,
                                              "gold_gained": sess.match_kills * 100}
+                                    # M11: SN_UserScore must precede SN_GameFinalResult so
+                                    # CResultScene has KDA stats to display before it opens.
+                                    _emit_sn_user_score_for_session(sess)
                                     sess.send_pkt(build_game_final_result_hermit(
                                         sess.session_id, score, winner_team=winner,
                                         key_byte=sess.key_byte), pause=0)
@@ -3609,6 +3709,107 @@ def build_create_user_ack_hermit(session_id: int, error_code: int = 0,
     """
     payload = struct.pack("<HH", 0, error_code)
     return build_hermit_packet(PACKET_SA_CREATE_USER, session_id, payload, key_byte)
+
+
+# ---------------------------------------------------------------------------
+# M09 — LuckyShop (NHangar::NMarble) builders
+# ---------------------------------------------------------------------------
+
+# Items returned on a spin — a curated set of real item IDs from s2rebirth.db
+# (AK47 Gold, M4A1 Gold, XM177-EX Gold, MP5 Gold, Deagle Gold, etc.)
+_LUCKY_POOL = [211109900, 211209900, 211309900, 211409900, 211509900,
+               211609900, 211709900, 211809900, 211909900, 212009900]
+
+def build_lucky_winner_list_hermit(session_id: int, winners=None,
+                                    key_byte: int = 0x0F) -> bytes:
+    """SA/SN_WinnerList (0x240902/903) — recent lucky-shop winners.
+
+    Layout: uint16 count + N×(uint32 uid + 50B nick UTF-16LE + uint32 item_id).
+    """
+    winners = winners or []
+    payload = struct.pack("<H", len(winners))
+    for w in winners:
+        nick = w.get("nickname", "Player")[:24]
+        nick_utf = nick.encode("utf-16-le").ljust(50, b"\x00")[:50]
+        payload += struct.pack("<I", w.get("user_id", 1)) + nick_utf + struct.pack("<I", w.get("item_id", _LUCKY_POOL[0]))
+    return build_hermit_packet(PACKET_SA_LUCKY_WINNER_LIST, session_id, payload, key_byte)
+
+
+def build_lucky_sn_winner_list_hermit(session_id: int, winners=None,
+                                       key_byte: int = 0x0F) -> bytes:
+    """SN_LuckyWinnerList (0x240913) — broadcast updated winner list."""
+    winners = winners or []
+    payload = struct.pack("<H", len(winners))
+    for w in winners:
+        nick = w.get("nickname", "Player")[:24]
+        nick_utf = nick.encode("utf-16-le").ljust(50, b"\x00")[:50]
+        payload += struct.pack("<I", w.get("user_id", 1)) + nick_utf + struct.pack("<I", w.get("item_id", _LUCKY_POOL[0]))
+    return build_hermit_packet(PACKET_SN_LUCKY_WINNER_LIST2, session_id, payload, key_byte)
+
+
+def build_select_gamble_ack_hermit(session_id: int, gamble_id: int = 0,
+                                    error: int = 0, key_byte: int = 0x0F) -> bytes:
+    """SA_SelectGamble (0x240907) — ack slot selection."""
+    return build_hermit_packet(PACKET_SA_SELECT_GAMBLE, session_id,
+                               struct.pack("<IH", gamble_id, error), key_byte)
+
+
+def build_spin_result_hermit(session_id: int, item_id: int, is_cash: bool = False,
+                              error: int = 0, key_byte: int = 0x0F) -> bytes:
+    """SA_UsePointLuckyShop (0x240909) or SA_UseCashLuckyShop (0x240911).
+
+    Layout: uint16 error + uint32 item_id.
+    Then follow up with SN_LuckyRewardItem (0x240912) broadcast.
+    """
+    opcode = PACKET_SA_USE_CASH_LUCKY if is_cash else PACKET_SA_USE_POINT_LUCKY
+    payload = struct.pack("<HI", error, item_id)
+    return build_hermit_packet(opcode, session_id, payload, key_byte)
+
+
+def build_lucky_reward_broadcast_hermit(session_id: int, user_id: int, item_id: int,
+                                         nick: str = "Player",
+                                         key_byte: int = 0x0F) -> bytes:
+    """SN_LuckyRewardItem (0x240912) — broadcast that a player won an item."""
+    nick_utf = nick[:24].encode("utf-16-le").ljust(50, b"\x00")[:50]
+    payload = struct.pack("<I", user_id) + nick_utf + struct.pack("<I", item_id)
+    return build_hermit_packet(PACKET_SN_LUCKY_REWARD_ITEM2, session_id, payload, key_byte)
+
+
+# ---------------------------------------------------------------------------
+# M08 — RandomBox (NHangar::NRandomBox) builder
+# ---------------------------------------------------------------------------
+
+_RANDOM_BOX_POOL = [211109900, 211209900, 211309900, 211409900, 211509900]
+
+def build_random_box_reward_list_hermit(session_id: int, box_id: int = 1,
+                                         key_byte: int = 0x0F) -> bytes:
+    """SA_RandomBoxRewardList (0x240702) — possible rewards for box_id.
+
+    Layout: uint16 error + uint16 count + N×(uint32 item_id + uint8 probability).
+    """
+    items = _RANDOM_BOX_POOL
+    probs = [20, 20, 20, 20, 20]
+    payload = struct.pack("<HH", 0, len(items))
+    for item_id, prob in zip(items, probs):
+        payload += struct.pack("<IB", item_id, prob)
+    _ = box_id  # reserved
+    return build_hermit_packet(PACKET_SA_RANDOM_BOX_REWARD_LIST, session_id, payload, key_byte)
+
+
+# ---------------------------------------------------------------------------
+# M12 — Chat Whisper (NMatchup::NChat) builder
+# ---------------------------------------------------------------------------
+
+def build_whisper_hermit(session_id: int, from_nick: str, message: str,
+                          key_byte: int = 0x0F) -> bytes:
+    """SN_Whisper (0x220513) — deliver a private message.
+
+    Layout: 25B from_nick (ascii null-padded) + 128B message (ascii null-padded).
+    """
+    nick_b = from_nick[:24].encode("ascii", "replace").ljust(25, b"\x00")
+    msg_b  = message[:127].encode("ascii", "replace").ljust(128, b"\x00")
+    payload = nick_b + msg_b
+    return build_hermit_packet(PACKET_SN_WHISPER, session_id, payload, key_byte)
 
 
 # Auto-start the scoreboard heartbeat thread at module import time (safe: it
