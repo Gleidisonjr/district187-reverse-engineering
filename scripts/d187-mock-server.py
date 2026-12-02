@@ -2824,7 +2824,7 @@ class HermitClientSession:
             self.match_headshots = 0
             self.match_map = self.active_map
             new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
-            desired_bots = 0  # [BOTS DISABLED]
+            desired_bots = 0  # [BOTS DISABLED] re-enabling broke mapload (stuck on YÜKLENIYOR)
             # Guarantee local player entry is always present in SN_BaseUserList even if room was not explicitly created.
             # Nickname MUST match the authenticated SN_UserInfo nickname to satisfy HUD::CUserInfo::GetMyInfo() (0x1018E180).
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"

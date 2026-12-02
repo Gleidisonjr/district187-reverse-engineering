@@ -696,8 +696,12 @@ def cmd_e2e(a):
 
     log(run, f"match started — monitoring in-game for {a.ingame_seconds}s...")
     t_match = time.time()
-    next_shot = 12
+    next_shot = 3
+    next_wasd = 5
+    next_pos_read = 8
     fired_test = False
+    wasd_phase = 0
+    pos_trace = []  # list of (elapsed, cam_pos) tuples to detect movement
     while time.time() - t_match < a.ingame_seconds:
         if p.poll() is not None:
             log(run, f"FAIL: TheRaw.exe exited in-game at +{time.time()-t_match:.1f}s (code={p.returncode})")
@@ -752,7 +756,72 @@ def cmd_e2e(a):
                 log(run, f"[AudioFire] warn: {exc}")
         if elapsed >= next_shot:
             run_action(hwnd, run, ["shot", f"08_ingame_{int(elapsed):03d}s"])
-            next_shot += 15
+            next_shot += 3
+        if elapsed >= next_wasd:
+            # Autoplay cycle: dismiss overlays + WASD movement + mouse look + click fire
+            seq = [
+                (win32con.VK_SPACE, 0.08),  # dismiss "oyuna basla" / round start prompt
+                (win32con.VK_RETURN, 0.08), # alternate dismiss
+                (0x57, 0.35),               # W forward
+                (0x44, 0.20),               # D right
+                (0x53, 0.35),               # S back
+                (0x41, 0.20),               # A left
+                (0x52, 0.08),               # R reload (confirms input reaches player)
+            ]
+            cycles = [seq, seq[::-1]][wasd_phase % 2]
+            for vk, hold in cycles:
+                win32gui.PostMessage(hwnd, win32con.WM_KEYDOWN, vk, 1)
+                time.sleep(hold)
+                win32gui.PostMessage(hwnd, win32con.WM_KEYUP, vk, 0xC0000001)
+                time.sleep(0.05)
+            # Mouse motion (horizontal sweep)
+            cx_pix = 640
+            for dx in (-80, -40, 0, 40, 80, 40, 0, -40):
+                lp = ((360) << 16) | ((cx_pix + dx) & 0xFFFF)
+                win32gui.PostMessage(hwnd, win32con.WM_MOUSEMOVE, 0, lp)
+                time.sleep(0.04)
+            # Left-click fire once
+            click(hwnd, 640, 360)
+            wasd_phase += 1
+            next_wasd += 5
+            log(run, f"[autoplay] cycle {wasd_phase} @ +{int(elapsed)}s (WASD + mouse + click)")
+        if elapsed >= next_pos_read:
+            # Read camera position via Frida to detect if player actually moved
+            try:
+                import frida as _frpos
+                s_pos = _frpos.attach(p.pid)
+                js_pos = r"""
+                try {
+                    const mod = Process.findModuleByName('GameClient.dll');
+                    const pm = mod.base.add(0x4F3B94).readPointer();
+                    if (!pm.isNull()) {
+                        const cam = pm.add(0x24).readPointer();
+                        if (!cam.isNull()) {
+                            const x = cam.add(0x40).readFloat();
+                            const y = cam.add(0x44).readFloat();
+                            const z = cam.add(0x48).readFloat();
+                            send({evt:'pos', x:x, y:y, z:z});
+                        } else { send({evt:'pos_err', msg:'cam null'}); }
+                    } else { send({evt:'pos_err', msg:'pm null'}); }
+                } catch (e) { send({evt:'pos_err', msg:e.message}); }
+                """
+                got = {"pos": None}
+                def _on_pos(m, _d):
+                    pl = m.get("payload", {})
+                    if isinstance(pl, dict) and pl.get("evt") == "pos":
+                        got["pos"] = (pl["x"], pl["y"], pl["z"])
+                sc_pos = s_pos.create_script(js_pos)
+                sc_pos.on("message", _on_pos)
+                sc_pos.load()
+                time.sleep(0.3)
+                sc_pos.unload()
+                s_pos.detach()
+                if got["pos"]:
+                    pos_trace.append((round(elapsed, 1), got["pos"]))
+                    log(run, f"[pos] +{int(elapsed)}s cam=({got['pos'][0]:.1f}, {got['pos'][1]:.1f}, {got['pos'][2]:.1f})")
+            except Exception as _e:
+                log(run, f"[pos] frida read failed: {_e}")
+            next_pos_read += 8
         time.sleep(1.0)
 
     run_action(hwnd, run, ["shot", f"09_final_{int(time.time()-t_match):03d}s"])
