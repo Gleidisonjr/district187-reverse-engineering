@@ -156,7 +156,7 @@ if (!mod) {
         onLeave: function(retval) {
             var rv = retval.toInt32();
             // Loga apenas: primeiras 3 chamadas + mudancas de valor + a cada 60 chamadas
-            if (_callCount <= 3 || rv !== _lastRetval || _callCount % 60 === 0) {
+            if (_callCount <= 3 || rv !== _lastRetval || _callCount %% 60 === 0) {
                 var meaning = '?';
                 // Valores conhecidos do motor LithTech (CNetMgr::GetConnectResult):
                 // 0x00 = Connecting (pending)
@@ -186,7 +186,7 @@ if (!mod) {
 // ----- Setup ws2_32.dll hooks (rede) ----------------------------------------
 
 // Hook 3: sendto — captura TODOS os pacotes UDP enviados
-var sendtoPtr = Module.getExportByName('ws2_32.dll', 'sendto');
+var sendtoPtr = Module.getGlobalExportByName('sendto');
 if (sendtoPtr) {
     send({evt:'hook_install', hook:'sendto', addr:sendtoPtr.toString(16)});
     Interceptor.attach(sendtoPtr, {
@@ -212,7 +212,7 @@ if (sendtoPtr) {
 }
 
 // Hook 4: bind — detecta quando um socket UDP e alocado
-var bindPtr = Module.getExportByName('ws2_32.dll', 'bind');
+var bindPtr = Module.getGlobalExportByName('bind');
 if (bindPtr) {
     send({evt:'hook_install', hook:'bind', addr:bindPtr.toString(16)});
     Interceptor.attach(bindPtr, {
@@ -229,7 +229,7 @@ if (bindPtr) {
 }
 
 // Hook 5: connect — detecta tentativas de conexao TCP/UDP
-var connectPtr = Module.getExportByName('ws2_32.dll', 'connect');
+var connectPtr = Module.getGlobalExportByName('connect');
 if (connectPtr) {
     send({evt:'hook_install', hook:'connect', addr:connectPtr.toString(16)});
     Interceptor.attach(connectPtr, {
@@ -249,7 +249,7 @@ if (connectPtr) {
 }
 
 // Hook 6: WSASendTo — alternativa para sendto em alguns builds
-var wsaSendToPtr = Module.getExportByName('ws2_32.dll', 'WSASendTo');
+var wsaSendToPtr = Module.getGlobalExportByName('WSASendTo');
 if (wsaSendToPtr) {
     send({evt:'hook_install', hook:'WSASendTo', addr:wsaSendToPtr.toString(16)});
     Interceptor.attach(wsaSendToPtr, {

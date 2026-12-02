@@ -35,6 +35,39 @@ BodyMgr=0x070D3C28: m_hObj=0x00000000 m_hModel=0x00000000
 ```
 Nenhum log `[HOOK] OnAddClient(hClient=...) — UDP handshake ACCEPTED by LithTech engine` foi emitido pelo TheRawServer durante o teste — **o cliente nem tentou handshake UDP** (ou tentou e foi rejeitado antes de OnAddClient).
 
+## 🆕 Update 13:50 — Handler `0x10138EE0` NEM é invocado no F5
+
+**Rodada 2 com `scripts/d187_frida_udp_probe.py` (fixed Frida 17 API) + `scripts/d187_frida_hostconnect_bypass.py`:**
+
+### Probe UDP (`sessions/udp_probe.jsonl`)
+Todos os hooks instalaram (`sendto`, `bind`, `connect`, `WSASendTo`, `StartGameAsClient@0x100242D0`, `CheckConnectionResult@0x10024920`).
+**Durante 60s in-game: ZERO eventos** — nenhum socket UDP criado, nenhum packet enviado, `StartGameAsClient` nunca chamado.
+
+### Probe de bypass (`sessions/bypass_probe.log`)
+Hook em `0x10138EE0` com log de `[singleton+4]+0x194` + patch `0x75→0xEB` em `0x10138EF5`.
+- `patch_pre: addr=0x10138ef5, orig=117 (0x75)` ✅ patch aplicado
+- **Zero eventos `enter`** — o handler `0x10138EE0` nunca é chamado durante o teste de 60s
+
+### Nova hipótese: dispatch table scene-sensitive (Scene[3] WaitRoom não registra `0x420303`)
+Per Fase 12 (CLAUDE.md), dispatch tables existem em `0x10194800` (global) e `0x10132D10` (CLoginScene). Fase 14 descobriu `SN_Info (0x220203) → ChangeScene(3)` entrando em **Bekleme Odası (Scene[3])**.
+
+Quando F5 é pressionado, cliente está em Scene[3]. Mock envia batch:
+```
+SN_HostConnect (0x420303)  ← talvez não registrado em Scene[3]
+SN_BattleStart (0x420310)  ← triggers ChangeScene
+SN_BaseRoomInfo (0x222111)
+SN_BaseUserList (0x222112)
+```
+
+Se Scene[3] não tem `0x420303` registrado, pacote é descartado silenciosamente antes de chegar em `0x10138EE0`. `SN_BattleStart` depois troca de cena, mas HostConnect já se perdeu.
+
+### Próximos passos (plano concreto)
+1. **Dump dispatch table do Scene[3]** — via Frida, ler a tabela registrada em `CurrentScene` após `ChangeScene(3)`. Grep por `0x420303`.
+2. **Se `0x420303` NÃO está em Scene[3]:**
+   - Opção A (mock-side): inverter ordem — enviar `SN_BattleStart` PRIMEIRO, aguardar ~200ms, depois `SN_HostConnect`. BattleStart troca cena → nova cena pode ter `0x420303`.
+   - Opção B (client-side patch): injetar registro de `0x420303` → `0x10138EE0` na tabela do Scene[3] via Frida hook em `ChangeScene`.
+3. **Se `0x420303` ESTÁ em Scene[3]:** investigar por que recv/dispatch loop silencia o pacote (talvez CRC/seq check falha mesmo com smoke test passando — TheRaw.exe pode ser mais estrito).
+
 ## ✅ Causa raiz identificada: H1 confirmada
 
 **Rerun do autotest 12:59 com TheRawServer stdout capturado em `sessions/theraw_live.log`:**
