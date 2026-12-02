@@ -20,7 +20,17 @@ import frida
 JS = r"""
 'use strict';
 
-const RVA_LOAD_COMPLETE = 0xD7730;   // CDispatch_Flash_LoadComplete::Dispatch()
+// Flash dispatcher Dispatch() addresses (RVA in GameClient.dll) — resolved via RTTI walk:
+//   TypeDescriptor → COL → vftable, slot 1 = Dispatch(). Slot 0 = ctor, slot 2 = name string.
+const DISPATCHERS = {
+    'LoadComplete':                   0xD7730,  // sends back to previous scene (bad for in-match)
+    'LoadingDialog_Close':            0xE5F20,  // closes loading dialog in place (hopeful fix)
+    'LoadingDialog_Open':             0xE5EB0,
+    'InGameExit':                     0xCC430,  // exit menu while in-game
+    'InGame_Result_Open':             0xCBDE0,  // scoreboard open
+    'InGame_GuideMessage_EventComplete': 0xCA460,
+    'Dev_RoomScene_ReadyBtnClick':    0x11B4F0, // simulate the 'Ready' button in waiting room
+};
 const RVA_SINGLETON     = 0x522218;  // global dispatcher singleton
 
 const mod = Process.findModuleByName('GameClient.dll');
@@ -29,33 +39,35 @@ if (!mod) {
 } else {
     send({evt:'init', base:mod.base.toString(16)});
 
-    const fnAddr = mod.base.add(RVA_LOAD_COMPLETE);
-    // thiscall → MSVC: this in ecx. Expose as stdcall(pointer) via Frida NativeFunction.
-    const fnDispatch = new NativeFunction(fnAddr, 'void', ['pointer'], 'thiscall');
+    const fnCache = {};
+    for (const [name, rva] of Object.entries(DISPATCHERS)) {
+        const addr = mod.base.add(rva);
+        fnCache[name] = {
+            addr: addr,
+            fn: new NativeFunction(addr, 'void', ['pointer'], 'thiscall')
+        };
+    }
 
-    // Log any natural firing
-    Interceptor.attach(fnAddr, {
-        onEnter: function(args) {
-            send({evt:'natural_fire', this:this.context.ecx.toString(16)});
-        },
-        onLeave: function(rv) {
-            send({evt:'natural_leave'});
-        }
+    // Log any natural firing of LoadComplete (reference)
+    Interceptor.attach(fnCache['LoadComplete'].addr, {
+        onEnter: function() { send({evt:'natural_fire_LoadComplete', this:this.context.ecx.toString(16)}); }
     });
 
-    // On-demand force: call RPC invocable from Python
+    // On-demand force: call any RPC invocable from Python
     rpc.exports = {
-        force: function() {
+        force: function(name) {
             try {
+                const entry = fnCache[name];
+                if (!entry) return 'unknown dispatcher: ' + name;
                 const singletonPtr = mod.base.add(RVA_SINGLETON).readPointer();
                 if (singletonPtr.isNull()) {
                     return 'singleton is null';
                 }
-                send({evt:'force_start', singleton:singletonPtr.toString(16)});
-                fnDispatch(singletonPtr);
-                return 'ok';
+                send({evt:'force_start', dispatcher:name, addr:entry.addr.toString(16), singleton:singletonPtr.toString(16)});
+                entry.fn(singletonPtr);
+                return 'ok:' + name;
             } catch (e) {
-                return 'err: ' + e.message;
+                return 'err:' + name + ':' + e.message;
             }
         },
         readSingleton: function() {
@@ -74,7 +86,7 @@ if (!mod) {
         }
     };
 
-    send({evt:'ready', fn:'0x' + fnAddr.toString(16)});
+    send({evt:'ready', fns:Object.keys(fnCache).map(k => k + '@0x' + fnCache[k].addr.toString(16))});
 }
 """
 
@@ -82,7 +94,7 @@ if (!mod) {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--proc", default="TheRaw.exe")
-    ap.add_argument("--force", action="store_true", help="Call LoadComplete::Dispatch() after 5s")
+    ap.add_argument("--force", default=None, help="Dispatcher name to call after 5s (e.g. LoadingDialog_Close)")
     ap.add_argument("--seconds", type=int, default=30, help="Keep probe alive this long")
     a = ap.parse_args()
 
@@ -104,11 +116,8 @@ def main():
 
     if a.force:
         time.sleep(5.0)
-        print(f"[+] reading singleton state...", flush=True)
-        state = script.exports_sync.read_singleton()
-        print(f"[+] singleton: {state}", flush=True)
-        print(f"[+] forcing LoadComplete::Dispatch()...", flush=True)
-        r = script.exports_sync.force()
+        print(f"[+] forcing {a.force}::Dispatch()...", flush=True)
+        r = script.exports_sync.force(a.force)
         print(f"[+] result: {r}", flush=True)
 
     t0 = time.time()

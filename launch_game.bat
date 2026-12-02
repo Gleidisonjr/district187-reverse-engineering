@@ -60,7 +60,9 @@ tasklist /FI "IMAGENAME eq TheRawServer.exe" /NH | findstr /I "TheRawServer.exe"
 if %errorlevel% equ 0 goto RAW_SERVER_ALREADY_UP
     if exist "%SERVER_HOST_EXE%" (
         echo [*] Subindo TheRawServer.exe ^(UDP 27888, Worlds\Arrival.World00p^)...
-        start "D187 LithTech Dedicated Server" /D "%CLIENT_DIR%" /min "%SERVER_HOST_EXE%" --world Worlds\Arrival.World00p --port 27888
+        if not exist "%~dp0sessions" mkdir "%~dp0sessions"
+        :: stdout vai pra sessions\theraw_play.log para que o watcher detecte 'packet ID 11'
+        start "D187 LithTech Dedicated Server" /D "%CLIENT_DIR%" /min cmd /c ""%SERVER_HOST_EXE%" --world Worlds\Arrival.World00p --port 27888 > "%~dp0sessions\theraw_play.log" 2>&1"
         timeout /t 3 /nobreak >nul
     )
 :RAW_SERVER_ALREADY_UP
@@ -88,5 +90,13 @@ echo [*] Inicializando TheRaw.exe...
 cd /d "%CLIENT_DIR%"
 start "" "TheRaw.exe" -arch game -archcfg Default.archcfg -windowtitle "CPM Strike" +gs_ip 127.0.0.1 +gs_port 12000 +windowed 1 +ScreenWidth 1920 +ScreenHeight 1080 +FlashDevMode 1
 
+:: 5. Auto-fix: force Flash LoadingDialog_Close after F5 to unblock renderer
+::    Background watcher polls TheRawServer log for 'packet ID 11' (first in-match
+::    UDP update) then invokes Frida to call CDispatch_Flash_LoadingDialog_Close.
+::    Without this, the Scaleform loading overlay never dismisses and the 3D
+::    world stays hidden behind it even though the engine is fully in-world.
+start "D187 Renderer Unlock Watcher" /min python -u "%~dp0scripts\d187_render_unlock_watcher.py"
+
 echo [+] Jogo disparado!
+echo [+] Renderer-unlock watcher ativo em segundo plano.
 echo =====================================================================
