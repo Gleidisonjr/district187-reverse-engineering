@@ -452,9 +452,12 @@ class D187LauncherV2(ctk.CTk):
         self._children.append(p)
         return p
 
-    def _ensure_hermit(self, server_map: str = "Arrival.World00p"):
+    def _ensure_hermit(self, server_map: str = "Arrival.World00p", online_ip: str = ""):
         if not _tcp_up():
-            self._spawn([sys.executable, "-u", MOCK_SCRIPT, "--map", server_map])
+            args = [sys.executable, "-u", MOCK_SCRIPT, "--map", server_map]
+            if online_ip:
+                args += ["--online-ip", online_ip]
+            self._spawn(args)
             for _ in range(60):
                 if _tcp_up():
                     break
@@ -531,13 +534,13 @@ class D187LauncherV2(ctk.CTk):
                     except Exception:
                         pass
 
-                if ip in ("127.0.0.1", "localhost"):
-                    self._feedback("Iniciando servidores locais...", "#F59E0B")
-                    self._ensure_hermit(server_map)
+                local_ts_ip = _get_tailscale_ip()
+                is_host = ip in ("127.0.0.1", "localhost") or (local_ts_ip and ip == local_ts_ip)
+                if is_host:
+                    online_ip = ip if ip not in ("127.0.0.1", "localhost") else ""
+                    self._feedback("Iniciando servidores...", "#F59E0B")
+                    self._ensure_hermit(server_map, online_ip=online_ip)
                     self._ensure_dedicated(server_map)
-                else:
-                    # Online: garante que o tunnel playit está rodando
-                    self._ensure_playit_agent()
 
                 flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
                 subprocess.run(["taskkill", "/F", "/IM", "TheRaw.exe"], capture_output=True, creationflags=flags)

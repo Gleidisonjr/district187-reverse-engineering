@@ -62,6 +62,7 @@ _install_tee_logger()
 KILL_EVENTS_PATH = os.path.join(LOG_DIR, "kill_events.json")
 ACTIVE_LOADOUT_PATH = os.path.join(LOG_DIR, "active_loadout.json")
 SERVER_HOST_LOG_PATH = os.path.join(LOG_DIR, "server_host.log")
+G_ONLINE_IP = ""  # set by --online-ip at startup (Tailscale IP for online play)
 GADB_ITEMS_JSON = os.path.join(BASE_DIR, "targets", "district-187", "data", "gadb_items.json")
 CLIENT_DIR = os.path.join(BASE_DIR, "targets", "district-187", "client-rebirth")
 RAW_SERVER_EXE = os.path.join(CLIENT_DIR, "TheRawServer.exe")
@@ -259,13 +260,12 @@ def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
 
 
 def get_raw_server_bound_ip() -> str:
-    """Read server_host.log and return the actual IP the LithTech engine bound UDP to.
-    Falls back to '127.0.0.1' if not found.
+    """Return the IP to use in SN_HostConnect for the UDP dedicated server.
 
-    On machines with WSL2, the engine may pick the WSL2 vEthernet adapter IP (e.g.
-    172.24.16.1) instead of loopback. SN_HostConnect MUST use this IP — sending
-    127.0.0.1 causes the LithTech UDP handshake to fail silently (Active UDP Clients=0).
+    Priority: --online-ip arg (Tailscale) > server_host.log bound IP > 127.0.0.1
     """
+    if G_ONLINE_IP:
+        return G_ONLINE_IP
     import re as _re
     try:
         if os.path.exists(SERVER_HOST_LOG_PATH):
@@ -4940,7 +4940,11 @@ def main():
     parser.add_argument("--port", type=int, default=12000, help="Server port (default: 12000)")
     parser.add_argument("--map", default="Arrival.World00p", help="Active battle map (default: Arrival.World00p)")
     parser.add_argument("--force-map", action="store_true", help="Lock active map to --map (ignore CreateRoom UI dropdown)")
+    parser.add_argument("--online-ip", default="", help="Override UDP server IP sent in SN_HostConnect (use Tailscale IP for online play)")
     args = parser.parse_args()
+    if args.online_ip:
+        global G_ONLINE_IP
+        G_ONLINE_IP = args.online_ip
     g_force_map = bool(args.force_map)
 
     # Ensure users, user_inventory, user_loadout, and match_results tables exist in s2rebirth.db
