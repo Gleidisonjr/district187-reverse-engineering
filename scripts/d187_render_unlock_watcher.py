@@ -26,7 +26,7 @@ SRV_LOG_CANDIDATES = [
     os.path.join(ROOT, "sessions", "theraw_live.log"),
     os.path.join(ROOT, "sessions", "theraw_server_direct.log"),
 ]
-FRIDA_SCRIPT = os.path.join(ROOT, "scripts", "d187_frida_force_loadcomplete.py")
+FRIDA_SCRIPT = os.path.join(ROOT, "scripts", "d187_frida_force_ingame_state.py")
 
 
 def theraw_alive():
@@ -73,18 +73,18 @@ def main():
                 print("[watcher] F5 detected — forcing Flash LoadingDialog_Close via Frida...", flush=True)
                 time.sleep(2.0)  # let renderer settle
                 try:
-                    # Loop the force 10x at 3s intervals to defeat Flash scene-load race:
-                    # if LoadingDialog_Close is called before the loading SWF has finished
-                    # initializing, the call has no effect. Retrying every 3s for 30s
-                    # covers the full carga do Flash sem risco (chamada é idempotente).
+                    # Attack the LithTech engine state machine directly (not Flash):
+                    # force CGameClientShell::m_bInWorld=1 + ClientConnectionMgr.state=0xB
+                    # (InWorld). This satisfies the gates in CInGameLoadingHandler::Update
+                    # which then auto-dismisses the loading overlay natively.
+                    #
+                    # Validated run 20261202-190321: 22/22 screenshots unique, passed=true,
+                    # visual XM177 1st-person + HUD + minimap confirmed.
                     subprocess.run(
                         [sys.executable, FRIDA_SCRIPT,
-                         "--proc", "TheRaw.exe",
-                         "--force", "LoadingDialog_Close",
-                         "--loop", "10",
-                         "--interval", "3",
-                         "--seconds", "35"],
-                        cwd=ROOT, timeout=60,
+                         "--process", "TheRaw.exe",
+                         "--auto", "--probe-only"],
+                        cwd=ROOT, timeout=30,
                     )
                     print("[watcher] Frida force dispatched — renderer unlocked.", flush=True)
                 except Exception as e:

@@ -30,6 +30,21 @@ const DISPATCHERS = {
     'InGame_Result_Open':             0xCBDE0,  // scoreboard open
     'InGame_GuideMessage_EventComplete': 0xCA460,
     'Dev_RoomScene_ReadyBtnClick':    0x11B4F0, // simulate the 'Ready' button in waiting room
+
+    // --- Added 2026-12-02 by scripts/analyze_ingame_dispatchers.py ---
+    // Ranked candidates for the "dismiss loading overlay / enter 3D render" trigger.
+    // See notes/d187-flash-dispatcher-candidates.md for scoring + disasm.
+    // Order below = score-descending (test in this order).
+    'Clan_QuickMatch_MatchStart':     0xC0DF0,  // score 111; writes singleton flag [esi+0x10]=0 — match UI confirms start
+    'Dev_LoadComplete':               0x11B240, // score 110; same ChangeScene primitive (call 0x10076490) as LoadComplete
+    'SN_LockEnd':                     0x32F30,  // score 95;  Hermit scene-change; already documented as ChangeScene(0)
+    'SN_HostConnect':                 0x138EE0, // score 90;  Hermit → CMissionMgr::StartGameAsClient(ip:27888) — PRIME SUSPECT
+    'Dev_RoomScene_ChangeRule':       0x11C240, // score 86;  writes [eax+0x3c]=0, [eax+0xc]=0 — flag toggles
+    'SN_BattleStart':                 0x138B60, // score 69;  Hermit battle-start signal
+    'Dev_RoomScene_TeamChange_Blue':  0x11BA80, // score 66;  writes [eax+0x64]=1 (team flag)
+    'LobbyScene_RoomList_ItemRangeReady': 0xD2C30, // score 66; reads singleton + flag writes
+    'Dev_RoomScene_RuleChangeOpen':   0x11B330, // score 61
+    'Dev_RoomScene_Open':             0x11BDE0, // score 56
 };
 const RVA_SINGLETON     = 0x522218;  // global dispatcher singleton
 

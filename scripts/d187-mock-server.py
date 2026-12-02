@@ -2537,15 +2537,36 @@ class HermitClientSession:
             req_map_id16 = struct.unpack_from("<H", plain_packet, 18)[0] if len(plain_packet) >= 20 else 0
             req_map_id32 = struct.unpack_from("<I", plain_packet, 18)[0] if len(plain_packet) >= 22 else 0
             req_time_limit_min = struct.unpack_from("<H", plain_packet, 20)[0] if len(plain_packet) >= 22 else 20
-            cand_id = req_map_id16 if req_map_id16 in MAP_ID_TO_STEM else (req_map_id32 if req_map_id32 in MAP_ID_TO_STEM else 0)
+            # [MAP_DEBUG 2026-12-02] Scan multiple candidate offsets to diagnose client payload layout.
+            # Client CQ_CreateRoom serializer (VA 0x10131F70) writes DetailInfo.map_id at [esi+0x12]
+            # relative to packet body (==offset +18 after 16B Hermit header). But some UI code paths
+            # (e.g. room list reconnect) may use [esi+0x10]. We scan +16 .. +24 u16-LE for any id in
+            # MAP_ID_TO_STEM to make the resolution deterministic even if the offset drifts.
+            scan_cand = 0
+            scan_off = -1
+            for _off in (18, 16, 17, 20, 22, 24):
+                if len(plain_packet) >= _off + 2:
+                    _v = struct.unpack_from("<H", plain_packet, _off)[0]
+                    if _v in MAP_ID_TO_STEM:
+                        scan_cand = _v
+                        scan_off = _off
+                        break
+            cand_id = req_map_id16 if req_map_id16 in MAP_ID_TO_STEM else (
+                req_map_id32 if req_map_id32 in MAP_ID_TO_STEM else scan_cand)
+            _prev_map = self.active_map
             if cand_id and not g_force_map:
                 selected_stem = MAP_ID_TO_STEM[cand_id]
                 self.active_map = f"{selected_stem}.World00p"
-                print(f"    [DBG] map_id={cand_id} → {self.active_map}")
+                print(f"[MAP_DEBUG] client sent map_id={cand_id} (via offset {scan_off if scan_off>=0 else 18}) "
+                      f"→ resolved stem={selected_stem} → active_map={self.active_map} (was {_prev_map})")
             elif g_force_map:
-                print(f"    [DBG] --force-map active → keeping {self.active_map} (client sent map_id={req_map_id16})")
+                print(f"[MAP_DEBUG] --force-map ACTIVE → ignoring client map_id={req_map_id16}, keeping active_map={self.active_map}")
             else:
-                print(f"    [DBG] map_id16={req_map_id16} unmapped → keeping {self.active_map}")
+                # Verbose fallback: dump first 32B of payload so we can see what offset holds map_id
+                _hex32 = plain_packet[16:48].hex(' ') if len(plain_packet) >= 48 else plain_packet[16:].hex(' ')
+                print(f"[MAP_DEBUG] UNRESOLVED map_id: payload+2(u16)={req_map_id16} payload+2(u32)={req_map_id32} "
+                      f"scan_result={scan_cand}@+{scan_off} → keeping active_map={self.active_map}")
+                print(f"[MAP_DEBUG]   raw payload [16:48]: {_hex32}")
             if len(plain_packet) >= 40:
                 req_mode = plain_packet[16] if plain_packet[16] in (2, 3, 6) else 2
                 req_max = plain_packet[17] if 2 <= plain_packet[17] <= 16 else 16
@@ -2885,7 +2906,23 @@ class HermitClientSession:
                 print(f"[+]   -> send_pkt SN_BaseUserList (seq={self.send_seq})", flush=True)
                 self.send_pkt(build_host_connect_hermit(self.session_id, ip=_srv_ip, port=27888, key_byte=self.key_byte), pause=0.02)
                 print(f"[+]   -> send_pkt SN_HostConnect (seq={self.send_seq}) — after 200ms scene-settle delay", flush=True)
-                print(f"[+] REORDERED + seq-correct: BattleStart → RoomInfo → UserList → [200ms] → HostConnect", flush=True)
+                # EXPERIMENT 2026-12-02: SN_BattleInfo (0x222114) — handler @ GameClient.dll 0x100ca860.
+                # Handler disassembly shows the payload layout starts with:
+                #   +0x00  u16  ErrorCode / ServerMsgResult   (0 == OK)
+                #   +0x02..+0x0F  reserved (14B zero padding — matches 'read 16B header' call @ 0xE8 82 9E F4 FF)
+                #   +0x10  u8   stat_entry_count (2nd loop; iterated via `cmp byte [ebx+0x10], 0`)
+                #   +0x11  u8   player_entry_count (1st loop; iterated via `cmp byte [ebx+0x11], 0`)
+                #   +0x12..+0x4E  team/time header fields (~60B)
+                #   +0x4F  per-player entries (variable-stride struct, only read when player_entry_count>0)
+                # Sending both counts == 0 skips both loops (jbe +0x67 / jbe +0x30) and falls through to
+                # the final branch that allocates via GetMan(0xB) and sets byte [eax+0x40] = 1 — THIS is
+                # the "battle ready" state flag the client scene polls. This should unstick the loading
+                # overlay after F5 without requiring full battle-state state fidelity.
+                _battleinfo_payload = struct.pack("<H", 0) + b"\x00" * 14 + struct.pack("<BB", 0, 0) + b"\x00" * 64
+                self.send_pkt(build_hermit_packet(0x222114, self.session_id, _battleinfo_payload, self.key_byte), pause=0.05)
+                print(f"[+]   -> send_pkt SN_BattleInfo 0x222114 ({len(_battleinfo_payload)}B, counts=0/0, seq={self.send_seq}) "
+                      f"— unblocks CLoadingScene via [eax+0x40]=1 flag", flush=True)
+                print(f"[+] REORDERED + seq-correct: BattleStart → RoomInfo → UserList → [200ms] → HostConnect → BattleInfo", flush=True)
             except Exception as _e:
                 import traceback as _tb
                 print(f"[!] F5 battle dispatch EXCEPTION: {type(_e).__name__}: {_e}", flush=True)

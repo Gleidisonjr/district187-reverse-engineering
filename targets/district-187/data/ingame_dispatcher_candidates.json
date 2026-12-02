@@ -1,0 +1,2099 @@
+{
+  "binary": "targets/district-187/client-rebirth/Game/GameClient.dll",
+  "image_base": "0x10000000",
+  "singleton_ptr_rva": "0x522218",
+  "total_picked": 50,
+  "reference_loadcomplete": {
+    "class_name": "CDispatch_Flash_LoadComplete",
+    "scene": "Flash (UI-triggered)",
+    "vtable_va": "0x1049df18",
+    "slot0_ctor_va": "0x101329b0",
+    "slot1_dispatch_va": "0x100d7730",
+    "slot1_dispatch_rva": "0x0D7730",
+    "direct_hermit_opcodes": [],
+    "keyword_hits": [
+      "loadcomplete"
+    ],
+    "pattern_hits": [
+      "reads_singleton",
+      "shares_scene_primitive:ChangeScene_like_A",
+      "shares_scene_primitive",
+      "pushes_magic_0x1049a018",
+      "shares_scene_primitive:SingletonCall_B",
+      "shares_scene_primitive:SceneHelper_C"
+    ],
+    "calls": [
+      "0x10076490",
+      "0x10056e70",
+      "0x10051ce0",
+      "0x100018f0",
+      "0x10051ce0",
+      "0x10051ce0",
+      "0x100528b0",
+      "0x1004b8a0"
+    ],
+    "num_calls": 12,
+    "writes": [],
+    "score_keyword": 40,
+    "score_pattern": 80,
+    "score_size": 10,
+    "score_total": 130,
+    "disasm_head": [
+      "0x100d7730  mov eax, dword ptr [0x10522218]",
+      "0x100d7735  mov ecx, dword ptr [eax + 0xc]",
+      "0x100d7738  sub esp, 0x50",
+      "0x100d773b  push ebx",
+      "0x100d773c  push esi",
+      "0x100d773d  call 0x10076490",
+      "0x100d7742  mov ecx, dword ptr [0x10522218]",
+      "0x100d7748  mov edx, dword ptr [ecx]",
+      "0x100d774a  push 0x1049a018",
+      "0x100d774f  push edx",
+      "0x100d7750  call 0x10056e70",
+      "0x100d7755  add esp, 8",
+      "0x100d7758  call 0x10051ce0",
+      "0x100d775d  xor ebx, ebx"
+    ]
+  },
+  "ranked_candidates": [
+    {
+      "class_name": "CDispatch_Flash_LoadComplete",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049df18",
+      "slot0_ctor_va": "0x101329b0",
+      "slot1_dispatch_va": "0x100d7730",
+      "slot1_dispatch_rva": "0x0D7730",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "loadcomplete"
+      ],
+      "pattern_hits": [
+        "reads_singleton",
+        "shares_scene_primitive:ChangeScene_like_A",
+        "shares_scene_primitive",
+        "pushes_magic_0x1049a018",
+        "shares_scene_primitive:SingletonCall_B",
+        "shares_scene_primitive:SceneHelper_C"
+      ],
+      "calls": [
+        "0x10076490",
+        "0x10056e70",
+        "0x10051ce0",
+        "0x100018f0",
+        "0x10051ce0",
+        "0x10051ce0",
+        "0x100528b0",
+        "0x1004b8a0"
+      ],
+      "num_calls": 12,
+      "writes": [],
+      "score_keyword": 40,
+      "score_pattern": 80,
+      "score_size": 10,
+      "score_total": 130,
+      "disasm_head": [
+        "0x100d7730  mov eax, dword ptr [0x10522218]",
+        "0x100d7735  mov ecx, dword ptr [eax + 0xc]",
+        "0x100d7738  sub esp, 0x50",
+        "0x100d773b  push ebx",
+        "0x100d773c  push esi",
+        "0x100d773d  call 0x10076490",
+        "0x100d7742  mov ecx, dword ptr [0x10522218]",
+        "0x100d7748  mov edx, dword ptr [ecx]",
+        "0x100d774a  push 0x1049a018",
+        "0x100d774f  push edx",
+        "0x100d7750  call 0x10056e70",
+        "0x100d7755  add esp, 8",
+        "0x100d7758  call 0x10051ce0",
+        "0x100d775d  xor ebx, ebx"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Clan_QuickMatch_MatchStart",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x10498870",
+      "slot0_ctor_va": "0x100bdc90",
+      "slot1_dispatch_va": "0x100c0df0",
+      "slot1_dispatch_rva": "0x0C0DF0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "matchstart",
+        "start"
+      ],
+      "pattern_hits": [
+        "writes_singleton_flag",
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x104700cc",
+        "0x100570d0",
+        "eax",
+        "eax"
+      ],
+      "num_calls": 4,
+      "writes": [
+        "dword ptr [esi + 0x10], 0"
+      ],
+      "score_keyword": 46,
+      "score_pattern": 50,
+      "score_size": 15,
+      "score_total": 111,
+      "disasm_head": [
+        "0x100c0df0  mov eax, dword ptr [esp + 4]",
+        "0x100c0df4  mov eax, dword ptr [eax + 0x14]",
+        "0x100c0df7  mov ecx, dword ptr [eax + 0x44]",
+        "0x100c0dfa  and ecx, 0x8f",
+        "0x100c0e00  cmp cl, 2",
+        "0x100c0e03  jne 0x100c0e62",
+        "0x100c0e05  push ebx",
+        "0x100c0e06  mov bl, byte ptr [eax + 0x48]",
+        "0x100c0e09  push esi",
+        "0x100c0e0a  push 0x400",
+        "0x100c0e0f  call 0x104700cc",
+        "0x100c0e14  mov esi, eax",
+        "0x100c0e16  add esp, 4",
+        "0x100c0e19  mov edx, 0x15"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_LoadComplete",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c63c",
+      "slot0_ctor_va": "0x1011c3d0",
+      "slot1_dispatch_va": "0x1011b240",
+      "slot1_dispatch_rva": "0x11B240",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "loadcomplete"
+      ],
+      "pattern_hits": [
+        "reads_singleton",
+        "shares_scene_primitive:ChangeScene_like_A",
+        "shares_scene_primitive"
+      ],
+      "calls": [
+        "0x10049e20",
+        "0x100496d0",
+        "0x100486d0",
+        "0x10108420",
+        "0x1011b1f0",
+        "0x1012f060",
+        "0x10076490"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 40,
+      "score_pattern": 60,
+      "score_size": 10,
+      "score_total": 110,
+      "disasm_head": [
+        "0x1011b240  push 3",
+        "0x1011b242  call 0x10049e20",
+        "0x1011b247  mov ecx, eax",
+        "0x1011b249  call 0x100496d0",
+        "0x1011b24e  call 0x100486d0",
+        "0x1011b253  mov ecx, eax",
+        "0x1011b255  call 0x10108420",
+        "0x1011b25a  call 0x1011b1f0",
+        "0x1011b25f  mov ecx, eax",
+        "0x1011b261  call 0x1012f060",
+        "0x1011b266  mov eax, dword ptr [0x10522218]",
+        "0x1011b26b  mov ecx, dword ptr [eax + 0xc]",
+        "0x1011b26e  call 0x10076490",
+        "0x1011b273  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NLaunch_NLock_SN_LockEnd",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a48bc",
+      "slot0_ctor_va": "0x101941a0",
+      "slot1_dispatch_va": "0x10032f30",
+      "slot1_dispatch_rva": "0x032F30",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "lockend"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10049e50",
+        "0x1004b8a0",
+        "0x10030c30",
+        "0x10010750",
+        "dword ptr [0x104824dc]"
+      ],
+      "num_calls": 5,
+      "writes": [],
+      "score_keyword": 60,
+      "score_pattern": 20,
+      "score_size": 15,
+      "score_total": 95,
+      "disasm_head": [
+        "0x10032f30  sub esp, 0x5c",
+        "0x10032f33  push esi",
+        "0x10032f34  mov esi, dword ptr [esp + 0x64]",
+        "0x10032f38  movzx ecx, word ptr [esi + 0x10]",
+        "0x10032f3c  push edi",
+        "0x10032f3d  xor eax, eax",
+        "0x10032f3f  xor edi, edi",
+        "0x10032f41  cmp ax, cx",
+        "0x10032f44  jne 0x10032fa6",
+        "0x10032f46  cmp dword ptr [esi + 0x12], edi",
+        "0x10032f49  jne 0x10032fa6",
+        "0x10032f4b  mov ecx, dword ptr [0x10522218]",
+        "0x10032f51  mov ecx, dword ptr [ecx + 0x1c]",
+        "0x10032f54  call 0x10049e50"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NHosting_NGuest_SN_HostConnect",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x1049e9e0",
+      "slot0_ctor_va": "0x1013ad10",
+      "slot1_dispatch_va": "0x10138ee0",
+      "slot1_dispatch_rva": "0x138EE0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "hostconnect"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10022770"
+      ],
+      "num_calls": 1,
+      "writes": [],
+      "score_keyword": 65,
+      "score_pattern": 20,
+      "score_size": 5,
+      "score_total": 90,
+      "disasm_head": [
+        "0x10138ee0  mov eax, dword ptr [0x10522218]",
+        "0x10138ee5  mov ecx, dword ptr [eax + 4]",
+        "0x10138ee8  sub esp, 0x38",
+        "0x10138eeb  cmp byte ptr [ecx + 0x194], 1",
+        "0x10138ef2  push ebx",
+        "0x10138ef3  push esi",
+        "0x10138ef4  push edi",
+        "0x10138ef5  jne 0x10138f0b",
+        "0x10138ef7  mov ecx, dword ptr [0x10516990]",
+        "0x10138efd  call 0x10022770",
+        "0x10138f02  pop edi",
+        "0x10138f03  pop esi",
+        "0x10138f04  pop ebx",
+        "0x10138f05  add esp, 0x38"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_ChangeRule",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c678",
+      "slot0_ctor_va": "0x1011c510",
+      "slot1_dispatch_va": "0x1011c240",
+      "slot1_dispatch_rva": "0x11C240",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene"
+      ],
+      "pattern_hits": [
+        "writes_singleton_flag",
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x103fcb20",
+        "0x103fce60",
+        "0x103fcb20",
+        "0x103fce60",
+        "0x10062180",
+        "0x100c66a0",
+        "0x100486a0",
+        "0x1011c9c0"
+      ],
+      "num_calls": 10,
+      "writes": [
+        "dword ptr [eax + 0x3c], 0",
+        "dword ptr [eax + 0xc], 0"
+      ],
+      "score_keyword": 26,
+      "score_pattern": 50,
+      "score_size": 10,
+      "score_total": 86,
+      "disasm_head": [
+        "0x1011c240  mov ecx, dword ptr [esp + 4]",
+        "0x1011c244  mov eax, dword ptr [ecx + 0x14]",
+        "0x1011c247  mov edx, dword ptr [eax + 0x24]",
+        "0x1011c24a  and edx, 0x8f",
+        "0x1011c250  sub esp, 8",
+        "0x1011c253  cmp dl, 3",
+        "0x1011c256  jne 0x1011c360",
+        "0x1011c25c  mov edx, dword ptr [eax + 0x34]",
+        "0x1011c25f  and edx, 0x8f",
+        "0x1011c265  cmp dl, 3",
+        "0x1011c268  jne 0x1011c360",
+        "0x1011c26e  mov edx, dword ptr [eax + 0x44]",
+        "0x1011c271  and edx, 0x8f",
+        "0x1011c277  cmp dl, 3"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NHosting_NGuest_SN_BattleStart",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x1049e9d4",
+      "slot0_ctor_va": "0x1013acd0",
+      "slot1_dispatch_va": "0x10138b60",
+      "slot1_dispatch_rva": "0x138B60",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battlestart",
+        "battle",
+        "start"
+      ],
+      "pattern_hits": [],
+      "calls": [],
+      "num_calls": 0,
+      "writes": [],
+      "score_keyword": 79,
+      "score_pattern": 0,
+      "score_size": -10,
+      "score_total": 69,
+      "disasm_head": [
+        "0x10138b60  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_TeamChange_Blue",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c69c",
+      "slot0_ctor_va": "0x1011c5d0",
+      "slot1_dispatch_va": "0x1011ba80",
+      "slot1_dispatch_rva": "0x11BA80",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene"
+      ],
+      "pattern_hits": [
+        "writes_singleton_flag"
+      ],
+      "calls": [
+        "0x100486a0",
+        "0x100486a0",
+        "0x1003aef0",
+        "0x10242260",
+        "0x1003aef0",
+        "0x10242260",
+        "0x1003aef0",
+        "0x10242260"
+      ],
+      "num_calls": 10,
+      "writes": [
+        "dword ptr [eax + 0x64], 1"
+      ],
+      "score_keyword": 26,
+      "score_pattern": 30,
+      "score_size": 10,
+      "score_total": 66,
+      "disasm_head": [
+        "0x1011ba80  sub esp, 0x38",
+        "0x1011ba83  push esi",
+        "0x1011ba84  push edi",
+        "0x1011ba85  call 0x100486a0",
+        "0x1011ba8a  mov dword ptr [eax + 0x64], 1",
+        "0x1011ba91  call 0x100486a0",
+        "0x1011ba96  mov al, byte ptr [eax + 0x64]",
+        "0x1011ba99  mov ecx, dword ptr [0x10516990]",
+        "0x1011ba9f  mov byte ptr [ecx + 0x49], al",
+        "0x1011baa2  xor esi, esi",
+        "0x1011baa4  lea edx, [esp + 8]",
+        "0x1011baa8  mov edi, 0x10487304",
+        "0x1011baad  push edx",
+        "0x1011baae  lea ecx, [esp + 0x34]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_LobbyScene_RoomList_ItemRangeReady",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049d9b4",
+      "slot0_ctor_va": "0x101306c0",
+      "slot1_dispatch_va": "0x100d2c30",
+      "slot1_dispatch_rva": "0x0D2C30",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ready"
+      ],
+      "pattern_hits": [
+        "writes_singleton_flag",
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10049bb0",
+        "0x10131e00",
+        "0x10030a80",
+        "0x10230180",
+        "0x1006f450",
+        "0x10030a80",
+        "0x10230180",
+        "0x10049b80"
+      ],
+      "num_calls": 11,
+      "writes": [
+        "dword ptr [esp + 0x70], 1",
+        "dword ptr [esp + 0x40], 1"
+      ],
+      "score_keyword": 6,
+      "score_pattern": 50,
+      "score_size": 10,
+      "score_total": 66,
+      "disasm_head": [
+        "0x100d2c30  sub esp, 0x74",
+        "0x100d2c33  push esi",
+        "0x100d2c34  call 0x10049bb0",
+        "0x100d2c39  mov ecx, eax",
+        "0x100d2c3b  call 0x10131e00",
+        "0x100d2c40  mov eax, dword ptr [0x1054c5d0]",
+        "0x100d2c45  xor esi, esi",
+        "0x100d2c47  mov dword ptr [esp + 0x64], esi",
+        "0x100d2c4b  mov dword ptr [esp + 0x70], 1",
+        "0x100d2c53  mov dword ptr [esp + 0x48], 0x10486e90",
+        "0x100d2c5b  mov dword ptr [esp + 0x50], esi",
+        "0x100d2c5f  mov dword ptr [esp + 0x54], esi",
+        "0x100d2c63  mov dword ptr [esp + 0x60], esi",
+        "0x100d2c67  mov ecx, dword ptr [eax + 0x14c]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_ReadyBtnClick",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c684",
+      "slot0_ctor_va": "0x1011c550",
+      "slot1_dispatch_va": "0x1011b4f0",
+      "slot1_dispatch_rva": "0x11B4F0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene",
+        "ready"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "eax",
+        "0x10408770",
+        "0x104076f0",
+        "0x103fcb20",
+        "0x103fbfb0",
+        "0x10020fd0",
+        "0x10017850",
+        "0x10088420"
+      ],
+      "num_calls": 9,
+      "writes": [],
+      "score_keyword": 32,
+      "score_pattern": 20,
+      "score_size": 10,
+      "score_total": 62,
+      "disasm_head": [
+        "0x1011b4f0  mov eax, dword ptr [0x10522218]",
+        "0x1011b4f5  mov ecx, dword ptr [eax + 0x38]",
+        "0x1011b4f8  mov ecx, dword ptr [ecx + 0x30]",
+        "0x1011b4fb  test ecx, ecx",
+        "0x1011b4fd  je 0x1011b560",
+        "0x1011b4ff  mov edx, dword ptr [ecx]",
+        "0x1011b501  mov eax, dword ptr [edx + 0x10]",
+        "0x1011b504  push esi",
+        "0x1011b505  call eax",
+        "0x1011b507  mov ecx, dword ptr [0x1054c5d0]",
+        "0x1011b50d  push eax",
+        "0x1011b50e  call 0x10408770",
+        "0x1011b513  mov ecx, dword ptr [0x1054c5d0]",
+        "0x1011b519  mov esi, eax"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_RuleChangeOpen",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c66c",
+      "slot0_ctor_va": "0x1011c4d0",
+      "slot1_dispatch_va": "0x1011b330",
+      "slot1_dispatch_rva": "0x11B330",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10030a80",
+        "0x10230180",
+        "0x10030d30"
+      ],
+      "num_calls": 3,
+      "writes": [],
+      "score_keyword": 26,
+      "score_pattern": 20,
+      "score_size": 15,
+      "score_total": 61,
+      "disasm_head": [
+        "0x1011b330  sub esp, 0x98",
+        "0x1011b336  push ebp",
+        "0x1011b337  push esi",
+        "0x1011b338  push edi",
+        "0x1011b339  mov eax, 0x1049c574",
+        "0x1011b33e  lea ecx, [esp + 0x24]",
+        "0x1011b342  xor edi, edi",
+        "0x1011b344  mov dword ptr [esp + 0x44], eax",
+        "0x1011b348  mov eax, dword ptr [esp + 0x20]",
+        "0x1011b34c  push ecx",
+        "0x1011b34d  mov ebp, 2",
+        "0x1011b352  push 0x10499e00",
+        "0x1011b357  mov dword ptr [esp + 0x2c], 0x10486e90",
+        "0x1011b35f  mov dword ptr [esp + 0x34], edi"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_Open",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c648",
+      "slot0_ctor_va": "0x1011c410",
+      "slot1_dispatch_va": "0x1011bde0",
+      "slot1_dispatch_rva": "0x11BDE0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "eax",
+        "0x10062180",
+        "0x100c66a0",
+        "0x100486a0",
+        "0x1011c9c0",
+        "0x10030a80",
+        "0x10230180",
+        "0x100486a0"
+      ],
+      "num_calls": 11,
+      "writes": [],
+      "score_keyword": 26,
+      "score_pattern": 20,
+      "score_size": 10,
+      "score_total": 56,
+      "disasm_head": [
+        "0x1011bde0  mov eax, dword ptr [0x10522218]",
+        "0x1011bde5  mov ecx, dword ptr [eax + 0x38]",
+        "0x1011bde8  sub esp, 0x90",
+        "0x1011bdee  push ebx",
+        "0x1011bdef  push esi",
+        "0x1011bdf0  mov esi, dword ptr [ecx + 0x30]",
+        "0x1011bdf3  xor ebx, ebx",
+        "0x1011bdf5  cmp esi, ebx",
+        "0x1011bdf7  je 0x1011c22f",
+        "0x1011bdfd  mov edx, dword ptr [esi]",
+        "0x1011bdff  mov eax, dword ptr [edx + 0x40]",
+        "0x1011be02  mov ecx, esi",
+        "0x1011be04  call eax",
+        "0x1011be06  cmp eax, ebx"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_InGameExit",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a3310",
+      "slot0_ctor_va": "0x10177360",
+      "slot1_dispatch_va": "0x100cc430",
+      "slot1_dispatch_rva": "0x0CC430",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "edx",
+        "0x10020fa0",
+        "0x10190e20",
+        "ecx",
+        "edx",
+        "0x10049e20",
+        "0x100496d0"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 20,
+      "score_size": 10,
+      "score_total": 55,
+      "disasm_head": [
+        "0x100cc430  mov eax, dword ptr [0x10522218]",
+        "0x100cc435  mov ecx, dword ptr [0x10527968]",
+        "0x100cc43b  sub esp, 0xf0",
+        "0x100cc441  push ebx",
+        "0x100cc442  push esi",
+        "0x100cc443  mov esi, dword ptr [eax + 4]",
+        "0x100cc446  xor ebx, ebx",
+        "0x100cc448  add esi, 0x140",
+        "0x100cc44e  cmp ecx, ebx",
+        "0x100cc450  je 0x100cc51c",
+        "0x100cc456  mov edx, dword ptr [ecx]",
+        "0x100cc458  mov eax, dword ptr [0x10527964]",
+        "0x100cc45d  mov edx, dword ptr [edx + 0x134]",
+        "0x100cc463  push eax"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_InGame_Result_Open",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a3304",
+      "slot0_ctor_va": "0x10177320",
+      "slot1_dispatch_va": "0x100cbde0",
+      "slot1_dispatch_rva": "0x0CBDE0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x1003aef0",
+        "0x10242260",
+        "0x1003aef0",
+        "0x10242260",
+        "0x10014700",
+        "0x10047470",
+        "0x1003aef0"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 20,
+      "score_size": 10,
+      "score_total": 55,
+      "disasm_head": [
+        "0x100cbde0  mov eax, dword ptr [0x1054c5d0]",
+        "0x100cbde5  mov eax, dword ptr [eax + 0x148]",
+        "0x100cbdeb  sub esp, 0xcc",
+        "0x100cbdf1  push esi",
+        "0x100cbdf2  xor esi, esi",
+        "0x100cbdf4  cmp eax, 3",
+        "0x100cbdf7  je 0x100cbe05",
+        "0x100cbdf9  add eax, -5",
+        "0x100cbdfc  cmp eax, 1",
+        "0x100cbdff  ja 0x100cc396",
+        "0x100cbe05  lea ecx, [esp + 0x88]",
+        "0x100cbe0c  push ecx",
+        "0x100cbe0d  lea ecx, [esp + 0xc]",
+        "0x100cbe11  mov dword ptr [esp + 8], 0x10487304"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_InGameMissionComWindow_Close",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a337c",
+      "slot0_ctor_va": "0x101775a0",
+      "slot1_dispatch_va": "0x100ca5f0",
+      "slot1_dispatch_rva": "0x0CA5F0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame",
+        "mission"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10014700",
+        "0x10179280",
+        "0x100d1a40"
+      ],
+      "num_calls": 3,
+      "writes": [],
+      "score_keyword": 35,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 50,
+      "disasm_head": [
+        "0x100ca5f0  push 0x18",
+        "0x100ca5f2  call 0x10014700",
+        "0x100ca5f7  mov ecx, eax",
+        "0x100ca5f9  call 0x10179280",
+        "0x100ca5fe  test eax, eax",
+        "0x100ca600  je 0x100ca609",
+        "0x100ca602  mov ecx, eax",
+        "0x100ca604  call 0x100d1a40",
+        "0x100ca609  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NBattle_NGame_SN_Kill",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a33c4",
+      "slot0_ctor_va": "0x10177720",
+      "slot1_dispatch_va": "0x100ca700",
+      "slot1_dispatch_rva": "0x0CA700",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10014700",
+        "0x1018dc90",
+        "0x1018dc90",
+        "0x101da5b0",
+        "0x10027df0",
+        "0x1040faf0",
+        "eax",
+        "0x100859d0"
+      ],
+      "num_calls": 10,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 20,
+      "score_size": 10,
+      "score_total": 48,
+      "disasm_head": [
+        "0x100ca700  push ebx",
+        "0x100ca701  push ebp",
+        "0x100ca702  push esi",
+        "0x100ca703  mov esi, dword ptr [esp + 0x10]",
+        "0x100ca707  push edi",
+        "0x100ca708  test esi, esi",
+        "0x100ca70a  je 0x100ca840",
+        "0x100ca710  call 0x10014700",
+        "0x100ca715  mov edi, dword ptr [eax + 0x84]",
+        "0x100ca71b  test edi, edi",
+        "0x100ca71d  je 0x100ca840",
+        "0x100ca723  movzx eax, word ptr [esi + 0x1a]",
+        "0x100ca727  push eax",
+        "0x100ca728  mov ecx, edi"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NBattle_NGame_SN_Revive",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a343c",
+      "slot0_ctor_va": "0x101779a0",
+      "slot1_dispatch_va": "0x100cb960",
+      "slot1_dispatch_rva": "0x0CB960",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10014700",
+        "0x1018e180",
+        "0x1007cd90",
+        "0x10017a70",
+        "0x10017a70",
+        "0x10016ff0",
+        "0x10134fe0"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 20,
+      "score_size": 10,
+      "score_total": 48,
+      "disasm_head": [
+        "0x100cb960  mov eax, dword ptr [esp + 4]",
+        "0x100cb964  push esi",
+        "0x100cb965  test eax, eax",
+        "0x100cb967  je 0x100cb9d2",
+        "0x100cb969  cmp byte ptr [eax + 0x1c], 0",
+        "0x100cb96d  movzx esi, word ptr [eax + 0x1a]",
+        "0x100cb971  je 0x100cb9d2",
+        "0x100cb973  call 0x10014700",
+        "0x100cb978  mov ecx, dword ptr [eax + 0x84]",
+        "0x100cb97e  test ecx, ecx",
+        "0x100cb980  je 0x100cb9d2",
+        "0x100cb982  call 0x1018e180",
+        "0x100cb987  test eax, eax",
+        "0x100cb989  je 0x100cb9d2"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NMatchup_NChat_NN_BattleTeamRadio",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x1049e410",
+      "slot0_ctor_va": "0x101340f0",
+      "slot1_dispatch_va": "0x100bd310",
+      "slot1_dispatch_rva": "0x0BD310",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10014700",
+        "0x10179480",
+        "0x103fcb20",
+        "0x10014700",
+        "0x1018dc90",
+        "0x10063c60",
+        "0x100ab3f0",
+        "0x101969f0"
+      ],
+      "num_calls": 18,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 20,
+      "score_size": 10,
+      "score_total": 48,
+      "disasm_head": [
+        "0x100bd310  sub esp, 0xa8",
+        "0x100bd316  push ebx",
+        "0x100bd317  push esi",
+        "0x100bd318  push edi",
+        "0x100bd319  push 0xa",
+        "0x100bd31b  call 0x10014700",
+        "0x100bd320  mov ecx, eax",
+        "0x100bd322  call 0x10179480",
+        "0x100bd327  test al, al",
+        "0x100bd329  jne 0x100bd510",
+        "0x100bd32f  call 0x103fcb20",
+        "0x100bd334  cmp dword ptr [eax + 0x258], 0",
+        "0x100bd33b  jne 0x100bd510",
+        "0x100bd341  mov eax, dword ptr [esp + 0xb8]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NMatchup_NPlay_SN_BattleInfo",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a3400",
+      "slot0_ctor_va": "0x10177860",
+      "slot1_dispatch_va": "0x100ca860",
+      "slot1_dispatch_rva": "0x0CA860",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10014700",
+        "0x1018dc90",
+        "0x10014700",
+        "0x10179280",
+        "0x1018be10",
+        "0x1018a270",
+        "edx",
+        "0x103fcb20"
+      ],
+      "num_calls": 10,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 20,
+      "score_size": 10,
+      "score_total": 48,
+      "disasm_head": [
+        "0x100ca860  push ecx",
+        "0x100ca861  mov eax, dword ptr [0x10522218]",
+        "0x100ca866  mov ecx, dword ptr [eax + 4]",
+        "0x100ca869  add ecx, 0x1a8",
+        "0x100ca86f  push ebx",
+        "0x100ca870  push ebp",
+        "0x100ca871  push esi",
+        "0x100ca872  push edi",
+        "0x100ca873  je 0x100ca95b",
+        "0x100ca879  call 0x10014700",
+        "0x100ca87e  mov ecx, dword ptr [eax + 0x84]",
+        "0x100ca884  mov dword ptr [esp + 0x10], ecx",
+        "0x100ca888  test ecx, ecx",
+        "0x100ca88a  je 0x100ca95b"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_ConnectedFriendList_itemRangeReady",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a2868",
+      "slot0_ctor_va": "0x1016e5b0",
+      "slot1_dispatch_va": "0x100f8a00",
+      "slot1_dispatch_rva": "0x0F8A00",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ready"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10030a80",
+        "0x10230180",
+        "0x10030d30"
+      ],
+      "num_calls": 3,
+      "writes": [],
+      "score_keyword": 6,
+      "score_pattern": 20,
+      "score_size": 15,
+      "score_total": 41,
+      "disasm_head": [
+        "0x100f8a00  mov eax, dword ptr [0x10522218]",
+        "0x100f8a05  mov ecx, dword ptr [eax + 8]",
+        "0x100f8a08  mov eax, dword ptr [ecx + 0xf0]",
+        "0x100f8a0e  xor ecx, ecx",
+        "0x100f8a10  sub esp, 0x44",
+        "0x100f8a13  cmp eax, ecx",
+        "0x100f8a15  jbe 0x100f8a7e",
+        "0x100f8a17  mov dword ptr [esp], eax",
+        "0x100f8a1a  fild dword ptr [esp]",
+        "0x100f8a1d  mov dword ptr [esp + 0x14], 0x10486e90",
+        "0x100f8a25  mov dword ptr [esp + 0x1c], ecx",
+        "0x100f8a29  mov dword ptr [esp + 0x20], ecx",
+        "0x100f8a2d  mov dword ptr [esp + 0x2c], ecx",
+        "0x100f8a31  test eax, eax"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_ConnectedUserList_itemRangeReady",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a2880",
+      "slot0_ctor_va": "0x1016e630",
+      "slot1_dispatch_va": "0x100f8a90",
+      "slot1_dispatch_rva": "0x0F8A90",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ready"
+      ],
+      "pattern_hits": [
+        "reads_singleton"
+      ],
+      "calls": [
+        "0x10030a80",
+        "0x10230180",
+        "0x10030d30"
+      ],
+      "num_calls": 3,
+      "writes": [],
+      "score_keyword": 6,
+      "score_pattern": 20,
+      "score_size": 15,
+      "score_total": 41,
+      "disasm_head": [
+        "0x100f8a90  mov eax, dword ptr [0x10522218]",
+        "0x100f8a95  mov eax, dword ptr [eax + 4]",
+        "0x100f8a98  sub esp, 0x44",
+        "0x100f8a9b  add eax, 0x204",
+        "0x100f8aa0  je 0x100f8b12",
+        "0x100f8aa2  mov eax, dword ptr [eax + 0x28]",
+        "0x100f8aa5  xor ecx, ecx",
+        "0x100f8aa7  cmp eax, ecx",
+        "0x100f8aa9  jbe 0x100f8b12",
+        "0x100f8aab  mov dword ptr [esp], eax",
+        "0x100f8aae  fild dword ptr [esp]",
+        "0x100f8ab1  mov dword ptr [esp + 0x14], 0x10486e90",
+        "0x100f8ab9  mov dword ptr [esp + 0x1c], ecx",
+        "0x100f8abd  mov dword ptr [esp + 0x20], ecx"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_InviteBtnClick",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c6cc",
+      "slot0_ctor_va": "0x1011c6d0",
+      "slot1_dispatch_va": "0x1011b6f0",
+      "slot1_dispatch_rva": "0x11B6F0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x100486a0",
+        "0x10009aa0",
+        "0x100486a0",
+        "0x100242d0"
+      ],
+      "num_calls": 4,
+      "writes": [],
+      "score_keyword": 26,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 41,
+      "disasm_head": [
+        "0x1011b6f0  call 0x100486a0",
+        "0x1011b6f5  push 6",
+        "0x1011b6f7  push 0x1049c59c",
+        "0x1011b6fc  lea ecx, [eax + 0x68]",
+        "0x1011b6ff  call 0x10009aa0",
+        "0x1011b704  call 0x100486a0",
+        "0x1011b709  add eax, 0x68",
+        "0x1011b70c  cmp dword ptr [eax + 0x14], 0x10",
+        "0x1011b710  jb 0x1011b714",
+        "0x1011b712  mov eax, dword ptr [eax]",
+        "0x1011b714  mov ecx, dword ptr [0x10516990]",
+        "0x1011b71a  push 0",
+        "0x1011b71c  push 0",
+        "0x1011b71e  push eax"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_RuleChange",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c660",
+      "slot0_ctor_va": "0x1011c490",
+      "slot1_dispatch_va": "0x1011b2c0",
+      "slot1_dispatch_rva": "0x11B2C0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10030a80",
+        "0x10230180",
+        "0x10030d30"
+      ],
+      "num_calls": 3,
+      "writes": [],
+      "score_keyword": 26,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 41,
+      "disasm_head": [
+        "0x1011b2c0  sub esp, 0x40",
+        "0x1011b2c3  fldz ",
+        "0x1011b2c5  xor eax, eax",
+        "0x1011b2c7  lea edx, [esp + 0x10]",
+        "0x1011b2cb  fstp qword ptr [esp + 8]",
+        "0x1011b2cf  mov ecx, dword ptr [esp + 0xc]",
+        "0x1011b2d3  mov dword ptr [esp + 0x18], eax",
+        "0x1011b2d7  mov dword ptr [esp + 0x1c], eax",
+        "0x1011b2db  mov dword ptr [esp + 0x28], eax",
+        "0x1011b2df  mov eax, dword ptr [esp + 8]",
+        "0x1011b2e3  push edx",
+        "0x1011b2e4  push 0x1049c544",
+        "0x1011b2e9  mov dword ptr [esp + 0x18], 0x10486e90",
+        "0x1011b2f1  mov dword ptr [esp + 0x40], 2"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_InGameExitCancel",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a331c",
+      "slot0_ctor_va": "0x101773a0",
+      "slot1_dispatch_va": "0x100ca490",
+      "slot1_dispatch_rva": "0x0CA490",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10014700",
+        "0x1017a9e0"
+      ],
+      "num_calls": 2,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 40,
+      "disasm_head": [
+        "0x100ca490  push 0",
+        "0x100ca492  call 0x10014700",
+        "0x100ca497  mov ecx, eax",
+        "0x100ca499  call 0x1017a9e0",
+        "0x100ca49e  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_InGamePopNotFound",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a3340",
+      "slot0_ctor_va": "0x10177460",
+      "slot1_dispatch_va": "0x100ca4d0",
+      "slot1_dispatch_rva": "0x0CA4D0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10014700",
+        "0x1017a9e0"
+      ],
+      "num_calls": 2,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 40,
+      "disasm_head": [
+        "0x100ca4d0  push 0",
+        "0x100ca4d2  call 0x10014700",
+        "0x100ca4d7  mov ecx, eax",
+        "0x100ca4d9  call 0x1017a9e0",
+        "0x100ca4de  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_InGame_GuideMessage_EventComplete",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a32ec",
+      "slot0_ctor_va": "0x101772a0",
+      "slot1_dispatch_va": "0x100ca460",
+      "slot1_dispatch_rva": "0x0CA460",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10014700",
+        "0x10179480",
+        "0x10014700",
+        "0x101797e0"
+      ],
+      "num_calls": 4,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 40,
+      "disasm_head": [
+        "0x100ca460  push 5",
+        "0x100ca462  call 0x10014700",
+        "0x100ca467  mov ecx, eax",
+        "0x100ca469  call 0x10179480",
+        "0x100ca46e  test al, al",
+        "0x100ca470  je 0x100ca482",
+        "0x100ca472  push 0",
+        "0x100ca474  push 5",
+        "0x100ca476  call 0x10014700",
+        "0x100ca47b  mov ecx, eax",
+        "0x100ca47d  call 0x101797e0",
+        "0x100ca482  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_InGame_Result_ArrayLength",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a32f8",
+      "slot0_ctor_va": "0x101772e0",
+      "slot1_dispatch_va": "0x100cb040",
+      "slot1_dispatch_rva": "0x0CB040",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10014700",
+        "0x1018dcf0",
+        "0x1018dcf0",
+        "0x100cacd0",
+        "0x100cacd0"
+      ],
+      "num_calls": 5,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 40,
+      "disasm_head": [
+        "0x100cb040  mov eax, dword ptr [esp + 4]",
+        "0x100cb044  mov eax, dword ptr [eax + 0x14]",
+        "0x100cb047  push edi",
+        "0x100cb048  mov edi, ecx",
+        "0x100cb04a  mov ecx, dword ptr [eax + 4]",
+        "0x100cb04d  and ecx, 0x8f",
+        "0x100cb053  cmp cl, 3",
+        "0x100cb056  jne 0x100cb09a",
+        "0x100cb058  mov edx, dword ptr [eax + 0x14]",
+        "0x100cb05b  and edx, 0x8f",
+        "0x100cb061  cmp dl, cl",
+        "0x100cb063  jne 0x100cb09a",
+        "0x100cb065  push esi",
+        "0x100cb066  call 0x10014700"
+      ]
+    },
+    {
+      "class_name": "CDispatch_MSG_SCN_PLAYER_RESPAWN",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x10485954",
+      "slot0_ctor_va": "0x100250a0",
+      "slot1_dispatch_va": "0x10027e20",
+      "slot1_dispatch_rva": "0x027E20",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "spawn"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10217d90",
+        "0x10014700",
+        "0x10179280",
+        "0x10187fc0"
+      ],
+      "num_calls": 4,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 40,
+      "disasm_head": [
+        "0x10027e20  mov eax, dword ptr [esp + 4]",
+        "0x10027e24  mov ecx, dword ptr [0x10533b94]",
+        "0x10027e2a  push eax",
+        "0x10027e2b  call 0x10217d90",
+        "0x10027e30  push 0xe",
+        "0x10027e32  call 0x10014700",
+        "0x10027e37  mov ecx, eax",
+        "0x10027e39  call 0x10179280",
+        "0x10027e3e  test eax, eax",
+        "0x10027e40  je 0x10027e4d",
+        "0x10027e42  push 0",
+        "0x10027e44  push 0",
+        "0x10027e46  mov ecx, eax",
+        "0x10027e48  call 0x10187fc0"
+      ]
+    },
+    {
+      "class_name": "CDispatch_MSG_SCQ_OBSERVER_INGAME",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104859c0",
+      "slot0_ctor_va": "0x100252e0",
+      "slot1_dispatch_va": "0x10027b00",
+      "slot1_dispatch_rva": "0x027B00",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "edx",
+        "edx",
+        "edx",
+        "0x1040a760"
+      ],
+      "num_calls": 4,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 40,
+      "disasm_head": [
+        "0x10027b00  mov ecx, dword ptr [0x10533b94]",
+        "0x10027b06  jmp 0x10216640",
+        "0x10027b0b  int3 ",
+        "0x10027b0c  int3 ",
+        "0x10027b0d  int3 ",
+        "0x10027b0e  int3 ",
+        "0x10027b0f  int3 ",
+        "0x10027b10  sub esp, 0x100",
+        "0x10027b16  push esi",
+        "0x10027b17  mov esi, dword ptr [esp + 0x108]",
+        "0x10027b1e  mov eax, dword ptr [esi]",
+        "0x10027b20  mov edx, dword ptr [eax + 0x4c]",
+        "0x10027b23  push edi",
+        "0x10027b24  push 0x100"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_TeamChange_Red",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c690",
+      "slot0_ctor_va": "0x1011c590",
+      "slot1_dispatch_va": "0x1011b730",
+      "slot1_dispatch_rva": "0x11B730",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x100486a0",
+        "0x100486a0",
+        "0x1003aef0",
+        "0x10242260",
+        "0x1003aef0",
+        "0x10242260",
+        "0x1003aef0",
+        "0x10242260"
+      ],
+      "num_calls": 10,
+      "writes": [],
+      "score_keyword": 26,
+      "score_pattern": 0,
+      "score_size": 10,
+      "score_total": 36,
+      "disasm_head": [
+        "0x1011b730  sub esp, 0x38",
+        "0x1011b733  push esi",
+        "0x1011b734  push edi",
+        "0x1011b735  call 0x100486a0",
+        "0x1011b73a  xor esi, esi",
+        "0x1011b73c  mov dword ptr [eax + 0x64], esi",
+        "0x1011b73f  call 0x100486a0",
+        "0x1011b744  mov al, byte ptr [eax + 0x64]",
+        "0x1011b747  mov ecx, dword ptr [0x10516990]",
+        "0x1011b74d  mov byte ptr [ecx + 0x49], al",
+        "0x1011b750  lea edx, [esp + 8]",
+        "0x1011b754  mov edi, 0x10487304",
+        "0x1011b759  push edx",
+        "0x1011b75a  lea ecx, [esp + 0x20]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_LoadingDialog_Open",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a4538",
+      "slot0_ctor_va": "0x1018f1c0",
+      "slot1_dispatch_va": "0x100e5eb0",
+      "slot1_dispatch_rva": "0x0E5EB0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "loadingdialog"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10020fa0",
+        "edx",
+        "edx"
+      ],
+      "num_calls": 3,
+      "writes": [],
+      "score_keyword": 20,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 35,
+      "disasm_head": [
+        "0x100e5eb0  sub esp, 8",
+        "0x100e5eb3  push esi",
+        "0x100e5eb4  call 0x10020fa0",
+        "0x100e5eb9  fld qword ptr [0x1049a7d0]",
+        "0x100e5ebf  mov esi, eax",
+        "0x100e5ec1  fstp qword ptr [esi + 0x170]",
+        "0x100e5ec7  fldz ",
+        "0x100e5ec9  fst qword ptr [esi + 0x178]",
+        "0x100e5ecf  mov ecx, dword ptr [0x1054bc30]",
+        "0x100e5ed5  fstp qword ptr [esp + 4]",
+        "0x100e5ed9  mov eax, dword ptr [ecx]",
+        "0x100e5edb  mov edx, dword ptr [eax + 0x40]",
+        "0x100e5ede  call edx",
+        "0x100e5ee0  mov edx, dword ptr [eax]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NBattle_NGame_SN_Bomb",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a3388",
+      "slot0_ctor_va": "0x101775e0",
+      "slot1_dispatch_va": "0x100ca610",
+      "slot1_dispatch_rva": "0x0CA610",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10014700",
+        "0x1018dc90",
+        "0x10014700",
+        "0x10179280"
+      ],
+      "num_calls": 4,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 33,
+      "disasm_head": [
+        "0x100ca610  push esi",
+        "0x100ca611  mov esi, dword ptr [esp + 8]",
+        "0x100ca615  test esi, esi",
+        "0x100ca617  je 0x100ca660",
+        "0x100ca619  call 0x10014700",
+        "0x100ca61e  mov ecx, dword ptr [eax + 0x84]",
+        "0x100ca624  test ecx, ecx",
+        "0x100ca626  je 0x100ca660",
+        "0x100ca628  movzx eax, word ptr [esi + 0x1a]",
+        "0x100ca62c  push eax",
+        "0x100ca62d  call 0x1018dc90",
+        "0x100ca632  test eax, eax",
+        "0x100ca634  je 0x100ca660",
+        "0x100ca636  mov cx, word ptr [esi + 0x3a]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_Dev_RoomScene_Exit",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049c654",
+      "slot0_ctor_va": "0x1011c450",
+      "slot1_dispatch_va": "0x1011b1e0",
+      "slot1_dispatch_rva": "0x11B1E0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "dev_roomscene",
+        "roomscene"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "ecx"
+      ],
+      "num_calls": 1,
+      "writes": [],
+      "score_keyword": 26,
+      "score_pattern": 0,
+      "score_size": 5,
+      "score_total": 31,
+      "disasm_head": [
+        "0x1011b1e0  mov eax, dword ptr [0x10516c88]",
+        "0x1011b1e5  mov ecx, dword ptr [eax + 0x3c]",
+        "0x1011b1e8  call ecx",
+        "0x1011b1ea  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_LobbyUi_LoadComplete",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049df90",
+      "slot0_ctor_va": "0x10132c30",
+      "slot1_dispatch_va": "0x100d73b0",
+      "slot1_dispatch_rva": "0x0D73B0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "loadcomplete"
+      ],
+      "pattern_hits": [],
+      "calls": [],
+      "num_calls": 0,
+      "writes": [],
+      "score_keyword": 40,
+      "score_pattern": 0,
+      "score_size": -10,
+      "score_total": 30,
+      "disasm_head": [
+        "0x100d73b0  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_OptionPlay_OptionIngameHudBtnSelected",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049f160",
+      "slot0_ctor_va": "0x10141fd0",
+      "slot1_dispatch_va": "0x10103f50",
+      "slot1_dispatch_rva": "0x103F50",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ingame"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10048580"
+      ],
+      "num_calls": 1,
+      "writes": [],
+      "score_keyword": 25,
+      "score_pattern": 0,
+      "score_size": 5,
+      "score_total": 30,
+      "disasm_head": [
+        "0x10103f50  mov eax, dword ptr [esp + 4]",
+        "0x10103f54  mov eax, dword ptr [eax + 0x14]",
+        "0x10103f57  mov ecx, dword ptr [eax + 4]",
+        "0x10103f5a  and ecx, 0x8f",
+        "0x10103f60  cmp cl, 2",
+        "0x10103f63  jne 0x10103f72",
+        "0x10103f65  push ebx",
+        "0x10103f66  mov bl, byte ptr [eax + 8]",
+        "0x10103f69  call 0x10048580",
+        "0x10103f6e  mov byte ptr [eax + 0x6c], bl",
+        "0x10103f71  pop ebx",
+        "0x10103f72  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NBattle_NGame_SN_Conquest",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a33a0",
+      "slot0_ctor_va": "0x10177660",
+      "slot1_dispatch_va": "0x100caa10",
+      "slot1_dispatch_rva": "0x0CAA10",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10014700",
+        "0x1018dc90",
+        "0x10014700",
+        "0x10179280",
+        "0x1018a270",
+        "0x10027df0",
+        "0x1040faf0"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 0,
+      "score_size": 10,
+      "score_total": 28,
+      "disasm_head": [
+        "0x100caa10  push esi",
+        "0x100caa11  mov esi, dword ptr [esp + 8]",
+        "0x100caa15  test esi, esi",
+        "0x100caa17  je 0x100caa90",
+        "0x100caa19  call 0x10014700",
+        "0x100caa1e  mov ecx, dword ptr [eax + 0x84]",
+        "0x100caa24  test ecx, ecx",
+        "0x100caa26  je 0x100caa90",
+        "0x100caa28  movzx eax, word ptr [esi + 0x1a]",
+        "0x100caa2c  push eax",
+        "0x100caa2d  call 0x1018dc90",
+        "0x100caa32  test eax, eax",
+        "0x100caa34  je 0x100caa90",
+        "0x100caa36  mov cx, word ptr [esi + 0x39]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NBattle_NGame_SN_FlexibleCapture",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a3394",
+      "slot0_ctor_va": "0x10177620",
+      "slot1_dispatch_va": "0x100ca670",
+      "slot1_dispatch_rva": "0x0CA670",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10014700",
+        "0x1018dc90",
+        "0x10014700",
+        "0x10179280",
+        "0x1018a270",
+        "0x10027df0",
+        "0x1040faf0"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 0,
+      "score_size": 10,
+      "score_total": 28,
+      "disasm_head": [
+        "0x100ca670  push esi",
+        "0x100ca671  mov esi, dword ptr [esp + 8]",
+        "0x100ca675  test esi, esi",
+        "0x100ca677  je 0x100ca6f6",
+        "0x100ca679  call 0x10014700",
+        "0x100ca67e  mov ecx, dword ptr [eax + 0x84]",
+        "0x100ca684  test ecx, ecx",
+        "0x100ca686  je 0x100ca6f6",
+        "0x100ca688  movzx eax, word ptr [esi + 0x1a]",
+        "0x100ca68c  push eax",
+        "0x100ca68d  call 0x1018dc90",
+        "0x100ca692  test eax, eax",
+        "0x100ca694  je 0x100ca6f6",
+        "0x100ca696  mov cx, word ptr [esi + 0x3b]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NMatchup_NChat_NN_BattleAll",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x1049e3f8",
+      "slot0_ctor_va": "0x10134070",
+      "slot1_dispatch_va": "0x100bce20",
+      "slot1_dispatch_rva": "0x0BCE20",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x100018f0",
+        "0x10196780",
+        "0x10470046",
+        "0x10017850",
+        "0x10014700",
+        "0x10470046",
+        "0x10470046"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 0,
+      "score_size": 10,
+      "score_total": 28,
+      "disasm_head": [
+        "0x100bce20  sub esp, 0x54",
+        "0x100bce23  push ebx",
+        "0x100bce24  push ebp",
+        "0x100bce25  push esi",
+        "0x100bce26  push edi",
+        "0x100bce27  mov edi, dword ptr [esp + 0x68]",
+        "0x100bce2b  xor ebx, ebx",
+        "0x100bce2d  cmp edi, ebx",
+        "0x100bce2f  je 0x100bd07a",
+        "0x100bce35  lea edx, [edi + 0x12]",
+        "0x100bce38  mov eax, edx",
+        "0x100bce3a  mov dword ptr [esp + 0x5c], 0xf",
+        "0x100bce42  mov dword ptr [esp + 0x58], ebx",
+        "0x100bce46  mov byte ptr [esp + 0x48], bl"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NMatchup_NChat_NN_BattleTeam",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x1049e404",
+      "slot0_ctor_va": "0x101340b0",
+      "slot1_dispatch_va": "0x100bd090",
+      "slot1_dispatch_rva": "0x0BD090",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x100018f0",
+        "0x10196780",
+        "0x10470046",
+        "0x10017850",
+        "0x10014700",
+        "0x10470046",
+        "0x10470046"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 0,
+      "score_size": 10,
+      "score_total": 28,
+      "disasm_head": [
+        "0x100bd090  sub esp, 0x54",
+        "0x100bd093  push ebx",
+        "0x100bd094  push ebp",
+        "0x100bd095  push esi",
+        "0x100bd096  push edi",
+        "0x100bd097  mov edi, dword ptr [esp + 0x68]",
+        "0x100bd09b  xor ebx, ebx",
+        "0x100bd09d  cmp edi, ebx",
+        "0x100bd09f  je 0x100bd2c0",
+        "0x100bd0a5  lea edx, [edi + 0x12]",
+        "0x100bd0a8  mov eax, edx",
+        "0x100bd0aa  mov dword ptr [esp + 0x5c], 0xf",
+        "0x100bd0b2  mov dword ptr [esp + 0x58], ebx",
+        "0x100bd0b6  mov byte ptr [esp + 0x48], bl"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NMatchup_NChat_NN_NotBattleAll",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x1049e3d4",
+      "slot0_ctor_va": "0x10133fb0",
+      "slot1_dispatch_va": "0x100bc840",
+      "slot1_dispatch_rva": "0x0BC840",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10017850",
+        "0x100018f0",
+        "0x10196780",
+        "0x10470046",
+        "0x10017850",
+        "0x10014700",
+        "0x10470046"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 0,
+      "score_size": 10,
+      "score_total": 28,
+      "disasm_head": [
+        "0x100bc840  sub esp, 0x70",
+        "0x100bc843  push ebx",
+        "0x100bc844  push ebp",
+        "0x100bc845  mov ebp, dword ptr [esp + 0x7c]",
+        "0x100bc849  push esi",
+        "0x100bc84a  xor esi, esi",
+        "0x100bc84c  push edi",
+        "0x100bc84d  cmp ebp, esi",
+        "0x100bc84f  je 0x100bcb86",
+        "0x100bc855  xor eax, eax",
+        "0x100bc857  mov word ptr [esp + 0x2c], ax",
+        "0x100bc85c  mov ebx, 7",
+        "0x100bc861  mov eax, 0x1054a150",
+        "0x100bc866  mov dword ptr [esp + 0x40], ebx"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NMatchup_NChat_NN_NotBattleTeam",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x1049e3c8",
+      "slot0_ctor_va": "0x10133f70",
+      "slot1_dispatch_va": "0x100bc5f0",
+      "slot1_dispatch_rva": "0x0BC5F0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x100018f0",
+        "0x10196780",
+        "0x10470046",
+        "0x10017850",
+        "0x10014700",
+        "0x10470046",
+        "0x10470046"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 0,
+      "score_size": 10,
+      "score_total": 28,
+      "disasm_head": [
+        "0x100bc5f0  sub esp, 0x58",
+        "0x100bc5f3  push ebx",
+        "0x100bc5f4  push ebp",
+        "0x100bc5f5  mov ebp, dword ptr [esp + 0x64]",
+        "0x100bc5f9  xor ebx, ebx",
+        "0x100bc5fb  push esi",
+        "0x100bc5fc  push edi",
+        "0x100bc5fd  cmp ebp, ebx",
+        "0x100bc5ff  je 0x100bc834",
+        "0x100bc605  lea edx, [ebp + 0x13]",
+        "0x100bc608  mov eax, edx",
+        "0x100bc60a  mov dword ptr [esp + 0x60], 0xf",
+        "0x100bc612  mov dword ptr [esp + 0x5c], ebx",
+        "0x100bc616  mov byte ptr [esp + 0x4c], bl"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_LoadingDialog_Close",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a4544",
+      "slot0_ctor_va": "0x1018f200",
+      "slot1_dispatch_va": "0x100e5f20",
+      "slot1_dispatch_rva": "0x0E5F20",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "loadingdialog"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10020fa0"
+      ],
+      "num_calls": 1,
+      "writes": [],
+      "score_keyword": 20,
+      "score_pattern": 0,
+      "score_size": 5,
+      "score_total": 25,
+      "disasm_head": [
+        "0x100e5f20  call 0x10020fa0",
+        "0x100e5f25  fldz ",
+        "0x100e5f27  fst qword ptr [eax + 0x170]",
+        "0x100e5f2d  mov word ptr [eax + 0x180], 0",
+        "0x100e5f36  fstp qword ptr [eax + 0x178]",
+        "0x100e5f3c  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_RoomScene_GameRoomListSquadListReady",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049e890",
+      "slot0_ctor_va": "0x1013a610",
+      "slot1_dispatch_va": "0x10137670",
+      "slot1_dispatch_rva": "0x137670",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "roomscene",
+        "ready"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10021030",
+        "0x1013dd80",
+        "0x10021030",
+        "0x10140450",
+        "0x10021030",
+        "0x10140ae0",
+        "0x10137520"
+      ],
+      "num_calls": 7,
+      "writes": [],
+      "score_keyword": 14,
+      "score_pattern": 0,
+      "score_size": 10,
+      "score_total": 24,
+      "disasm_head": [
+        "0x10137670  push esi",
+        "0x10137671  mov esi, ecx",
+        "0x10137673  call 0x10021030",
+        "0x10137678  mov ecx, eax",
+        "0x1013767a  call 0x1013dd80",
+        "0x1013767f  call 0x10021030",
+        "0x10137684  mov ecx, eax",
+        "0x10137686  call 0x10140450",
+        "0x1013768b  call 0x10021030",
+        "0x10137690  mov ecx, eax",
+        "0x10137692  call 0x10140ae0",
+        "0x10137697  mov ecx, esi",
+        "0x10137699  call 0x10137520",
+        "0x1013769e  pop esi"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_ConnectedClanList_itemRangeReady",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a2850",
+      "slot0_ctor_va": "0x1016e530",
+      "slot1_dispatch_va": "0x100f8970",
+      "slot1_dispatch_rva": "0x0F8970",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ready"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10030ae0",
+        "0x10030ae0",
+        "0x10030a80",
+        "0x10230180",
+        "0x10030d30"
+      ],
+      "num_calls": 5,
+      "writes": [],
+      "score_keyword": 6,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 21,
+      "disasm_head": [
+        "0x100f8970  sub esp, 0x44",
+        "0x100f8973  call 0x10030ae0",
+        "0x100f8978  cmp dword ptr [eax + 0x1a10], 1",
+        "0x100f897f  jne 0x100f89f9",
+        "0x100f8981  call 0x10030ae0",
+        "0x100f8986  mov eax, dword ptr [eax + 0xcec]",
+        "0x100f898c  xor ecx, ecx",
+        "0x100f898e  cmp eax, ecx",
+        "0x100f8990  jbe 0x100f89f9",
+        "0x100f8992  mov dword ptr [esp], eax",
+        "0x100f8995  fild dword ptr [esp]",
+        "0x100f8998  mov dword ptr [esp + 0x14], 0x10486e90",
+        "0x100f89a0  mov dword ptr [esp + 0x1c], ecx",
+        "0x100f89a4  mov dword ptr [esp + 0x20], ecx"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_SlotSetReady_Weapon",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x104a108c",
+      "slot0_ctor_va": "0x1015b1b0",
+      "slot1_dispatch_va": "0x100fc370",
+      "slot1_dispatch_rva": "0x0FC370",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ready"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10048610",
+        "0x1015d160"
+      ],
+      "num_calls": 2,
+      "writes": [],
+      "score_keyword": 6,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 21,
+      "disasm_head": [
+        "0x100fc370  call 0x10048610",
+        "0x100fc375  mov ecx, eax",
+        "0x100fc377  call 0x1015d160",
+        "0x100fc37c  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NMatchup_NPlay_SN_ReadyButtonFail",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x1049ea1c",
+      "slot0_ctor_va": "0x1013ae50",
+      "slot1_dispatch_va": "0x10138ec0",
+      "slot1_dispatch_rva": "0x138EC0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "ready"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10020fa0",
+        "0x10191740"
+      ],
+      "num_calls": 2,
+      "writes": [],
+      "score_keyword": 6,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 21,
+      "disasm_head": [
+        "0x10138ec0  mov ecx, dword ptr [esp + 4]",
+        "0x10138ec4  mov eax, dword ptr [ecx + 0x12]",
+        "0x10138ec7  test eax, eax",
+        "0x10138ec9  je 0x10138edd",
+        "0x10138ecb  movzx ecx, word ptr [ecx + 0x10]",
+        "0x10138ecf  push ecx",
+        "0x10138ed0  push eax",
+        "0x10138ed1  call 0x10020fa0",
+        "0x10138ed6  mov ecx, eax",
+        "0x10138ed8  call 0x10191740",
+        "0x10138edd  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_RoomScene_ReadyBtnClick",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049e854",
+      "slot0_ctor_va": "0x1013a4d0",
+      "slot1_dispatch_va": "0x10136a60",
+      "slot1_dispatch_rva": "0x136A60",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "roomscene",
+        "ready"
+      ],
+      "pattern_hits": [],
+      "calls": [
+        "0x10136960"
+      ],
+      "num_calls": 1,
+      "writes": [],
+      "score_keyword": 14,
+      "score_pattern": 0,
+      "score_size": 5,
+      "score_total": 19,
+      "disasm_head": [
+        "0x10136a60  call 0x10136960",
+        "0x10136a65  ret 4"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NMatchup_NResult_SN_RoundEnd",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a3418",
+      "slot0_ctor_va": "0x101778e0",
+      "slot1_dispatch_va": "0x100ca970",
+      "slot1_dispatch_rva": "0x0CA970",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [],
+      "pattern_hits": [],
+      "calls": [
+        "0x10027df0",
+        "0x1040faf0"
+      ],
+      "num_calls": 2,
+      "writes": [],
+      "score_keyword": 0,
+      "score_pattern": 0,
+      "score_size": 15,
+      "score_total": 15,
+      "disasm_head": [
+        "0x100ca970  mov eax, dword ptr [esp + 4]",
+        "0x100ca974  test eax, eax",
+        "0x100ca976  je 0x100ca9ac",
+        "0x100ca978  mov edx, dword ptr [eax + 0x12]",
+        "0x100ca97b  sub esp, 0x18",
+        "0x100ca97e  mov ecx, esp",
+        "0x100ca980  mov dword ptr [ecx], edx",
+        "0x100ca982  mov edx, dword ptr [eax + 0x16]",
+        "0x100ca985  mov dword ptr [ecx + 4], edx",
+        "0x100ca988  mov edx, dword ptr [eax + 0x1a]",
+        "0x100ca98b  mov dword ptr [ecx + 8], edx",
+        "0x100ca98e  mov edx, dword ptr [eax + 0x1e]",
+        "0x100ca991  mov dword ptr [ecx + 0xc], edx",
+        "0x100ca994  mov edx, dword ptr [eax + 0x22]"
+      ]
+    },
+    {
+      "class_name": "CDispatch_NBattle_NGame_SN_Captin",
+      "scene": "Other CDispatch_*",
+      "vtable_va": "0x104a33ac",
+      "slot0_ctor_va": "0x101776a0",
+      "slot1_dispatch_va": "0x100ca2e0",
+      "slot1_dispatch_rva": "0x0CA2E0",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "battle"
+      ],
+      "pattern_hits": [],
+      "calls": [],
+      "num_calls": 0,
+      "writes": [],
+      "score_keyword": 18,
+      "score_pattern": 0,
+      "score_size": -10,
+      "score_total": 8,
+      "disasm_head": [
+        "0x100ca2e0  mov eax, dword ptr [esp + 4]",
+        "0x100ca2e4  movzx ecx, word ptr [eax + 0x10]",
+        "0x100ca2e8  mov dword ptr [esp + 4], ecx",
+        "0x100ca2ec  mov ecx, dword ptr [0x10527960]",
+        "0x100ca2f2  jmp 0x10085980",
+        "0x100ca2f7  int3 ",
+        "0x100ca2f8  int3 ",
+        "0x100ca2f9  int3 ",
+        "0x100ca2fa  int3 ",
+        "0x100ca2fb  int3 ",
+        "0x100ca2fc  int3 ",
+        "0x100ca2fd  int3 ",
+        "0x100ca2fe  int3 ",
+        "0x100ca2ff  int3 "
+      ]
+    },
+    {
+      "class_name": "CDispatch_Flash_RoomScene_PlayerTypeChkReady",
+      "scene": "Flash (UI-triggered)",
+      "vtable_va": "0x1049e8cc",
+      "slot0_ctor_va": "0x1013a750",
+      "slot1_dispatch_va": "0x10137660",
+      "slot1_dispatch_rva": "0x137660",
+      "direct_hermit_opcodes": [],
+      "keyword_hits": [
+        "roomscene",
+        "ready"
+      ],
+      "pattern_hits": [],
+      "calls": [],
+      "num_calls": 0,
+      "writes": [],
+      "score_keyword": 14,
+      "score_pattern": 0,
+      "score_size": -10,
+      "score_total": 4,
+      "disasm_head": [
+        "0x10137660  ret 4"
+      ]
+    }
+  ]
+}
