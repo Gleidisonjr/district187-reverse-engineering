@@ -1,6 +1,23 @@
 # Session Handoff
 
-## 🆕 Update 15:17 — BREAKTHROUGH no bug de renderer travado
+## 🆕 Update 16:05 — LoadingDialog_Close resolveu em 1 run, falhou em outra (não-determinístico)
+
+### Status real do jogo
+- **Run `20261202-155424`:** 23/23 screenshots in-game únicas em bytes E **visualmente mostram jogo em 3D** (shield QueenTime watermark + arma XM177 1ª pessoa + HUD + minimapa)
+- **Run `20261202-160108`:** 16/16 screenshots únicas em bytes MAS visualmente mostram "YÜKLENIYOR" (loading)
+
+Mesma invocação Frida (`LoadingDialog_Close` em `GameClient.dll+0xE5F20`), mesmo fluxo autotest — 1 OK, 1 não. Race condition de timing: o force precisa ser depois do Flash ter carregado completamente a cena ingame.
+
+### Fix stack commitado (`bd82693`)
+- `scripts/d187_frida_force_loadcomplete.py`: RPC multi-dispatcher via Frida
+- `scripts/d187_render_unlock_watcher.py`: watcher em background polla `theraw_play.log` por `packet ID 11` e dispara Frida
+- `scripts/d187_play.py`: standalone launcher one-shot
+- `launch_game.bat`: starts watcher em bg; TheRawServer stdout → `sessions/theraw_play.log`
+
+### Próximo passo (próximo wake)
+Fazer o watcher **retentar** a cada 5s até screenshot mudar visualmente, OU testar `Dev_RoomScene_ReadyBtnClick` (0x1011B4F0) que pode ser o dispatcher correto pra iniciar o round em modo dev.
+
+## 🏆 Update 15:17 — BREAKTHROUGH no bug de renderer travado
 
 **Descoberta chave:** Game entra "in_world" internamente (14/14 checks via Frida memory probes
 passam), mas o renderer fica preso numa tela de loading Scaleform/Flash ("YÜKLENIYOR" ou
