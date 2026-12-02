@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-d187_autorun.py — Zero-click automated game test runner for District 187.
+d187_autorun.py -- Zero-click automated game test runner for District 187.
 
 Objective: Start mock server + TheRaw.exe + Frida monitor, drive the full
-           login→lobby→waiting-room→battle flow with no UI interaction, then
+           login->lobby->waiting-room->battle flow with no UI interaction, then
            generate a session report at sessions/live_<ts>_report.md.
 Input:  None required.
 Output: sessions/live_<ts>.jsonl + sessions/live_<ts>_report.md
@@ -95,7 +95,7 @@ def _proc_running(name: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="d187_autorun — zero-click automated District 187 test runner"
+        description="d187_autorun -- zero-click automated District 187 test runner"
     )
     parser.add_argument("--timeout",   type=int, default=DEFAULT_TIMEOUT,
                         help=f"Seconds to record after game starts (default: {DEFAULT_TIMEOUT})")
@@ -110,7 +110,7 @@ def main() -> int:
     args = parser.parse_args()
 
     print("=" * 64)
-    print("  D187 AUTORUN — Zero-click automated test runner")
+    print("  D187 AUTORUN -- Zero-click automated test runner")
     print(f"  Map: {args.map}  |  Timeout: {args.timeout}s  |  Frida: {not args.no_frida}")
     print("=" * 64)
 
@@ -208,9 +208,9 @@ def main() -> int:
             procs.append(srv_host_proc)
             print(f"[autorun]        TheRawServer.exe launched (PID {srv_host_proc.pid})")
         else:
-            print("[autorun]        TheRawServer.exe already running — reusing")
+            print("[autorun]        TheRawServer.exe already running -- reusing")
     else:
-        print("[autorun]        TheRawServer.exe not found — skipping (UDP gateway may be absent)")
+        print("[autorun]        TheRawServer.exe not found -- skipping (UDP gateway may be absent)")
 
     # ------------------------------------------------------------------
     # 3. Start session monitor (Frida)
@@ -243,10 +243,12 @@ def main() -> int:
     # ------------------------------------------------------------------
     print(f"\n[autorun] [4/5] Launching TheRaw.exe from {CLIENT_DIR}...")
     if _proc_running("TheRaw.exe"):
-        print("[autorun]        TheRaw.exe already running — killing first...")
+        print("[autorun]        TheRaw.exe already running -- killing first...")
         _kill_proc("TheRaw.exe")
         time.sleep(1.0)
 
+    game_env = os.environ.copy()
+    game_env["__COMPAT_LAYER"] = "RunAsInvoker"  # bypass UAC manifest requirement (same as launch_game.bat)
     game_proc = subprocess.Popen(
         [str(THERAW_EXE),
          "-arch", "game",
@@ -259,13 +261,14 @@ def main() -> int:
          "+ScreenHeight", "720",
          "+FlashDevMode", "1"],
         cwd=str(CLIENT_DIR),
+        env=game_env,
     )
     print(f"[autorun]        TheRaw.exe PID {game_proc.pid}")
 
     # ------------------------------------------------------------------
     # 5. Wait and monitor
     # ------------------------------------------------------------------
-    print(f"\n[autorun] [5/5] Running for {args.timeout}s — server will auto-drive login→battle...")
+    print(f"\n[autorun] [5/5] Running for {args.timeout}s -- server will auto-drive login->battle...")
     print("          Press Ctrl+C to stop early.\n")
 
     deadline = time.monotonic() + args.timeout
@@ -275,7 +278,7 @@ def main() -> int:
     while time.monotonic() < deadline:
         # Check game still alive
         if game_proc.poll() is not None:
-            print(f"\n[autorun] TheRaw.exe exited (code {game_proc.returncode}) — stopping early.")
+            print(f"\n[autorun] TheRaw.exe exited (code {game_proc.returncode}) -- stopping early.")
             break
 
         # Check mock server still alive
@@ -295,7 +298,7 @@ def main() -> int:
     # ------------------------------------------------------------------
     # Teardown
     # ------------------------------------------------------------------
-    print("\n[autorun] Test window complete — tearing down...")
+    print("\n[autorun] Test window complete -- tearing down...")
     if not args.keep_game:
         _kill_proc("TheRaw.exe")
         print("[autorun]   TheRaw.exe killed")

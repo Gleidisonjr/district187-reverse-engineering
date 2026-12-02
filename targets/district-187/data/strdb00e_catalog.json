@@ -267,12 +267,12 @@
     "Game/StringDatabase/Turkey/TheRaw.Strdb00p": {
       "path": "Game/StringDatabase/Turkey/TheRaw.Strdb00p",
       "format": "StrDb00p (SKDB v2 Compiled Binary String Keeper Database)",
-      "file_size": 340112,
-      "rebuilt_size": 340112,
+      "file_size": 340392,
+      "rebuilt_size": 340392,
       "diff_bytes": 0,
       "pool_diff_bytes": 0,
       "byte_exact": true,
-      "sha256": "744cd8bffadf7cba63c570455eaeea3c9a7c53053956d08fb1d4cd775e4266f1",
+      "sha256": "0819aeaff85546308c48543ac49b6058e32afd7fe4b507091527382913e9af5a",
       "header": {
         "magic": "SKDB",
         "version": 2,
@@ -280,8 +280,8 @@
         "num_ids_plus_values": 6780,
         "num_unique_wvalues": 3255,
         "num_unique_voices": 55,
-        "string_pool_bytes": 311888,
-        "record_table_offset": 311912,
+        "string_pool_bytes": 312168,
+        "record_table_offset": 312192,
         "record_table_bytes": 28200
       },
       "sorted_case_insensitive": true,
@@ -715,21 +715,21 @@
     "StringDatabase/TheRaw.Strdb00p": {
       "path": "StringDatabase/TheRaw.Strdb00p",
       "format": "StrDb00p (SKDB v2 Compiled Binary String Keeper Database)",
-      "file_size": 303332,
-      "rebuilt_size": 303332,
+      "file_size": 314092,
+      "rebuilt_size": 314092,
       "diff_bytes": 0,
       "pool_diff_bytes": 0,
       "byte_exact": true,
-      "sha256": "6d6bbcf9dd505d0d33eee0f92b2f114b6ab21cf37cb50c1ff0a0a524721e9a07",
+      "sha256": "132bda0459c1a5e53b58a9c1f7e77fb22286a956e85a540927b0c0d2debc8cdd",
       "header": {
         "magic": "SKDB",
         "version": 2,
         "num_ids": 3492,
-        "num_ids_plus_values": 6542,
-        "num_unique_wvalues": 3050,
+        "num_ids_plus_values": 6575,
+        "num_unique_wvalues": 3083,
         "num_unique_voices": 49,
-        "string_pool_bytes": 275372,
-        "record_table_offset": 275396,
+        "string_pool_bytes": 286132,
+        "record_table_offset": 286156,
         "record_table_bytes": 27936
       },
       "sorted_case_insensitive": true,
@@ -816,9 +816,9 @@
   "comparison_summary": {
     "active_runtime_db": "Game/StringDatabase/Turkey/TheRaw.Strdb00p",
     "active_runtime_finding": "Despite residing in the 'Turkey/' subfolder (due to TheRaw.Strdb00s PostBuildStep and Turkish client base), Game/StringDatabase/Turkey/TheRaw.Strdb00p is actually the custom S2 Rebirth English database (3,525 IDs), containing 33 brand-new IDs (custom weapons 1337001..1337008, custom maps Plaza/White Night, Discord verification MSG_ERROR_00A30199, room/channel error messages, and Sniper/Rifle mode strings) plus 584 polished/translated English strings compared to StringDatabase/English/TheRaw.Strdb00p (3,492 IDs, which still had leftover Korean strings).",
-    "StringDatabase_TheRaw_vs_Turkey_TheRaw_identical_sha256": true,
+    "StringDatabase_TheRaw_vs_Turkey_TheRaw_identical_sha256": false,
     "rebirth_added_id_count": 33,
-    "rebirth_modified_vs_english_count": 584,
+    "rebirth_modified_vs_english_count": 1498,
     "voice_mapped_entry_count": 61
   },
   "rebirth_added_entries": [
@@ -993,7 +993,7 @@
       "id": "GAME_BOMB_DEFUSE",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Demolition][2]",
-      "rebirth_en": "[%1!s!] disarmed the bomb.",
+      "rebirth_en": "[%1!s!] desarmou a bomba.",
       "turkish_tr": "[%1!s!] bombayı imha etti.",
       "korean_ko": "[%1!s!] 님이 폭탄을 해체하였습니다."
     },
@@ -1001,7 +1001,7 @@
       "id": "GAME_BOMB_DEFUSEING",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Demolition][0]",
-      "rebirth_en": "Disarming bomb",
+      "rebirth_en": "Desarmando bomba",
       "turkish_tr": "Bomba İmha Ediliyor",
       "korean_ko": "폭탄 해체중"
     },
@@ -1009,7 +1009,7 @@
       "id": "GAME_BOMB_PLANA_A",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Demolition][1]",
-      "rebirth_en": "[%1!s!] has set the bomb at location A. Defend the bomb!",
+      "rebirth_en": "[%1!s!] has set the bomb at location A. Defenda a bomba!",
       "turkish_tr": "[%1!s!] A bölgesine bombayı kurdu. Bombayı koruyun!",
       "korean_ko": "[%1!s!] 님이 A지역에 폭탄을 설치하였습니다. 폭탄을 지켜내십시오!"
     },
@@ -1017,7 +1017,7 @@
       "id": "GAME_BOMB_PLANA_B",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Demolition][1]",
-      "rebirth_en": "[%1!s!] has set the bomb at location A. Disarm the bomb!",
+      "rebirth_en": "[%1!s!] has set the bomb at location A. Desarme a bomba!",
       "turkish_tr": "[%1!s!] A bölgesine bombayı kurdu. Bombayı imha edin!",
       "korean_ko": "[%1!s!] 님이 A지역에 폭탄을 설치하였습니다. 즉시 폭탄을 해체 하십시오!"
     },
@@ -1025,7 +1025,7 @@
       "id": "GAME_BOMB_PLANB_A",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Demolition][1]",
-      "rebirth_en": "[%1!s!] has set the bomb at location B. Defend the bomb!",
+      "rebirth_en": "[%1!s!] has set the bomb at location B. Defenda a bomba!",
       "turkish_tr": "[%1!s!] B bölgesine bombayı kurdu. Bombayı koruyun!",
       "korean_ko": "[%1!s!] 님이 B지역에 폭탄을 설치하였습니다. 폭탄을 지켜내십시오!"
     },
@@ -1033,7 +1033,7 @@
       "id": "GAME_BOMB_PLANB_B",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Demolition][1]",
-      "rebirth_en": "[%1!s!] has set the bomb at location B. Disarm the bomb!",
+      "rebirth_en": "[%1!s!] has set the bomb at location B. Desarme a bomba!",
       "turkish_tr": "[%1!s!] B bölgesine bombayı kurdu. Bombayı imha edin!",
       "korean_ko": "[%1!s!] 님이 B지역에 폭탄을 설치하였습니다. 즉시 폭탄을 해체 하십시오!"
     },
@@ -1041,7 +1041,7 @@
       "id": "GAME_CAPTAIN_ALLKILL_FAIL",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][7]",
-      "rebirth_en": "Failure! Our Boss has been defeated!",
+      "rebirth_en": "Failure! Our Chefao has been defeated!",
       "turkish_tr": "Görev Başarısız! Tüm patronlarımız öldü!",
       "korean_ko": "미션 실패! 대장이 모두 사살 되었습니다."
     },
@@ -1049,7 +1049,7 @@
       "id": "GAME_CAPTAIN_ALLKILL_SUCCESS",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][6]",
-      "rebirth_en": "Success! Enemy Boss has been defeated!",
+      "rebirth_en": "Sucesso! Inimigo Chefao has been defeated!",
       "turkish_tr": "Görev Başarılı! Tüm düşman patronları öldü!",
       "korean_ko": "미션 성공! 대장을 모두 사살 하였습니다."
     },
@@ -1057,7 +1057,7 @@
       "id": "GAME_CAPTAIN_DEATH",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][1]",
-      "rebirth_en": "[%1!s!] killed our Boss!",
+      "rebirth_en": "[%1!s!] killed our Chefao!",
       "turkish_tr": "[%1!s!] patronumuzu öldürdü.",
       "korean_ko": "[%1!s!] 에게 대장이 사망 하였습니다."
     },
@@ -1065,7 +1065,7 @@
       "id": "GAME_CAPTAIN_KILL",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][0]",
-      "rebirth_en": "[%1!s!] killed the enemy Boss!",
+      "rebirth_en": "[%1!s!] killed the enemy Chefao!",
       "turkish_tr": "[%1!s!] düşman patronunu öldürdü.",
       "korean_ko": "[%1!s!] 님이 적의 대장을 사살 하였습니다."
     },
@@ -1073,7 +1073,7 @@
       "id": "GAME_CAPTAIN_SELECTED_ALLY",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][3]",
-      "rebirth_en": "[%1!s!] is now our Boss. Protect them!",
+      "rebirth_en": "[%1!s!] is now our Chefao. Protect them!",
       "turkish_tr": "[%1!s!] yeni patronumuz oldu. Patronu koruyun!",
       "korean_ko": "[%1!s!] 대장으로 선정 되었다 대장을 보호하라!"
     },
@@ -1081,7 +1081,7 @@
       "id": "GAME_CAPTAIN_SELECTED_ENEMY",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][4]",
-      "rebirth_en": "[%1!s!] is now the Boss. Kill them!",
+      "rebirth_en": "[%1!s!] is now the Chefao. Abate them!",
       "turkish_tr": "[%1!s!] yeni patron oldu. Öldürün!",
       "korean_ko": "[%1!s!] 대장으로 선정 되었다 적의 대장을 사살하라!"
     },
@@ -1089,7 +1089,7 @@
       "id": "GAME_CAPTAIN_SELECTED_I",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][5]",
-      "rebirth_en": "You are now the Boss!",
+      "rebirth_en": "You are now the Chefao!",
       "turkish_tr": "Yeni patron sizsiniz.",
       "korean_ko": "당신이 대장으로 선정 되었습니다. "
     },
@@ -1097,7 +1097,7 @@
       "id": "GAME_CAPTAIN_START",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][2]",
-      "rebirth_en": "Protect our Boss and kill the enemy's Boss!",
+      "rebirth_en": "Protect our Chefao and kill the enemy's Chefao!",
       "turkish_tr": "Patronumuzu koruyun ve düşman patronunu öldürün",
       "korean_ko": "아군 대장을 보호하고 상대 팀의 대장을 사살하라."
     },
@@ -1105,7 +1105,7 @@
       "id": "GAME_CAPTAIN_Suicide_Ally",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][1]",
-      "rebirth_en": "Our Boss has commited suicide!",
+      "rebirth_en": "Our Chefao has commited suicide!",
       "turkish_tr": "Patronumuz kazara öldürüldü.",
       "korean_ko": "아군 대장이 불의의 사고로 죽었습니다"
     },
@@ -1113,7 +1113,7 @@
       "id": "GAME_CAPTAIN_Suicide_Enemy",
       "category": "Soundkey",
       "voice_cue_or_path": "[System][Captain][0]",
-      "rebirth_en": "Our enemy's Boss has commited suicide!",
+      "rebirth_en": "Our enemy's Chefao has commited suicide!",
       "turkish_tr": "Düşman patronu kazara öldürüldü.",
       "korean_ko": "적 대장이 불의의 사고로 죽었습니다"
     },
@@ -1313,7 +1313,7 @@
       "id": "GlobalUI_MissionFailed",
       "category": "Soundkey",
       "voice_cue_or_path": "[HUD][RoundLose][0]",
-      "rebirth_en": "Mission Failed",
+      "rebirth_en": "Missao Falhou",
       "turkish_tr": "Görev Başarısız",
       "korean_ko": "Mission Failed"
     },
@@ -1377,7 +1377,7 @@
       "id": "IDS_WEAPON_DESCRIP_1130015",
       "category": "ItemDescription",
       "voice_cue_or_path": "Voice\\IDS_WEAPON_DESCRIP_1130015.wav",
-      "rebirth_en": "Armsel Striker Shotgun that be modified to be able to use special bullets. Effective range and damage is increased.",
+      "rebirth_en": "Armarsel Striker Escopeta that be modified to be able to use special bullets. Effective range and damage is increased.",
       "turkish_tr": " Özel mermi kullanılması için modifiye edilen Vole kod isimli Tüfek. Etkili menzili vardır ve hasarı arttırılmıştır. ",
       "korean_ko": "특수 탄환을 사용할 수 있도록 개조된 Armsel Striker 샷건. 유효사거리가 증가 하였으며, 높은 데미지를 줄 수 있게 되었다."
     },
@@ -1482,7 +1482,7 @@
     {
       "id": "DB_MSG_ERROR_-2210299",
       "category": "ErrorMsg",
-      "rebirth_active": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
       "english_p": "Registration failed. Retry.",
       "turkey_p": "Kayıt başarısız. Tekrar deneyin.",
       "korea_p": "참가신청에 실패했습니다. 다시 시도해 주세요 ",
@@ -1492,7 +1492,7 @@
     {
       "id": "GAME_BOMB_DEFUSE",
       "category": "Soundkey",
-      "rebirth_active": "[%1!s!] disarmed the bomb.",
+      "rebirth_active": "[%1!s!] desarmou a bomba.",
       "english_p": "[%1!s!] disarmed the bomb.",
       "turkey_p": "[%1!s!] bombayı imha etti.",
       "korea_p": "[%1!s!] 님이 폭탄을 해체하였습니다.",
@@ -1502,7 +1502,7 @@
     {
       "id": "GAME_CAPTAIN_START",
       "category": "Soundkey",
-      "rebirth_active": "Protect our Boss and kill the enemy's Boss!",
+      "rebirth_active": "Protect our Chefao and kill the enemy's Chefao!",
       "english_p": "Protect our Boss and kill the enemy's Boss!",
       "turkey_p": "Patronumuzu koruyun ve düşman patronunu öldürün",
       "korea_p": "아군 대장을 보호하고 상대 팀의 대장을 사살하라.",
@@ -1532,7 +1532,7 @@
     {
       "id": "IDS_MAP_NAME_10000",
       "category": "MapName",
-      "rebirth_active": "Double Route",
+      "rebirth_active": "The Slums",
       "english_p": "The Slums",
       "turkey_p": "Çifte Yol",
       "korea_p": "투 웨이",
@@ -1542,7 +1542,7 @@
     {
       "id": "IDS_MAP_NAME_10001",
       "category": "MapName",
-      "rebirth_active": "Death Harbor",
+      "rebirth_active": "The Docks",
       "english_p": "The Docks",
       "turkey_p": "Ölüm Limanı",
       "korea_p": "킬 포트",
@@ -1552,7 +1552,7 @@
     {
       "id": "IDS_MAP_NAME_10011",
       "category": "MapName",
-      "rebirth_active": "Ghost City",
+      "rebirth_active": "Downtown",
       "english_p": "Downtown",
       "turkey_p": "Hayalet Şehir",
       "korea_p": "고스트시티",
@@ -1642,484 +1642,484 @@
   ],
   "rebirth_modified_vs_english_sample": [
     {
-      "id": "FunctionName_1029",
-      "category": "Shop",
-      "english_original": "Increase reloding speed",
-      "rebirth_active": "Increase reloading speed",
-      "turkish_original": "Doldurma hızı artar",
-      "korean_original": "재장전 속도 상승"
+      "id": "DB_MSG_ERROR_-2210299",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "참가신청에 실패했습니다. 다시 시도해 주세요 "
     },
     {
-      "id": "FunctionName_1031",
-      "category": "Shop",
-      "english_original": "bullet respawn",
-      "rebirth_active": "Bullet respawn",
-      "turkish_original": "Kurşun yenileme",
-      "korean_original": "탄약재생"
+      "id": "DB_MSG_ERROR_-2210502",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
     },
     {
-      "id": "FunctionName_1034",
-      "category": "Shop",
-      "english_original": "defend 1 headshot",
-      "rebirth_active": "Survive 1 headshot",
-      "turkish_original": "1 Kafadan vuruşu engeller",
-      "korean_original": "헤드샷 1회 방어"
+      "id": "DB_MSG_ERROR_-2210503",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
     },
     {
-      "id": "FunctionName_1035",
-      "category": "Shop",
-      "english_original": "reduce fall damage",
-      "rebirth_active": "Reduce fall damage",
-      "turkish_original": "Düşme hasarını azaltır",
-      "korean_original": "낙하 데미지 감소"
+      "id": "DB_MSG_ERROR_-2210599",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
     },
     {
-      "id": "FunctionName_1039",
-      "category": "Shop",
-      "english_original": "additional grenade",
-      "rebirth_active": "Additional grenade",
-      "turkish_original": "Ek bomba",
-      "korean_original": "추가수류탄"
+      "id": "DB_MSG_ERROR_-2210602",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
     },
     {
-      "id": "FunctionName_1040",
-      "category": "Shop",
-      "english_original": "provocation",
-      "rebirth_active": "Taunt",
-      "turkish_original": "Kışkırtma",
-      "korean_original": "도발"
+      "id": "DB_MSG_ERROR_-2210699",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
     },
     {
-      "id": "GAME_Supplies_GetSelf",
+      "id": "DB_MSG_ERROR_-2310104",
+      "category": "ErrorMsg",
+      "english_original": "Clan full. Cannot accept additional applicants.",
+      "rebirth_active": "Cla full. Cannot accept additional applicants.",
+      "turkish_original": "Klan dolu. Daha fazla başvuru kabul edilemiyor.",
+      "korean_original": "모집하는 팀이 모두 채워져 더이상 접수가 불가능 합니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310105",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "참가신청에 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310106",
+      "category": "ErrorMsg",
+      "english_original": "Already registered.",
+      "rebirth_active": "Ja registrado.",
+      "turkish_original": "Zaten kayıtlı.",
+      "korean_original": "이미 신청하신 대회 입니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310108",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "참가신청에 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310111",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "참가신청에 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310112",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "신청 취소가 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310113",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "신청 취소가 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310402",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "참가신청에 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310403",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "참가신청에 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310702",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2310799",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2311302",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2311303",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2311399",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2311502",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2311599",
+      "category": "ErrorMsg",
+      "english_original": "Error occurred while processing.",
+      "rebirth_active": "Erro occurred while processing.",
+      "turkish_original": "İşlem yapılırken hata oluştu",
+      "korean_original": "처리중 에러가 발생했습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_-2311999",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "참가신청에 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_-2312199",
+      "category": "ErrorMsg",
+      "english_original": "Registration failed. Retry.",
+      "rebirth_active": "Falha no registro. Tente novamente.",
+      "turkish_original": "Kayıt başarısız. Tekrar deneyin.",
+      "korean_original": "참가신청에 실패했습니다. 다시 시도해 주세요 "
+    },
+    {
+      "id": "DB_MSG_ERROR_530201",
+      "category": "ErrorMsg",
+      "english_original": "No game server info.",
+      "rebirth_active": "Nao game server info.",
+      "turkish_original": "Oyun sunucu bilgisi yok.",
+      "korean_original": "게임 서버 정보가 없습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_540401",
+      "category": "ErrorMsg",
+      "english_original": "Failed to read a game property.",
+      "rebirth_active": "Falhou to read a game property.",
+      "turkish_original": "Oyun okuma hatası.",
+      "korean_original": "게임 프로퍼티 읽기를 실패하였습니다."
+    },
+    {
+      "id": "DB_MSG_ERROR_550101",
+      "category": "ErrorMsg",
+      "english_original": "Error: Member's character is a duplicate.",
+      "rebirth_active": "Erro: Member's character is a duplicate.",
+      "turkish_original": "Hata:  Üyenin karakteri kullanımda.",
+      "korean_original": "회원 캐릭터 중복 오류*"
+    },
+    {
+      "id": "DB_MSG_ERROR_550201",
+      "category": "ErrorMsg",
+      "english_original": "No default character.",
+      "rebirth_active": "Nao default character.",
+      "turkish_original": "Ön tanımlı karakter yok*",
+      "korean_original": "캐릭터 기본 없음*"
+    },
+    {
+      "id": "DB_MSG_ERROR_611001",
+      "category": "ErrorMsg",
+      "english_original": "Error: Player name duplicate",
+      "rebirth_active": "Erro: Jogador name duplicate",
+      "turkish_original": "Hata:  Karakter ismi kullanımda.",
+      "korean_original": "캐릭터 이름 중복 오류*"
+    },
+    {
+      "id": "DB_MSG_ERROR_740402",
+      "category": "ErrorMsg",
+      "english_original": "No gift contents",
+      "rebirth_active": "Nao gift contents",
+      "turkish_original": "Hediye içeriği bulunamadı*",
+      "korean_original": "선물 컨텐츠 없음*"
+    },
+    {
+      "id": "FunctionName_1024",
+      "category": "Shop",
+      "english_original": "Grenade Indicator",
+      "rebirth_active": "Granada Indicator",
+      "turkish_original": "Bomba Göstergesi",
+      "korean_original": "수류탄 인디케이터"
+    },
+    {
+      "id": "FunctionName_1032",
+      "category": "Shop",
+      "english_original": "Grenade drop with death",
+      "rebirth_active": "Granada drop with death",
+      "turkish_original": "Öldüğünüzde bomba bırakır",
+      "korean_original": "사망시 수류탄 드롭"
+    },
+    {
+      "id": "GAME_ACTIVATE_DOOR_CLOSE",
+      "category": "InGame",
+      "english_original": "Close",
+      "rebirth_active": "Fechar",
+      "turkish_original": "Kapat",
+      "korean_original": "닫기"
+    },
+    {
+      "id": "GAME_ACTIVATE_DOOR_OPEN",
+      "category": "InGame",
+      "english_original": "Open",
+      "rebirth_active": "Abrir",
+      "turkish_original": "Aç",
+      "korean_original": "열기"
+    },
+    {
+      "id": "GAME_ACTIVATE_KEY_DISABLED",
+      "category": "InGame",
+      "english_original": "You cannot pick that up.",
+      "rebirth_active": "Voce nao pode pegar isso.",
+      "turkish_original": "Bunu alamazsınız",
+      "korean_original": "집을수 없습니다"
+    },
+    {
+      "id": "GAME_ACTIVATE_OBJECT_ALREADY",
+      "category": "InGame",
+      "english_original": "Target already acquired.",
+      "rebirth_active": "Alvo ja capturado.",
+      "turkish_original": "Hedef ele geçirilmiş durumda",
+      "korean_original": "이미 목표물 들고있음"
+    },
+    {
+      "id": "GAME_ALLKILL_Ally",
+      "category": "InGame",
+      "english_original": "Our forces have been annihilated.",
+      "rebirth_active": "Naossas forcas foram aniquiladas.",
+      "turkish_original": "Düşman defedildi.",
+      "korean_original": "아군이 전멸했습니다."
+    },
+    {
+      "id": "GAME_BOMB_CANPLANT",
+      "category": "InGame",
+      "english_original": "Set bomb",
+      "rebirth_active": "Plantar bomba",
+      "turkish_original": "Bombayı kur",
+      "korean_original": "폭탄 설치"
+    },
+    {
+      "id": "GAME_BOMB_DEFENCE_FAIL",
+      "category": "InGame",
+      "english_original": "Mission Failed!",
+      "rebirth_active": "Missao Falhou!",
+      "turkish_original": "Görev başarısız.",
+      "korean_original": "임무에 실패했습니다."
+    },
+    {
+      "id": "GAME_BOMB_DEFENCE_SUCCESS",
+      "category": "InGame",
+      "english_original": "Mission Success!",
+      "rebirth_active": "Missao Cumprida!",
+      "turkish_original": "Görev başarılı.",
+      "korean_original": "임무에 성공했습니다."
+    },
+    {
+      "id": "GAME_BOMB_DEFUSE",
       "category": "Soundkey",
-      "english_original": "당신이 무기를 획득 하였습니다.",
-      "rebirth_active": "You received a weapon.",
-      "turkish_original": "당신이 무기를 획득 하였습니다.",
-      "korean_original": "당신이 무기를 획득 하였습니다."
+      "english_original": "[%1!s!] disarmed the bomb.",
+      "rebirth_active": "[%1!s!] desarmou a bomba.",
+      "turkish_original": "[%1!s!] bombayı imha etti.",
+      "korean_original": "[%1!s!] 님이 폭탄을 해체하였습니다."
     },
     {
-      "id": "GAME_SwapWeaponDescript",
-      "category": "GlobalStr",
-      "english_original": "weapon will change after next respawn",
-      "rebirth_active": "Weapon will change after next respawn",
-      "turkish_original": "Silah değişimi yeniden doğduktan sonra yapılır.",
-      "korean_original": "선택한 무기는 다음 리스폰에 적용됩니다."
-    },
-    {
-      "id": "GAME_VOICE_DAMAGED",
+      "id": "GAME_BOMB_DEFUSEING",
       "category": "Soundkey",
-      "english_original": "",
-      "rebirth_active": "I`m hit.",
-      "turkish_original": "",
-      "korean_original": ""
+      "english_original": "Disarming bomb",
+      "rebirth_active": "Desarmando bomba",
+      "turkish_original": "Bomba İmha Ediliyor",
+      "korean_original": "폭탄 해체중"
     },
     {
-      "id": "GAME_VOICE_TAUNT",
+      "id": "GAME_BOMB_EXPLO_FAIL",
+      "category": "InGame",
+      "english_original": "Mission Failed",
+      "rebirth_active": "Missao Falhou",
+      "turkish_original": "Görev başarısız.",
+      "korean_original": "임무에 실패했습니다."
+    },
+    {
+      "id": "GAME_BOMB_EXPLO_SUCCESS",
+      "category": "InGame",
+      "english_original": "Mission Success!",
+      "rebirth_active": "Missao Cumprida!",
+      "turkish_original": "Görev başarılı.",
+      "korean_original": "임무에 성공했습니다."
+    },
+    {
+      "id": "GAME_BOMB_INSTALLING",
+      "category": "InGame",
+      "english_original": "Arming bomb",
+      "rebirth_active": "Plantando bomba",
+      "turkish_original": "Bomba kuruluyor...",
+      "korean_original": "폭탄 설치중..."
+    },
+    {
+      "id": "GAME_BOMB_PLANA_A",
       "category": "Soundkey",
-      "english_original": "",
-      "rebirth_active": "Bring it on!",
-      "turkish_original": "",
-      "korean_original": ""
+      "english_original": "[%1!s!] has set the bomb at location A. Defend the bomb!",
+      "rebirth_active": "[%1!s!] has set the bomb at location A. Defenda a bomba!",
+      "turkish_original": "[%1!s!] A bölgesine bombayı kurdu. Bombayı koruyun!",
+      "korean_original": "[%1!s!] 님이 A지역에 폭탄을 설치하였습니다. 폭탄을 지켜내십시오!"
     },
     {
-      "id": "GlobalUI_MODE_FreeForAll",
-      "category": "GlobalStr",
-      "english_original": "Free for All",
-      "rebirth_active": "Feast of Wolves!",
-      "turkish_original": "Free for All",
-      "korean_original": "개인전"
-    },
-    {
-      "id": "GlobalUI_MissionDraw",
+      "id": "GAME_BOMB_PLANA_B",
       "category": "Soundkey",
-      "english_original": "",
-      "rebirth_active": "Mission Draw",
-      "turkish_original": "",
-      "korean_original": ""
+      "english_original": "[%1!s!] has set the bomb at location A. Disarm the bomb!",
+      "rebirth_active": "[%1!s!] has set the bomb at location A. Desarme a bomba!",
+      "turkish_original": "[%1!s!] A bölgesine bombayı kurdu. Bombayı imha edin!",
+      "korean_original": "[%1!s!] 님이 A지역에 폭탄을 설치하였습니다. 즉시 폭탄을 해체 하십시오!"
     },
     {
-      "id": "GlobalUI_PCRoomBonusGold",
-      "category": "GlobalStr",
-      "english_original": "이벤트 혜택으로 %1!d! 골드 획득",
-      "rebirth_active": "Earn %1!d! Gold as part of the event rewards",
-      "turkish_original": "Tebrikler, Saatlik Maaşınız olan %1!d! Altın Hesabınıza Yatırılmıştır!",
-      "korean_original": "이벤트 혜택으로 %1!d! 골드 획득"
+      "id": "GAME_BOMB_PLANB_A",
+      "category": "Soundkey",
+      "english_original": "[%1!s!] has set the bomb at location B. Defend the bomb!",
+      "rebirth_active": "[%1!s!] has set the bomb at location B. Defenda a bomba!",
+      "turkish_original": "[%1!s!] B bölgesine bombayı kurdu. Bombayı koruyun!",
+      "korean_original": "[%1!s!] 님이 B지역에 폭탄을 설치하였습니다. 폭탄을 지켜내십시오!"
     },
     {
-      "id": "GlobalUI_PenaltyDescript",
-      "category": "GlobalStr",
-      "english_original": "You will receive a penalty on Exp, Gold and 1 Loss by leaving the current game",
-      "rebirth_active": "You will receive a penalty on XP, Gold and 1 Loss by leaving the current game",
-      "turkish_original": "Oyundan çıkarsanız Görev başarısız sayılacak ve TP/Altın cezası alacaksınız.",
-      "korean_original": "게임중 퇴장하시면 경험치/골드에 패널티를 받게 되며 개인전적에 패가 추가됩니다."
+      "id": "GAME_BOMB_PLANB_B",
+      "category": "Soundkey",
+      "english_original": "[%1!s!] has set the bomb at location B. Disarm the bomb!",
+      "rebirth_active": "[%1!s!] has set the bomb at location B. Desarme a bomba!",
+      "turkish_original": "[%1!s!] B bölgesine bombayı kurdu. Bombayı imha edin!",
+      "korean_original": "[%1!s!] 님이 B지역에 폭탄을 설치하였습니다. 즉시 폭탄을 해체 하십시오!"
     },
     {
-      "id": "GlobalUI_ShutDownMsg1",
-      "category": "GlobalStr",
-      "english_original": "게임 접속 후",
-      "rebirth_active": "Time",
-      "turkish_original": "게임 접속 후",
-      "korean_original": "게임 접속 후"
+      "id": "GAME_BOMB_PLANT",
+      "category": "InGame",
+      "english_original": "Arm",
+      "rebirth_active": "Armar",
+      "turkish_original": "Kurulum müsait",
+      "korean_original": "설치 가능"
     },
     {
-      "id": "GlobalUI_ShutDownMsg2",
-      "category": "GlobalStr",
-      "english_original": "시간이",
-      "rebirth_active": "has elapsed",
-      "turkish_original": "시간이",
-      "korean_original": "시간이"
+      "id": "GAME_BOMB_strDefuse",
+      "category": "InGame",
+      "english_original": "Disarm",
+      "rebirth_active": "Desarmar",
+      "turkish_original": "İmha Et",
+      "korean_original": "폭탄 해체"
     },
     {
-      "id": "GlobalUI_ShutDownMsg3",
-      "category": "GlobalStr",
-      "english_original": "경과하였습니다.",
-      "rebirth_active": "since logging into the game.",
-      "turkish_original": "경과하였습니다.",
-      "korean_original": "경과하였습니다."
+      "id": "GAME_CAPTAIN_ALLKILL_FAIL",
+      "category": "Soundkey",
+      "english_original": "Failure! Our Boss has been defeated!",
+      "rebirth_active": "Failure! Our Chefao has been defeated!",
+      "turkish_original": "Görev Başarısız! Tüm patronlarımız öldü!",
+      "korean_original": "미션 실패! 대장이 모두 사살 되었습니다."
     },
     {
-      "id": "GlobalUI_ShutDownMsg4",
-      "category": "GlobalStr",
-      "english_original": "과도한 게임 이용은 정상적인 일상생활에 지장을 줄 수 있습니다.",
-      "rebirth_active": "Excessive gaming may interfere with your normal daily life.",
-      "turkish_original": "과도한 게임 이용은 정상적인 일상생활에 지장을 줄 수 있습니다.",
-      "korean_original": "과도한 게임 이용은 정상적인 일상생활에 지장을 줄 수 있습니다."
+      "id": "GAME_CAPTAIN_ALLKILL_SUCCESS",
+      "category": "Soundkey",
+      "english_original": "Success! Enemy Boss has been defeated!",
+      "rebirth_active": "Sucesso! Inimigo Chefao has been defeated!",
+      "turkish_original": "Görev Başarılı! Tüm düşman patronları öldü!",
+      "korean_original": "미션 성공! 대장을 모두 사살 하였습니다."
     },
     {
-      "id": "GlobalUI_ShutDownNotice",
-      "category": "GlobalStr",
-      "english_original": "셧다운 알림",
-      "rebirth_active": "Shutdown Notification",
-      "turkish_original": "셧다운 알림",
-      "korean_original": "셧다운 알림"
+      "id": "GAME_CAPTAIN_DEATH",
+      "category": "Soundkey",
+      "english_original": "[%1!s!] killed our Boss!",
+      "rebirth_active": "[%1!s!] killed our Chefao!",
+      "turkish_original": "[%1!s!] patronumuzu öldürdü.",
+      "korean_original": "[%1!s!] 에게 대장이 사망 하였습니다."
     },
     {
-      "id": "GlobalUI_medium",
-      "category": "GlobalStr",
-      "english_original": "Middle",
-      "rebirth_active": "Medium",
-      "turkish_original": "Orta",
-      "korean_original": "중간"
+      "id": "GAME_CAPTAIN_KILL",
+      "category": "Soundkey",
+      "english_original": "[%1!s!] killed the enemy Boss!",
+      "rebirth_active": "[%1!s!] killed the enemy Chefao!",
+      "turkish_original": "[%1!s!] düşman patronunu öldürdü.",
+      "korean_original": "[%1!s!] 님이 적의 대장을 사살 하였습니다."
     },
     {
-      "id": "GlobalUI_strEA",
-      "category": "GlobalStr",
-      "english_original": " ",
-      "rebirth_active": " Item",
-      "turkish_original": " ",
-      "korean_original": "개"
+      "id": "GAME_CAPTAIN_SELECTED_ALLY",
+      "category": "Soundkey",
+      "english_original": "[%1!s!] is now our Boss. Protect them!",
+      "rebirth_active": "[%1!s!] is now our Chefao. Protect them!",
+      "turkish_original": "[%1!s!] yeni patronumuz oldu. Patronu koruyun!",
+      "korean_original": "[%1!s!] 대장으로 선정 되었다 대장을 보호하라!"
     },
     {
-      "id": "GlobalUI_strEXP",
-      "category": "GlobalStr",
-      "english_original": "EXP",
-      "rebirth_active": "XP",
-      "turkish_original": "TP",
-      "korean_original": "경험치"
+      "id": "GAME_CAPTAIN_SELECTED_ENEMY",
+      "category": "Soundkey",
+      "english_original": "[%1!s!] is now the Boss. Kill them!",
+      "rebirth_active": "[%1!s!] is now the Chefao. Abate them!",
+      "turkish_original": "[%1!s!] yeni patron oldu. Öldürün!",
+      "korean_original": "[%1!s!] 대장으로 선정 되었다 적의 대장을 사살하라!"
     },
     {
-      "id": "GlobalUI_strRegion",
-      "category": "GlobalStr",
-      "english_original": "활동 지역",
-      "rebirth_active": "Region",
-      "turkish_original": "활동 지역",
-      "korean_original": "활동 지역"
+      "id": "GAME_CAPTAIN_SELECTED_I",
+      "category": "Soundkey",
+      "english_original": "You are now the Boss!",
+      "rebirth_active": "You are now the Chefao!",
+      "turkish_original": "Yeni patron sizsiniz.",
+      "korean_original": "당신이 대장으로 선정 되었습니다. "
     },
     {
-      "id": "GlobalUI_strSWAT",
-      "category": "GlobalStr",
-      "english_original": "SWAT",
-      "rebirth_active": "S.W.A.T.",
-      "turkish_original": "ÖzelTim",
-      "korean_original": "S.W.A.T"
+      "id": "GAME_CAPTAIN_START",
+      "category": "Soundkey",
+      "english_original": "Protect our Boss and kill the enemy's Boss!",
+      "rebirth_active": "Protect our Chefao and kill the enemy's Chefao!",
+      "turkish_original": "Patronumuzu koruyun ve düşman patronunu öldürün",
+      "korean_original": "아군 대장을 보호하고 상대 팀의 대장을 사살하라."
     },
     {
-      "id": "GlobalUI_strSir",
-      "category": "GlobalStr",
-      "english_original": " ",
-      "rebirth_active": "Mr.",
-      "turkish_original": "Bay",
-      "korean_original": "님"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2111001",
-      "category": "ItemDescription",
-      "english_original": "Muzie Character",
-      "rebirth_active": "UV Muzi Character",
-      "turkish_original": "test",
-      "korean_original": "UV 뮤지 캐릭터"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2111003",
-      "category": "ItemDescription",
-      "english_original": "Maybe Yellow",
-      "rebirth_active": "Apparently, he's of Asian descent.",
-      "turkish_original": "test",
-      "korean_original": "황인종인 모양이다"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2111004",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T. AVATAR>\nTransfered from the Special Operations branch of the army to SWAT in order to help counter the Gangster menance on the streets. Namely his brother Jackson…",
-      "rebirth_active": "<S.W.A.T. AVATAR>\nTransfered from the Special Operations branch of the army to S.W.A.T. in order to help counter the Gangster menance on the streets. Namely his brother Jackson…",
-      "turkish_original": "<ÖzelT Avatar>\nOrdunun özel harekat birimi, gansgterlerle mücadelede etmesi için Özel Tim'e desteğe yollandı.",
-      "korean_original": "<S.W.A.T 아바타>\n갱스터들의 극심해진 테러 행위에 대응하기 위해 S.W.A.T으로 파견된 육군 특수전사령부의 정예 요원이다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2111007",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T AVATAR>\nAfter a long life as a refugee of the civil war, now he yearns for peace. He has taken up arms against the Gangsters to restore peace to District 187.",
-      "rebirth_active": "<S.W.A.T. AVATAR>\nAfter a long life as a refugee of the civil war, now he yearns for peace. He has taken up arms against the Gangsters to restore peace to the district.",
-      "turkish_original": "<ÖzelT Avatar>\nİç savaş zamanında hayatını mülteci olarak geçirmiştir. Uzun süredir beklediği barış ortamına ulaşmayı hedeflemektedir. Yaşadığı muhite barışı ve huzuru getirmek için silahlanmıştır.",
-      "korean_original": "<S.W.A.T 아바타>\n내전으로 인한 오랜 피난민 생활로 불안함이 없는 지속적인 평화와 안식을 갈망하는 자로서, 이를 이룰 수 있다는 믿음 가지고 스와트 편으로 전투에 참여하고 있다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2111008",
-      "category": "ItemDescription",
-      "english_original": "Reduce Footstep Noise\n<S.W.A.T AVATAR>\nAfter a long life as a refugee of the civil war, now he yearns for peace. He has taken up arms against the Gangsters to restore peace to District 187.",
-      "rebirth_active": "<S.W.A.T. AVATAR>\nAfter a long life as a refugee of the civil war, now he yearns for peace. He has taken up arms against the Gangsters to restore peace to the district.",
-      "turkish_original": "Ayak Sesini Engelleyici\n<ÖzelT AVATAR>\nİç savaş zamanında hayatını mülteci olarak geçirmiştir. Uzun süredir beklediği barış ortamına ulaşmayı hedeflemektedir. Yaşadığı muhite barışı ve huzuru getirmek için silahlanmıştır.",
-      "korean_original": "이동시 발소리 감소효과\n<S.W.A.T 아바타>\n내전으로 인한 오랜 피난민 생활로 불안함이 없는 지속적인 평화와 안식을 갈망하는 자로서, 이를 이룰 수 있다는 믿음 가지고 스와트 편으로 전투에 참여하고 있다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2112001",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T AVATAR>\nAn experienced S.W.A.T.  Drill Sergeant who answers a call for backup to join the Gangster vs. S.W.A.T. shootout.",
-      "rebirth_active": "<S.W.A.T. AVATAR>\nAn experienced S.W.A.T.  Drill Sergeant who answers a call for backup to join the Gangster vs. S.W.A.T. shootout.",
-      "turkish_original": "<ÖzelT Avatar>\nTecrübeli özel tim ajanı. Silahlar üzerine olan derin bilgisini yeni ajanların eğitimi için kullanmaktadır.",
-      "korean_original": "<S.W.A.T 아바타>\nS.W.A.T에서 그 누구보다도 뛰어난 무기의 전문가로 교육생을 대상으로 교육을 하는 교관이며, 새로운 무기에 대해서 경험하고자 현장 자원하여 전투에 참여하게 된다.\n"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2112003",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T. AVATAR>\nA District 187 traffic cop who was a witness to a S.W.A.T. vs. Gangster confrontation.",
-      "rebirth_active": "<S.W.A.T. AVATAR>\nA traffic cop who was a witness to a S.W.A.T. vs. Gangster confrontation.",
-      "turkish_original": "<ÖzelT Avatar>\nÖzel Tim ve çeteler arasındaki çatışmaya dahil olmuş bir trafik polisi.",
-      "korean_original": "<S.W.A.T 아바타>\n시내 교통 흐름을 담당하는 교통 경찰로서, 업무 지역에서 발생한 사건으로 스와트와 갱스터간의 전투에 목격자로 휘말리게 된다.\n"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2112004",
-      "category": "ItemDescription",
-      "english_original": "Quick Reload +30%%\n<S.W.A.T. AVATAR>\nWhile on her way to a gig at a charity pool party, she responded to a call for backup to a major gang related confrontation.",
-      "rebirth_active": "<S.W.A.T. AVATAR>\nWhile on her way to a gig at a charity pool party, she responded to a call for backup to a major gang related confrontation.",
-      "turkish_original": "Hızlı Şarjör +30%%\n<ÖzelT Avatar>\nBüyük bir yardım partisine giderken bir çatışmaya destek olarak gönderilmiştir.",
-      "korean_original": "탄창 교체속도 +30%%\n<S.W.A.T 아바타>\n기부금을 모으는 풀 파티 행사에 안전 요원으로 행사장으로 가던 도중, 발생한 스와트와 갱스터 간의 전투에 긴급 호출을 받아 전투에 참여하게 된다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2112005",
-      "category": "ItemDescription",
-      "english_original": "Grenade Indicator\n<S.W.A.T AVATAR>\nMelissa is a S.W.A.T agent who is under covering as a life guard.",
-      "rebirth_active": "<S.W.A.T. AVATAR>\nMelissa is a S.W.A.T. agent who is under covering as a life guard.",
-      "turkish_original": "Bombayı bul\n<ÖzelT Avatar>\nMelissa cankurtaran kimliğine gizlenmiş bir ajandır.",
-      "korean_original": "수류탄 위치 표시\n<S.W.A.T 아바타>\n멜리사는 수상안전요원으로 잠복근무중인 S.W.A.T의 특수 요원이다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2112006",
-      "category": "ItemDescription",
-      "english_original": "Quick Swap +30%%\n<S.W.A.T AVATAR>\nAn experienced S.W.A.T.  Drill Sergeant who answers a call for backup to join the Gangster vs. S.W.A.T. shootout.",
-      "rebirth_active": "<S.W.A.T. AVATAR>\nAn experienced S.W.A.T.  Drill Sergeant who answers a call for backup to join the Gangster vs. S.W.A.T. shootout.",
-      "turkish_original": "Hızlı Değiştirme +30%%\n<ÖzelT Avatar>\nTecrübeli özel tim ajanı. Silahlar üzerine olan derin bilgisini yeni ajanların eğitimi için kullanmaktadır.",
-      "korean_original": "무기교체속도 +30%%\n<S.W.A.T 아바타>\nS.W.A.T에서 그 누구보다도 뛰어난 무기의 전문가로 교육생을 대상으로 교육을 하는 교관이며, 새로운 무기에 대해서 경험하고자 현장 자원하여 전투에 참여하게 된다.\n"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2112007",
-      "category": "ItemDescription",
-      "english_original": "SWAT_Nurse Description",
-      "rebirth_active": "S.W.A.T. Nurse",
-      "turkish_original": "SWAT_Nurse Description",
-      "korean_original": "SWAT_Nurse Description"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2113003",
-      "category": "ItemDescription",
-      "english_original": "It's Black",
-      "rebirth_active": "It is definitely a Black person.",
-      "turkish_original": "test",
-      "korean_original": "흑인이 틀림없다"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2113008",
-      "category": "ItemDescription",
-      "english_original": "Reduce Footstep Noise\n<Gangster AVATAR>\nGangs tried to create an utopia after the civil war. Recruiting anyone who will join them, they've decided to take in a young blood into their ranks.",
-      "rebirth_active": "<Gangster AVATAR>\nGangs tried to create an utopia after the civil war. Recruiting anyone who will join them, they've decided to take in a young blood into their ranks.",
-      "turkish_original": "Ayak Sesini Engelleyici\n<Çete AVATAR>\nSavaştan sonra yeni bir ütopya yaratmayı hedefleyen çete üyeleri,  azimli ve istekli gençleri bünyelerine katmaya devam ediyor.",
-      "korean_original": "이동시 발소리 감소효과\n<Gangster 아바타>\n규칙과 억압되는 권위적인 세상을 반대하는 청년들의 대표이며, 이상향 위하여 갱스터에 합류하여 그 발판을 만들려고 하고 있다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2113999",
-      "category": "ItemDescription",
-      "english_original": "테스트용 흑형",
-      "rebirth_active": "Black guy Test",
-      "turkish_original": "테스트용 흑형",
-      "korean_original": "테스트용 흑형"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2114001",
-      "category": "ItemDescription",
-      "english_original": "<Gangster AVATAR>\nA mid level member of the Gangsters. She specializes in recon and offers protection for businesses in District 187, for a price.",
-      "rebirth_active": "<Gangster AVATAR>\nA mid level member of the Gangsters. She specializes in recon and offers protection for businesses in the district, for a price.",
-      "turkish_original": "<Çete Avatar>\nOrta düzey çete yetkilisi. Bilgi toplama ve koruma üzerine çalışan paralı hizmet verir.",
-      "korean_original": "<Gangster 아바타>\n규모가 있는 관광 도시의 유흥업소들로부터 세금을 받고 관리를 하는 갱스터 중간 관리자 이며, 소속한 조직인 갱스터에게 활동 자금을 공급과 업소들을 도청하여 다양한 정보를 제공하고 있다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2114002",
-      "category": "ItemDescription",
-      "english_original": " (번역 준비중)",
-      "rebirth_active": "<Gangster Avatar>\nAn independence fighter who cannot bear to watch the legacies of the past destroyed by S.W.A.T.'s indiscriminate attacks. He sides with the gangsters to protect them, knowing their methods are wrong.",
-      "turkish_original": " (번역 준비중)",
-      "korean_original": "<Gangster 아바타>\n스와트의 무차별 공격으로 인하여 과거의 유산이 망가지는 것을 참지 못하는 독립가로서, 잘못된 것이지만 지키는 갱스터의 입장에 서서 전투에 참여하게 된다.\n"
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2114003",
-      "category": "ItemDescription",
-      "english_original": "<Gangster AVATAR>\nA Gangster negotiator whose extremist methods against the S.W.A.T. prevent any peace in District 187.",
-      "rebirth_active": "<Gangster AVATAR>\nA Gangster negotiator whose extremist methods against the S.W.A.T. prevent any peace in the district.",
-      "turkish_original": "<Çete Avatar>\nAşırıya kaçan metodlarıyla ünlü bir çete temsilcisi.",
-      "korean_original": "<Gangster 아바타>\n국가간의 연합에 대해서 반대하는 극진 주의 단체 소속의 협상가이지만, 표면상 일뿐 갱스터의 외부으로 포장된 단체에서 스와트의 활동에 훼방을 한다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2114004",
-      "category": "ItemDescription",
-      "english_original": "Quick Reload +30%%\n<Gangster AVATAR>\nA mid level member of the Gangsters. She specializes in recon and offers protection for businesses in District 187, for a price.",
-      "rebirth_active": "<Gangster AVATAR>\nA mid level member of the Gangsters. She specializes in recon and offers protection for businesses in the district, for a price.",
-      "turkish_original": "Hızlı Şarjör +30%%\n<Çete Avatar>\nOrta düzey çete yetkilisi. Bilgi toplama ve koruma üzerine çalışan paralı hizmet verir.",
-      "korean_original": "탄창 교체속도 +30%%\n<Gangster 아바타>\n규모가 있는 관광 도시의 유흥업소들로부터 세금을 받고 관리를 하는 갱스터 중간 관리자 이며, 소속한 조직인 갱스터에게 활동 자금을 공급과 업소들을 도청하여 다양한 정보를 제공하고 있다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2114005",
-      "category": "ItemDescription",
-      "english_original": "Grenade Indicator\n<Gangster AVATAR>\nAmber, a reputable member of the gangster, tries to spend her summer vacation within the crowd.",
-      "rebirth_active": "<Gangster AVATAR>\nAmber, a reputable member of the gangster, tries to spend her summer vacation within the crowd.",
-      "turkish_original": "Bombayı bul\n<Çete avatar>\nMeşhur çete üyelerinden Amber, yaz tatilini geçirmek için kalabalıkların arasına karışır.",
-      "korean_original": "수류탄 위치 표시\n<Gangster 아바타>\n갱스터의 조직원 앰버는 비록 현상수배중이지만 인파속에 숨어 여름휴가를 즐기려 하고 있다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2114006",
-      "category": "ItemDescription",
-      "english_original": "Quick Swap +30%%\n<Gangster AVATAR>\nA Gangster negotiator whose extremist methods against the S.W.A.T. prevent any peace in District 187.",
-      "rebirth_active": "<Gangster AVATAR>\nA Gangster negotiator whose extremist methods against the S.W.A.T. prevent any peace in the district.",
-      "turkish_original": "Hızlı Değiştirme +30%%\n<Çete Avatar>\nAşırıya kaçan metodlarıyla ünlü bir çete temsilcisi.",
-      "korean_original": "무기교체속도 +30%%\n<Gangster 아바타>\n국가간의 연합에 대해서 반대하는 극진 주의 단체 소속의 협상가이지만, 표면상 일뿐 갱스터의 외부으로 포장된 단체에서 스와트의 활동에 훼방을 한다."
-    },
-    {
-      "id": "IDS_AVATAR_DESCRIPT_2114007",
-      "category": "ItemDescription",
-      "english_original": "Gangster_Nurse Description",
-      "rebirth_active": "Gangster Nurse",
-      "turkish_original": "Gangster_Nurse Description",
-      "korean_original": "Gangster_Nurse Description"
-    },
-    {
-      "id": "IDS_AVATAR_NAME_2111001",
-      "category": "ItemName",
-      "english_original": "Muzie",
-      "rebirth_active": "Muzi",
-      "turkish_original": "test",
-      "korean_original": "뮤지"
-    },
-    {
-      "id": "IDS_AVATAR_NAME_2112003",
-      "category": "ItemName",
-      "english_original": "JULIA",
-      "rebirth_active": "Julia",
-      "turkish_original": "JULIA",
-      "korean_original": "줄리아"
-    },
-    {
-      "id": "IDS_AVATAR_NAME_2112007",
-      "category": "ItemName",
-      "english_original": "SWAT_Nurse",
-      "rebirth_active": "S.W.A.T. Nurse",
-      "turkish_original": "SWAT_Nurse",
-      "korean_original": "SWAT_Nurse"
-    },
-    {
-      "id": "IDS_AVATAR_NAME_2113999",
-      "category": "ItemName",
-      "english_original": "흑형",
-      "rebirth_active": "Black guy",
-      "turkish_original": "흑형",
-      "korean_original": "흑형"
-    },
-    {
-      "id": "IDS_AVATAR_NAME_2114002",
-      "category": "ItemName",
-      "english_original": "ISABEL",
-      "rebirth_active": "Isabel",
-      "turkish_original": "ISABEL",
-      "korean_original": "이자벨"
-    },
-    {
-      "id": "IDS_AVATAR_NAME_2114007",
-      "category": "ItemName",
-      "english_original": "Gangster_Nurse",
-      "rebirth_active": "Gangster Nurse",
-      "turkish_original": "Gangster_Nurse",
-      "korean_original": "Gangster_Nurse"
-    },
-    {
-      "id": "IDS_COSTUME_DESCRIPT_2211001",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T Hair>\nA slicked hairstyle with a natural wave.",
-      "rebirth_active": "<S.W.A.T. Hair>\nA slicked hairstyle with a natural wave.",
-      "turkish_original": "<ÖzelT Saç>\nDoğal düz saç",
-      "korean_original": "<S.W.A.T 헤어>\n올백 헤어로 웨이브로 자연스러움을 살렸다."
-    },
-    {
-      "id": "IDS_COSTUME_DESCRIPT_2211002",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T Hair>\nDefault hairstyle.",
-      "rebirth_active": "<S.W.A.T. Hair>\nDefault hairstyle.",
-      "turkish_original": "<ÖzelT Saç>\nNormal Saç",
-      "korean_original": "<S.W.A.T 헤어>\n기본 헤어"
-    },
-    {
-      "id": "IDS_COSTUME_DESCRIPT_2211003",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T Hair>\nA stylish haircut quite suitable for job interviews.",
-      "rebirth_active": "<S.W.A.T. Hair>\nA stylish haircut quite suitable for job interviews.",
-      "turkish_original": "<ÖzelT Saç>\nİş görüşmeleri için vazgeçilmez, stilli kesim",
-      "korean_original": "<S.W.A.T 헤어>\n단정하면서도 깔끔한 헤어로 면접 또는 맞선 보러 나가기 딱 좋은 스타일."
-    },
-    {
-      "id": "IDS_COSTUME_DESCRIPT_2211004",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T Hair>\nOne would need a lot of confidence to sport this haircut.",
-      "rebirth_active": "<S.W.A.T. Hair>\nOne would need a lot of confidence to sport this haircut.",
-      "turkish_original": "<ÖzelT Saç>\nBu kesim için özgüven gerekli",
-      "korean_original": "<S.W.A.T 헤어>\n함부로 할 수 없는 포스가 느껴지는 헤어로 자신감없이는 할 수 없는 스타일."
-    },
-    {
-      "id": "IDS_COSTUME_DESCRIPT_2211005",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T Hair>\nA clean cut man always makes a good first impression.",
-      "rebirth_active": "<S.W.A.T. Hair>\nA clean cut man always makes a good first impression.",
-      "turkish_original": "<ÖzelT Saç>\nİyi bir etki yaratmak için ideal bir kesim",
-      "korean_original": "<S.W.A.T 헤어>\n깔끔하게 커트해서 젊어보이면서도 시원스러운 스타일을 살렸다."
-    },
-    {
-      "id": "IDS_COSTUME_DESCRIPT_2211006",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T Hair>\nBasic hairstyle for Jin.",
-      "rebirth_active": "<S.W.A.T. Hair>\nBasic hairstyle for Jin.",
-      "turkish_original": "<ÖzelT Saç>\nJin için klasik saç modeli.",
-      "korean_original": "<S.W.A.T 헤어>\n진의 기본 헤어스타일이다."
-    },
-    {
-      "id": "IDS_COSTUME_DESCRIPT_2211007",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T Hair>\nA typical hairstyle with clean feeling to it.",
-      "rebirth_active": "<S.W.A.T. Hair>\nA typical hairstyle with clean feeling to it.",
-      "turkish_original": "<ÖzelT Saç>\nTemiz kesimli klasik saç",
-      "korean_original": "<S.W.A.T 헤어>\n모범적인 느낌의 헤어 스타일."
-    },
-    {
-      "id": "IDS_COSTUME_DESCRIPT_2211008",
-      "category": "ItemDescription",
-      "english_original": "<S.W.A.T Hair>\nA dandy looking hairstyle.",
-      "rebirth_active": "<S.W.A.T. Hair>\nA dandy looking hairstyle.",
-      "turkish_original": "<ÖzelT Saç>\nEğlenceli bir saç modeli.",
-      "korean_original": "<S.W.A.T 헤어>\n간지남을 대표하는 헤어스타일."
+      "id": "GAME_CAPTAIN_Suicide_Ally",
+      "category": "Soundkey",
+      "english_original": "Our Boss has commited suicide!",
+      "rebirth_active": "Our Chefao has commited suicide!",
+      "turkish_original": "Patronumuz kazara öldürüldü.",
+      "korean_original": "아군 대장이 불의의 사고로 죽었습니다"
     }
   ]
 }

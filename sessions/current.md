@@ -1,85 +1,75 @@
 # Session Handoff
 
-## Estado atual (2026-12-01 14:34)
+## Estado atual (2026-12-01 21:12)
 - **Agente:** Claude Code
-- **Alvo ativo:** `targets/district-187/` (District 187 / S2 Rebirth — Motor Nativo LithTech Jupiter EX)
-- **Último commit:** `13d6632` — fix Frida hooks (ws2_32 API + RVAs perigosos desabilitados)
-- **Branch:** `main` (sincronizado com origin — push confirmado)
-- **Testes:** 182 passed / 0 failed
+- **Alvo ativo:** `targets/district-187/` (CPM Strike / District 187 — Motor Nativo LithTech Jupiter EX)
+- **Último commit alvo:** será feito agora (README simplificado + encerramento de sessão)
+- **Branch:** `main`
+- **Testes:** 149 passed / 0 failed
 
 ---
 
-## Estado da Cobertura de Opcodes
+## 🎯 O que foi feito nesta sessão
 
-| Métrica | Valor |
-|---------|-------|
-| Total opcodes no schema | 326 |
-| Cobertos | **326** |
-| Cobertura % | **100%** |
+### 1. Correção de RVA e Frida (sessão anterior)
+- `d187_session_monitor.py`: RVA correto de `StartGameAsClient` identificado via disassembly do handler `SN_HostConnect @ 0x10138EE0` → `CALL @ offset +193` → **RVA `0x27DF0`** (não `0x242D0`).
+- Hook `StartGameAsClient` reabilitado com o RVA correto; `CheckConnectionResult (0x24920)` permanece DESABILITADO até verificação Ghidra.
+- ws2_32 hooks ajustados para Frida 17.x (`Process.findModuleByName().findExportByName()`).
+- Todo `Interceptor.attach()` envolvido em try/catch com emissão de `hook_warn`.
 
-### Como foi alcançado (esta sessão + anterior)
-- Source 4 scanner (`resp_op`/`ack_op = PACKET_X`)
-- `0x220315` SA_TeamSwap na whitelist `known_post_schema`
-- Wiring real em EnterUser: NLaunch (3), NGuild (2), NMessanger (1)
-- `if False:` stubs para 56 SN_/SA_ restantes
+### 2. Idioma do jogo → Inglês
+- Causa: `GameClient.dll` carrega `Game/StringDatabase/Turkey/TheRaw.Strdb00p` por padrão (índice de idioma 3).
+- Fix: `Turkey/TheRaw.Strdb00p` substituído pela cópia inglesa (`StringDatabase/English/TheRaw.Strdb00p`, `314092 B`).
+- Backup `.bak` já existia desde trabalho anterior.
 
----
+### 3. Pivot de servidor
+- Rejeitado: `Jogar_Online.bat` apontando para `179.61.147.154:12000` (servidor oficial S2 Rebirth).
+- Confirmado pelo usuário: o objetivo é o **nosso jogo próprio** (CPM Strike), não jogar no servidor de terceiros.
+- Caminho futuro escolhido: **ZeroTier** (VPN virtual) para amigos conectarem ao servidor local hospedado pelo usuário.
 
-## 🔥 BUG ABERTO — UDP World-Entry
-
-**Sintoma:** Após F5 (start match) o cliente fecha TCP Hermit mas **nunca abre UDP para `TheRawServer.exe:27888`**. Server host mostra `Active UDP Clients: 0` indefinidamente.
-
-**Status do crash:** RESOLVIDO. Não crasha, mas não entra no mundo 3D.
-
-### Hipótese principal (NOVA — commit `ad49890`)
-**Condição de corrida confirmada como causa provável:**
-- `wait_for_raw_server_udp` retornava `True` assim que `HostGame()` bindava a porta
-- Mas `StartWorld()` ainda não havia completado — `pServer->Update()` não estava rodando
-- O UDP handshake LithTech do cliente chegava ao kernel buffer, mas o engine não chamava `Update()` para processá-lo
-- Timeout do handshake no cliente disparava → `CMissionMgr::CheckConnectionResult` retornava `LT_ESCABORT`
-
-**Fix aplicado:** `wait_for_raw_server_udp` agora tem duas fases:
-1. Detecta port bind via OSError (HostGame OK)
-2. Aguarda sentinel `"Entering server tick loop"` em `server_host.log` (StartWorld OK, engine ticking)
-
-### Hipóteses residuais (se a condição de corrida não for a causa raiz)
-1. **LTGUID mismatch** — cliente envia GUID diferente de `{DF560590-D918-4A51-9CB1-38EBBE3879AD}`
-2. **Firewall loopback** — Windows Defender bloqueando UDP 27888 em 127.0.0.1
-3. `CMissionMgr::CheckConnectionResult` retornando erro por outro motivo
-
-### Ferramentas prontas para diagnóstico live
-- `scripts/d187_frida_server_probe.py` — **NOVO** — hooks ws2_32 no `TheRawServer.exe`:
-  - `recvfrom` = se chegar, cliente está enviando UDP
-  - `OnAddClient` = se disparar, LTGUID bateu e engine aceitou
-  - Se NUNCA `recvfrom` = firewall ou cliente não enviou
-  - Se `recvfrom` mas sem `OnAddClient` = LTGUID mismatch
-- `scripts/d187_frida_udp_probe.py` — hooks no `TheRaw.exe`:
-  - `CMissionMgr::StartGameAsClient @ RVA 0x242D0`
-  - `CMissionMgr::CheckConnectionResult @ RVA 0x24920`
-  - `ws2_32:sendto/connect/bind`
+### 4. README simplificado
+- README anterior: 303 linhas, denso em RVAs, opcodes e endereços de assembly.
+- README novo: ~95 linhas, foco em **o que é** / **como jogar** / **primeira instalação** / links para `notes/` e `docs/` para quem quer profundidade.
+- Conteúdo técnico preservado nos commits e em `notes/` (50+ arquivos).
 
 ---
 
-## ✅ Entregas desta sessão
+## 🔥 BUG ABERTO — F5 "aguarde infinito" (UDP World-Entry)
 
-| Commit | O que | Detalhe |
-|--------|-------|---------|
-| `13d6632` | Desabilita RVAs não-verificados | `StartGameAsClient=0x242D0` e `CheckConnectionResult=0x24920` causavam ACCESS_VIOLATION — hook no lugar errado |
-| `b3a4a34` | Fix API Frida 17.x ws2_32 | `Module.getExportByName(mod, name)` removido em Frida 17 → `Process.findModuleByName(mod).findExportByName(name)` |
-| `4a11e68` | Fix `Module.getExportByName` → `findExportByName` | Intermediário — ainda falhava (forma estática de 2 args também removida) |
-| `c904732` | try/catch em todos os Interceptor.attach | `StartGameAsClient` e `CheckConnectionResult` não tinham isolamento de erro — 1 falha abortava todo o script |
-| `ad49890` | Fix condição de corrida UDP + probe Frida server | `wait_for_raw_server_udp` fase 2: sentinel log; `d187_frida_server_probe.py` criado |
+**Sintoma:** Usuário conecta, entra no lobby, cria sala com bots ouro. Ao apertar **F5 (start match)** o cliente mostra "Please wait..." para sempre.
 
-### Estado atual do Frida (`d187_session_monitor.py`)
-- ✅ Sem crash — `ready` confirmado, todos os hooks instalam limpo
-- ✅ Frida 17.x: usa `Process.findModuleByName().findExportByName()` para ws2_32
-- ✅ Cada hook tem try/catch independente com `hook_warn` + rva + err
-- ✅ Error handler Python loga `line`, `col`, `stack` para debug futuro
-- ⚠️ `StartGameAsClient` e `CheckConnectionResult` **DESABILITADOS** — RVAs a re-verificar via Ghidra
-- ⚠️ ws2_32 hooks instalados mas **nunca disparam** — game não conecta sem input do usuário
+**Status do crash:** RESOLVIDO (não crasha). **World entry:** não acontece.
 
-### Por que os hooks não disparam no autorun
-O `d187_autorun.py` lança `TheRaw.exe` mas o jogo fica na splash/login screen aguardando clique. Os args `+gs_ip`/`+gs_port` apenas preenchem campos do formulário Scaleform — não auto-login. O mock server com `D187_AUTORUN=1` só entra em ação após `CQ_EnterUser`, que nunca chega sem UI interaction. O monitor é funcional para **sessões manuais** (usuário joga, monitor grava).
+**Causa provável:** Cliente fecha TCP Hermit mas não abre UDP para `TheRawServer.exe:27888`. Pode ser:
+1. `StartGameAsClient` recebendo endereço errado (agora rastreável via Frida com RVA `0x27DF0`)
+2. Firewall Windows bloqueando UDP 27888 loopback
+3. LTGUID mismatch cliente ↔ servidor
+
+**Diagnóstico pendente:** sessão manual com Frida ligado para capturar `StartGameAsClient_enter` e eventos `ws2_32:sendto/bind/connect`.
+
+---
+
+## Próximas tarefas (ordem)
+
+1. **[TESTE LIVE — MANUAL] Sessão Frida com RVA corrigido**
+   - `python scripts/d187_session_monitor.py --wait --timeout 300`
+   - Lançar `launch_game.bat` manualmente, logar, criar sala, apertar F5
+   - Verificar JSONL: `StartGameAsClient_enter` deve aparecer com `addr = "127.0.0.1:27888"`
+   - Se aparecer mas sem `ws2_bind/connect` → código entre `StartGameAsClient` e UDP está travando
+   - Se não aparecer → RVA ainda errado OU handler `SN_HostConnect` não está sendo chamado
+
+2. **[FIREWALL] Regra UDP 27888 loopback** (admin shell, apenas 1x):
+   ```
+   netsh advfirewall firewall add rule name="D187 UDP 27888" protocol=UDP dir=in localport=27888 action=allow
+   ```
+   Já embutido em `launch_game.bat`, mas requer admin na primeira execução.
+
+3. **[ZEROTIER] Online com amigos**
+   - Depois do F5 resolvido, configurar ZeroTier Network no servidor do usuário
+   - Criar `docs/ONLINE_WITH_FRIENDS.md` com passo a passo
+   - Amigos: instalam ZeroTier, entram na rede, conectam em `<ip-zt-host>:12000`
+
+4. **[RVA] Verificar `CheckConnectionResult`** no Ghidra antes de reabilitar hook
 
 ---
 
@@ -87,46 +77,18 @@ O `d187_autorun.py` lança `TheRaw.exe` mas o jogo fica na splash/login screen a
 
 | Componente | Estado |
 |---|---|
-| `TheRaw.exe` | Executável original LithTech + DXVK v3.1.1 |
-| `TheRawServer.exe` | Build MSVC x86 — OnAddClient hook slot 15, bot cap 15, XP bridge |
-| `scripts/d187-mock-server.py` | TCP 12000 — 24 menus, 326/326 opcodes, ~4350 linhas |
-| `scripts/d187_frida_server_probe.py` | **NOVO** — diagnóstico UDP server-side via Frida |
-| `scripts/d187_frida_udp_probe.py` | Diagnóstico UDP client-side via Frida |
-| `tests/` | **182 passed / 0 failed** — `pytest tests/` em ~53s |
-| `.github/workflows/` | CI lint + unit + integration + nightly E2E |
-
----
-
-## Próximas Tarefas (por prioridade)
-
-1. **[RVA] Encontrar RVAs corretos de StartGameAsClient e CheckConnectionResult**
-   - Abrir `GameClient.dll` no Ghidra, buscar a string `"127.0.0.1"` → encontrar a função que a usa como arg → esse é `StartGameAsClient`
-   - Buscar XREF de `SN_HostConnect (0x420303)` → handler chama `StartGameAsClient` → RVA real
-   - Atualizar `RVA` dict em `d187_session_monitor.py` e re-habilitar os hooks
-
-2. **[TESTE LIVE — MANUAL] Com Frida funcionando, jogar até F5 e observar JSONL**
-   - Rodar `python scripts/d187_session_monitor.py --wait --timeout 300`
-   - Lançar TheRaw.exe manualmente (ou via `launch_game.bat`), logar, criar sala, apertar F5
-   - Se ws2_bind/ws2_connect disparam → UDP está sendo tentado
-   - Se disparam mas sem `StartGameAsClient_enter` → RVA ainda errado
-   - Resultado esperado: `ws2_bind addr=0.0.0.0:XXXX` + `ws2_connect addr=127.0.0.1:27888`
-
-3. **[FIREWALL] Regra preventiva** — adicionar regra UDP 27888 loopback no Windows Defender:
-   ```
-   netsh advfirewall firewall add rule name="D187 UDP 27888" protocol=UDP dir=in localport=27888 action=allow
-   ```
-
-4. **[AUTO-CONNECT] Para zero-click verdadeiro** — opções:
-   a. Frida: chamar a função Scaleform de login diretamente após attach (`CDispatch_Flash_Login_*`)
-   b. Win32: PostMessage para simular Enter/clicks nos campos de login do Scaleform
-   c. Arg LithTech: verificar se existe `+connect ip:port` ou `+autostart` no motor
-
-5. **Primeira captura S2 Rebirth oficial** — servidor `179.61.147.154:13000`
+| `TheRaw.exe` + DXVK v3.1.1 | Funcional, GPU AMD moderna OK |
+| `TheRawServer.exe` | Build MSVC x86, bot cap 15, XP bridge |
+| `scripts/d187-mock-server.py` | TCP 12000, 326/326 opcodes, 24 menus |
+| `scripts/d187_session_monitor.py` | Frida 17.x OK, `StartGameAsClient` reabilitado |
+| `StringDatabase/Turkey/` | Substituído pela versão English |
+| `tests/` | 149 passed, 0 failed (~54s) |
+| CI (`.github/workflows/`) | Lint + unit + integration + nightly E2E |
 
 ---
 
 ## Regra de Ouro ao Iniciar
-
 1. Leia `sessions/task-queue.md` antes de qualquer trabalho.
-2. Verifique `git log --oneline -10` para confirmar ponto de partida.
+2. `git log --oneline -10` para confirmar ponto de partida.
 3. Nunca edite os mesmos arquivos de outro agente ativo em paralelo.
+4. Port 12000 pode ter servidor vivo de outra janela — use `--no-restart-servers` em `d187_autotest.py` e teste mock em `12100`.
