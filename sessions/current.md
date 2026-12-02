@@ -1,6 +1,46 @@
 # Session Handoff
 
-## 🏆 Estado atual (2026-12-02 14:02) — "Please wait" hang RESOLVIDO
+## 🆕 Update 15:17 — BREAKTHROUGH no bug de renderer travado
+
+**Descoberta chave:** Game entra "in_world" internamente (14/14 checks via Frida memory probes
+passam), mas o renderer fica preso numa tela de loading Scaleform/Flash ("YÜKLENIYOR" ou
+"OYUNA BASLA" dependendo do run).
+
+**Primeiro dispatcher achado:** `CDispatch_Flash_LoadComplete::Dispatch()` @ `GameClient.dll+0xD7730`
+
+**Teste via `d187_frida_force_loadcomplete.py`:**
+- Autotest run `20261202-151414`
+- Force fire da função às +21s in-game
+- Screenshots mudaram de 809735B (stuck) → 1251018B (unlocked) ← prova que renderer destravou
+- **Mas voltou pro menu principal (CHRIS character select)**, não entrou no match 3D
+- Significa: LoadComplete é "fechar loading dialog e voltar pra cena anterior", não "entrar no match"
+
+**Candidatos corretos identificados (próxima sessão):**
+- `CDispatch_Flash_LoadingDialog_Close@@` @ string VA `0x104FCC84`
+- `CDispatch_Flash_InGame_GuideMessage_EventComplete@@` @ `0x104FBC1C`
+- `CDispatch_Flash_Dev_RoomScene_ReadyBtnClick@@` @ `0x104F3210`
+- `CDispatch_Flash_InGameExit@@` @ `0x104FBCC8`
+- `CDispatch_Flash_InGame_Result_Open@@` @ `0x104FBC94`
+
+Esses têm `@@` suffix = **nomes MSVC RTTI mangled**. Pra achar o endereço da função
+`Dispatch()` real precisa walk na cadeia: `TypeDescriptor` (em `.data`) → `COL` → `vftable`
+→ slot 0 do vftable. Já mapeei que `TypeDescriptor` de LoadingDialog_Close tá em VA
+`0x104FCC78` com 2 referências em `.rdata` (COLs), uma delas em `0x104D91C0`.
+
+## Status jogabilidade real
+- Login ✅
+- Lobby ✅
+- F5 ✅
+- Server-side spawn ✅
+- UDP streaming ✅
+- Render visual 3D ❌ (travado em loading screen Flash)
+
+Pra o jogo ser 100% jogável visualmente, falta descobrir qual Flash dispatcher transita
+do loading dialog pra scene do match in-game.
+
+---
+
+## 🏆 Estado anterior (2026-12-02 14:02) — "Please wait" hang RESOLVIDO
 
 - **Branch:** `main` | **Último commit:** `4c20647`
 - **Autotest E2E:** `"passed": true` — **14/14 checks PASS** — `in_world=true`, `respawn_triggered=true`, `client_udp_updates_streaming=true`
