@@ -696,9 +696,10 @@ def cmd_e2e(a):
 
     log(run, f"match started — monitoring in-game for {a.ingame_seconds}s...")
     t_match = time.time()
+    autoplay = bool(getattr(a, "autoplay", False))
     next_shot = 3
-    next_wasd = 5
-    next_pos_read = 8
+    next_wasd = 5 if autoplay else 1e18
+    next_pos_read = 8 if autoplay else 1e18
     fired_test = False
     wasd_phase = 0
     pos_trace = []  # list of (elapsed, cam_pos) tuples to detect movement
@@ -993,6 +994,7 @@ def main():
     e2.add_argument("--ui-map-select", action="store_true")
     e2.add_argument("--live-equip", type=int, default=0, help="Equip 7-digit weapon GID via live Inventory UI before match")
     e2.add_argument("--fire-weapon", action="store_true", help="Verify FMOD weapon audio playback in-game via Frida")
+    e2.add_argument("--autoplay", action="store_true", help="Inject WASD/mouse/click + pos reads during in-game monitor")
     mx = sub.add_parser("matrix")
     mx.add_argument("--ingame-seconds", type=int, default=18)
     mx.add_argument("--quick", action="store_true")
