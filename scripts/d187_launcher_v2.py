@@ -35,13 +35,21 @@ CFG_PATH    = os.path.join(PROJECT_DIR, "cpm_server.cfg")
 
 
 def _find_python() -> str:
-    """Return the real python.exe — works even inside a PyInstaller bundle."""
+    """Return a working python.exe — handles PyInstaller bundles and Windows Store Python."""
     if not getattr(sys, 'frozen', False):
         return sys.executable
+    flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
     for name in ('pythonw.exe', 'python.exe', 'python3.exe'):
         p = shutil.which(name)
-        if p and 'WindowsApps' not in p:
-            return p
+        if not p:
+            continue
+        try:
+            r = subprocess.run([p, '--version'], capture_output=True,
+                               creationflags=flags, timeout=4)
+            if r.returncode == 0:
+                return p
+        except Exception:
+            pass
     return ''
 
 
