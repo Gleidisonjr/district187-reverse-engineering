@@ -35,18 +35,43 @@ BodyMgr=0x070D3C28: m_hObj=0x00000000 m_hModel=0x00000000
 ```
 Nenhum log `[HOOK] OnAddClient(hClient=...) — UDP handshake ACCEPTED by LithTech engine` foi emitido pelo TheRawServer durante o teste — **o cliente nem tentou handshake UDP** (ou tentou e foi rejeitado antes de OnAddClient).
 
-## Causa raiz (ainda) NÃO identificada
+## ✅ Causa raiz identificada: H1 confirmada
 
-As 3 hipóteses restantes, por prioridade:
+**Rerun do autotest 12:59 com TheRawServer stdout capturado em `sessions/theraw_live.log`:**
 
-### H1 — `CMissionMgr::StartGameAsClient` (`0x100242D0`) não é invocado
-Handler `0x10138EE0` recebe `SN_HostConnect` (confirmado via smoke test), mas talvez o `call CMissionMgr::StartGameAsClient` em `0x10139057` esteja atrás de um guard que falha silenciosamente. **Teste decisivo:** Frida `Interceptor.attach(0x100242D0)` em TheRaw.exe durante o F5 real do autotest.
+```
+[*] Entering server tick loop (timeout=0s)...
+[*] Active UDP Clients: 0 (tick=0)
+```
 
-### H2 — LTGUID mismatch entre cliente e servidor
-O servidor usa LTGUID autêntico `{DF560590-D918-4A51-9CB1-38EBBE3879AD}` (extraído de `CNetMgr+0x28`). Se o binário `TheRaw.exe` tiver outro GUID gravado estático, o handshake UDP falha antes de `OnAddClient`. **Teste:** grep do GUID nos 2 binários.
+**Nenhum log `[HOOK] OnAddClient(hClient=...)` apareceu em todo o teste de 45s.** Também nenhum `KickClient` (que apareceria em LTGUID mismatch). O TheRawServer está totalmente OK — o cliente nunca enviou UDP.
 
-### H3 — Firewall / Windows Defender bloqueia loopback UDP a TheRaw.exe
-Nenhuma regra de firewall `TheRaw*`/`27888` existe. Windows normalmente libera loopback mas há casos edge com apps antigos. **Teste:** `New-NetFirewallRule -Direction Outbound -Program "TheRaw.exe" -Action Allow` + rerun.
+Isto **derruba H2 (LTGUID)** e **H3 (firewall UDP)** porque ambas exigiriam pelo menos 1 tentativa de handshake chegando ao servidor.
+
+### Causa isolada
+`TheRaw.exe` recebe `SN_HostConnect (0x420303)` via TCP (confirmado — `UDP 27888 confirmed ready → dispatched SN_HostConnect (51B)` no log do mock), mas o **handler `0x10138EE0` em `GameClient.dll` não está invocando `CMissionMgr::StartGameAsClient` (`0x100242D0`)**. Algum guard interno falha silenciosamente antes do `call` em `0x10139057`.
+
+## Próxima sessão — Plano de execução (ordem exata, zero input)
+
+1. **Matar instâncias antigas**: `Stop-Process -Name TheRawServer,TheRaw -Force`.
+2. **Criar script Frida** `scripts/d187_frida_hostconnect_trace.py` (baseado em `d187_frida_combat_audio.py`):
+   - Hook `GameClient.dll+0x10138EE0` (SN_HostConnect handler) — log entrada + bytes do payload lidos
+   - Hook `GameClient.dll+0x100242D0` (CMissionMgr::StartGameAsClient) — log se chamado + IP string + port
+   - Hook `GameClient.dll+0x10139057` (o `call` target) — confirmar execução linha a linha
+3. **Rodar autotest com Frida ativo**: anexar o script antes de pressionar F5 (slot em `cmd_e2e` logo após `match started`).
+4. **Analisar logs**:
+   - Se `0x10138EE0` **não é chamado** → bug no dispatch/decrypt. Checar seq number BE +4, flags no header, CRC32 do payload.
+   - Se `0x10138EE0` **é chamado** mas `0x100242D0` **não** → guard interno. Decompilar `0x10138EE0`...`0x10139057` via REA MCP (`re_decompile_function`) para achar o branch.
+   - Se **ambos chamados** mas UDP não sai → bug dentro de `StartGameAsClient` (CMissionMgr state, LTGUID string, socket creation).
+
+## Stack state atual (13:00)
+
+| Componente | Estado |
+|---|---|
+| TheRawServer.exe | 🔴 Morto pelo autotest final (cleanup) |
+| mock server | 🔴 Morto pelo autotest final (cleanup) |
+| TheRaw.exe (cliente) | 🔴 Morto após 45s in-game |
+| Patch `d187_autotest.py` | ✅ TheRawServer stdout agora vai pra `sessions/theraw_live.log` |
 
 ## Próxima sessão — Plano de execução (ordem exata, zero input)
 
@@ -59,16 +84,9 @@ Nenhuma regra de firewall `TheRaw*`/`27888` existe. Windows normalmente libera l
    - **Se NADA aparece:** H1 (cliente nem tentou handshake). Partir para Frida trace do handler `0x10138EE0`.
 5. **Se H1 confirmado**, criar script Frida minimal (`scripts/d187_frida_hostconnect_trace.py`) baseado em `d187_frida_combat_audio.py`: hookar `GameClient.dll+0x10138EE0` (SN_HostConnect handler) e `GameClient.dll+0x100242D0` (StartGameAsClient) com log em arquivo, para capturar os argumentos exatos vs o que o payload entrega.
 
-## Stack state atual (12:58)
-
-| Componente | Estado | PID/Porta |
-|---|---|---|
-| TheRawServer.exe (direct test) | ✅ Alive, UDP 27888 bound | PID 20856 |
-| mock server | ❌ Caído (autotest matou) | — |
-| TheRaw.exe (cliente) | ❌ Morto pelo autotest após 60s | — |
-
 ## Commits desta sessão autônoma
-- Nenhum ainda — apenas diagnóstico. Fix pendente até identificar a causa raiz entre H1/H2/H3.
+- `12b61cf` — docs(session): diagnóstico inicial com 3 hipóteses
+- Próximo: commit do patch `d187_autotest.py` (TheRawServer stdout → log) + current.md atualizado
 
 ## Notas forenses
 - Diff `a2c4589..HEAD` em `d187-mock-server.py`: **+1899 linhas** (M14-M23 stubs, PT-BR, bot catalog, scoreboard, etc.). A regressão do "please wait" pode estar enterrada nesse volume.

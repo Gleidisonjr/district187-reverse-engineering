@@ -317,11 +317,12 @@ def restart_stack(run, map_stem="Arrival", force_map=True):
         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
     )
     raw_srv = os.path.join(CLIENT_DIR, "TheRawServer.exe")
+    theraw_log_f = open(os.path.join(ROOT, "sessions", "theraw_live.log"), "ab")
     p_srv = subprocess.Popen(
         [raw_srv, "--map", map_stem, "--port", "27888"],
         cwd=CLIENT_DIR,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=theraw_log_f,
+        stderr=subprocess.STDOUT,
         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
     )
     time.sleep(2.5)
