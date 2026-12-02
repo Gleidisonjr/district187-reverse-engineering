@@ -2626,16 +2626,22 @@ class HermitClientSession:
             # straight to UDP — if the dedicated server is still booting we'd see "connection failed".
             try:
                 _new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
-                _desired_bots = 0  # [BOTS DISABLED] was: int(getattr(self, "bot_count", 0))
                 _cur_stem = detect_running_raw_server_stem()
-                if _new_stem.lower() != _cur_stem.lower():
+                try:
+                    import subprocess as _sub2
+                    _srv_alive = "TheRawServer.exe" in _sub2.run(
+                        ["tasklist", "/FI", "IMAGENAME eq TheRawServer.exe", "/NH"],
+                        capture_output=True, timeout=2).stdout.decode("utf-8", errors="ignore")
+                except Exception:
+                    _srv_alive = False
+                if _new_stem.lower() != _cur_stem.lower() or not _srv_alive:
                     import threading as _th
-                    def _prewarm(stem, bots):
-                        print(f"[+] [prewarm] TheRawServer map differs — restarting for '{stem}'", flush=True)
+                    def _prewarm(stem):
+                        print(f"[+] [prewarm] starting TheRawServer for '{stem}'", flush=True)
                         restart_raw_server(stem, bot_count=0)
-                    _th.Thread(target=_prewarm, args=(_new_stem, _desired_bots), daemon=True).start()
+                    _th.Thread(target=_prewarm, args=(_new_stem,), daemon=True).start()
                 else:
-                    print(f"[+] [prewarm] TheRawServer already serving '{_new_stem}' — no restart", flush=True)
+                    print(f"[+] [prewarm] TheRawServer already serving '{_new_stem}' — no restart needed", flush=True)
             except Exception as _e:
                 print(f"[!] prewarm exception (non-fatal): {_e}", flush=True)
 
@@ -2824,10 +2830,7 @@ class HermitClientSession:
             self.match_headshots = 0
             self.match_map = self.active_map
             new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
-            cur_srv_stem = detect_running_raw_server_stem()
-            desired_bots = int(getattr(self, "bot_count", 0))
-            map_changed = (new_stem.lower() != cur_srv_stem.lower())
-            bots_changed = (desired_bots != g_raw_server_bots)
+            desired_bots = 0  # [BOTS DISABLED]
             # Guarantee local player entry is always present in SN_BaseUserList even if room was not explicitly created.
             # Nickname MUST match the authenticated SN_UserInfo nickname to satisfy HUD::CUserInfo::GetMyInfo() (0x1018E180).
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
