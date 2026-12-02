@@ -2869,19 +2869,23 @@ class HermitClientSession:
                 _srv_ip = get_raw_server_bound_ip()
                 if _srv_ip != "127.0.0.1":
                     print(f"[+] Server bound on {_srv_ip}:27888 (WSL2/vEthernet) — using real IP in SN_HostConnect", flush=True)
-                pkts = [
-                    ("SN_HostConnect",   build_host_connect_hermit(self.session_id, ip=_srv_ip, port=27888, key_byte=self.key_byte)),
-                    ("SN_BattleStart",   build_battle_start_hermit(self.session_id, map_name=self.active_map, key_byte=self.key_byte)),
-                    ("SN_BaseRoomInfo",  build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte)),
-                    ("SN_BaseUserList",  build_base_user_list_hermit(self.session_id, _bul_users, key_byte=self.key_byte)),
-                ]
-                # Coalesce into one TCP segment to defeat Nagle-like per-send gaps that let
-                # the client interleave its "close TCP" packet between our sends.
-                combined = b"".join(p for _n, p in pkts)
-                self.sock.sendall(combined)
-                for _name, _p in pkts:
-                    print(f"[+]   -> dispatched {_name} ({len(_p)}B)", flush=True)
-                print(f"[+] SN_HostConnect (0x420303) + SN_BattleStart (0x420310) + SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112, {len(users)} users, local='{nick}' uid=0) — batched {len(combined)}B!", flush=True)
+                # EXPERIMENT 2026-12-02: bug fix candidate — use send_pkt() per-packet so
+                # TCP sequence numbers (Hermit header BE +4) increment monotonically. The
+                # previous batched self.sock.sendall(combined) bypassed send_pkt entirely,
+                # meaning all 4 packets went out with seq=0 while self.send_seq was already
+                # high from login responses. TheRaw.exe is believed to silently drop any
+                # packet whose seq is not strictly > the last one seen (Fase 14 discovery).
+                # Also reorder: BattleStart first so the client scene transitions before
+                # HostConnect arrives — Scene[3] WaitRoom may not register opcode 0x420303.
+                self.send_pkt(build_battle_start_hermit(self.session_id, map_name=self.active_map, key_byte=self.key_byte), pause=0.05)
+                print(f"[+]   -> send_pkt SN_BattleStart (seq={self.send_seq})", flush=True)
+                self.send_pkt(build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte), pause=0.05)
+                print(f"[+]   -> send_pkt SN_BaseRoomInfo (seq={self.send_seq})", flush=True)
+                self.send_pkt(build_base_user_list_hermit(self.session_id, _bul_users, key_byte=self.key_byte), pause=0.20)
+                print(f"[+]   -> send_pkt SN_BaseUserList (seq={self.send_seq})", flush=True)
+                self.send_pkt(build_host_connect_hermit(self.session_id, ip=_srv_ip, port=27888, key_byte=self.key_byte), pause=0.02)
+                print(f"[+]   -> send_pkt SN_HostConnect (seq={self.send_seq}) — after 200ms scene-settle delay", flush=True)
+                print(f"[+] REORDERED + seq-correct: BattleStart → RoomInfo → UserList → [200ms] → HostConnect", flush=True)
             except Exception as _e:
                 import traceback as _tb
                 print(f"[!] F5 battle dispatch EXCEPTION: {type(_e).__name__}: {_e}", flush=True)
