@@ -11,7 +11,6 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.request
 import webbrowser
 
 import customtkinter as ctk
@@ -32,7 +31,6 @@ SERVER_EXE   = os.path.join(CLIENT_DIR,  "TheRawServer.exe")
 MOCK_SCRIPT  = os.path.join(SCRIPT_DIR,  "d187-mock-server.py")
 PORTAL_SCRIPT= os.path.join(SCRIPT_DIR,  "d187_web_portal.py")
 CFG_PATH     = os.path.join(PROJECT_DIR, "cpm_server.cfg")
-PLAYIT_EXE   = os.path.join(PROJECT_DIR, "tools", "playit.exe")
 
 # ── Server config (cpm_server.cfg) ────────────────────────────────────────────
 def _load_server_cfg() -> dict:
@@ -47,8 +45,7 @@ def _load_server_cfg() -> dict:
 _CFG          = _load_server_cfg()
 ONLINE_HOST   = _CFG.get("server_host", "")
 ONLINE_PORT   = str(_CFG.get("server_port", 12000))
-_TUNNEL_TCP   = _CFG.get("tunnel_tcp", "")
-_CONFIGURED   = bool(ONLINE_HOST and ONLINE_HOST != "cpmstrike.duckdns.org")
+_CONFIGURED   = bool(ONLINE_HOST and _CFG.get("tunnel_provider") == "tailscale")
 
 # ── Map catalogue ─────────────────────────────────────────────────────────────
 _MAP_CATALOGUE = [
@@ -301,9 +298,9 @@ class D187LauncherV2(ctk.CTk):
             font=ctk.CTkFont("Segoe UI", 15, "bold"), text_color="#F59E0B",
         ).pack(padx=28, pady=(28, 4), anchor="w")
 
-        subtitle = "Conecta automaticamente ao servidor CPM Strike. Sem configurar nada." \
+        subtitle = "Conecta automaticamente via Tailscale. Seus amigos precisam ter o Tailscale instalado." \
                    if _CONFIGURED else \
-                   "Configure o tunnel uma vez para que seus amigos entrem sem digitar IP."
+                   "Configure o Tailscale uma vez. Seus amigos instalam e entram — sem IP, sem port forward."
         ctk.CTkLabel(
             f, text=subtitle,
             font=ctk.CTkFont("Segoe UI", 10), text_color="#71717A",
@@ -317,7 +314,7 @@ class D187LauncherV2(ctk.CTk):
         row.pack(fill="x", padx=20, pady=16)
 
         ctk.CTkLabel(row, text="SERVIDOR", font=ctk.CTkFont("Segoe UI", 10, "bold"), text_color="#71717A").pack(anchor="w")
-        addr_text = _TUNNEL_TCP or (f"{ONLINE_HOST}:{ONLINE_PORT}" if ONLINE_HOST else "Não configurado — rode setup_playitgg.py")
+        addr_text = f"{ONLINE_HOST}:{ONLINE_PORT}" if ONLINE_HOST else "Não configurado — clique abaixo para configurar"
         self._online_server_lbl = ctk.CTkLabel(
             row, text=addr_text,
             font=ctk.CTkFont("Consolas", 13), text_color="#E5E7EB" if _CONFIGURED else "#EF4444",
@@ -341,13 +338,13 @@ class D187LauncherV2(ctk.CTk):
             ).pack(fill="x", padx=28)
         else:
             ctk.CTkButton(
-                f, text="CONFIGURAR SERVIDOR ONLINE (1x)", height=48,
+                f, text="CONFIGURAR COM TAILSCALE (1x)", height=48,
                 font=ctk.CTkFont("Segoe UI", 14, "bold"),
                 fg_color="#1f2937", hover_color="#374151", text_color="#F59E0B",
                 corner_radius=8, command=self._run_playit_setup,
             ).pack(fill="x", padx=28)
             ctk.CTkLabel(
-                f, text="Roda uma vez só. Depois seus amigos entram sem configurar nada.",
+                f, text="Faz uma vez. Seus amigos instalam o Tailscale e entram sem digitar nada.",
                 font=ctk.CTkFont("Segoe UI", 10), text_color="#71717A",
             ).pack(padx=28, pady=(8, 0), anchor="w")
 
@@ -577,11 +574,7 @@ class D187LauncherV2(ctk.CTk):
         PlayitSetupWizard(self)
 
     def _ensure_playit_agent(self):
-        if os.path.exists(PLAYIT_EXE) and not _exe_running("playit.exe"):
-            flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-            p = subprocess.Popen([PLAYIT_EXE], cwd=PROJECT_DIR, creationflags=flags)
-            self._children.append(p)
-            time.sleep(2)
+        pass  # Tailscale runs as a system service — nothing to start
 
     def _ping_online_server(self):
         try:
@@ -634,56 +627,61 @@ class D187LauncherV2(ctk.CTk):
         self.destroy()
 
 
-class PlayitSetupWizard(ctk.CTkToplevel):
-    """In-process playit.gg setup — no terminal, no extra windows."""
+def _get_tailscale_ip() -> str:
+    """Returns the Tailscale IPv4 (100.x.x.x) or empty string if not running."""
+    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    for cmd in (["tailscale", "ip", "-4"], ["tailscale.exe", "ip", "-4"]):
+        try:
+            out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL,
+                                          creationflags=flags, timeout=4)
+            ip = out.decode().strip().splitlines()[0].strip()
+            if re.match(r"^100\.\d+\.\d+\.\d+$", ip):
+                return ip
+        except Exception:
+            pass
+    # Fallback: scan network interfaces for 100.x.x.x
+    try:
+        import ipaddress
+        out = subprocess.check_output(["ipconfig"], creationflags=flags,
+                                      stderr=subprocess.DEVNULL, timeout=4)
+        for m in re.finditer(r"100\.\d+\.\d+\.\d+", out.decode(errors="replace")):
+            addr = m.group(0)
+            if ipaddress.ip_address(addr) in ipaddress.ip_network("100.64.0.0/10"):
+                return addr
+    except Exception:
+        pass
+    return ""
 
-    AGENT_URL = (
-        "https://github.com/playit-cloud/playit-agent/releases/download/"
-        "v2.1.0/playit-windows-x86_64.exe"
-    )
+
+class TailscaleSetupWizard(ctk.CTkToplevel):
+    """In-process Tailscale setup — detects IP automatically, no terminal."""
+
+    DOWNLOAD_URL = "https://tailscale.com/download/windows"
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.title("CPM Strike — Configurar Online (1x)")
-        self.geometry("560x420")
+        self.title("CPM Strike — Configurar Online com Tailscale")
+        self.geometry("560x340")
         self.resizable(False, False)
         self.grab_set()
 
-        self._proc = None
-        self._claim_url = None
-
-        ctk.CTkLabel(self, text="CONFIGURAR SERVIDOR ONLINE",
-                     font=ctk.CTkFont("Segoe UI", 14, "bold"),
+        ctk.CTkLabel(self, text="CONFIGURAR MULTIPLAYER COM TAILSCALE",
+                     font=ctk.CTkFont("Segoe UI", 13, "bold"),
                      text_color="#F59E0B").pack(padx=28, pady=(24, 4), anchor="w")
 
-        self._log = ctk.CTkTextbox(self, height=140, font=ctk.CTkFont("Consolas", 10),
+        self._log = ctk.CTkTextbox(self, height=160, font=ctk.CTkFont("Consolas", 10),
                                    fg_color="#0f1117", text_color="#D4D4D8", state="disabled")
         self._log.pack(fill="x", padx=28, pady=(8, 12))
 
-        # Tunnel input fields (shown at step 3)
-        self._fields_frame = ctk.CTkFrame(self, fg_color="transparent")
-        ctk.CTkLabel(self._fields_frame, text="Endereço TCP (ex: xyz.at.ply.gg:12345)",
-                     font=ctk.CTkFont("Segoe UI", 10), text_color="#A1A1AA").pack(anchor="w")
-        self._tcp_entry = ctk.CTkEntry(self._fields_frame, width=500,
-                                       placeholder_text="xyz.at.ply.gg:12345",
-                                       font=ctk.CTkFont("Consolas", 11))
-        self._tcp_entry.pack(pady=(2, 10))
-        ctk.CTkLabel(self._fields_frame, text="Endereço UDP (ex: xyz.at.ply.gg:54321)",
-                     font=ctk.CTkFont("Segoe UI", 10), text_color="#A1A1AA").pack(anchor="w")
-        self._udp_entry = ctk.CTkEntry(self._fields_frame, width=500,
-                                       placeholder_text="xyz.at.ply.gg:54321",
-                                       font=ctk.CTkFont("Consolas", 11))
-        self._udp_entry.pack(pady=(2, 0))
-
-        self._btn = ctk.CTkButton(self, text="Iniciando...", height=40,
+        self._btn = ctk.CTkButton(self, text="Aguarde...", height=42,
                                   font=ctk.CTkFont("Segoe UI", 13, "bold"),
                                   fg_color="#F59E0B", hover_color="#D97706",
                                   text_color="#000000", state="disabled",
                                   command=self._on_btn)
-        self._btn.pack(fill="x", padx=28, pady=(12, 20))
+        self._btn.pack(fill="x", padx=28, pady=(0, 20))
 
         self._step = 0
-        threading.Thread(target=self._run_step1_download, daemon=True).start()
+        threading.Thread(target=self._check_tailscale, daemon=True).start()
 
     def _log_write(self, text: str):
         def _do():
@@ -697,109 +695,24 @@ class PlayitSetupWizard(ctk.CTkToplevel):
         self.after(0, lambda: self._btn.configure(text=label,
                    state="normal" if enabled else "disabled"))
 
-    # ── Step 1: Download agent ────────────────────────────────────────────────
-
-    def _run_step1_download(self):
-        self._log_write("→ Verificando agente playit.gg...")
-        os.makedirs(os.path.join(PROJECT_DIR, "tools"), exist_ok=True)
-        if os.path.exists(PLAYIT_EXE):
-            self._log_write("✓ Agente já baixado.")
+    def _check_tailscale(self):
+        self._log_write("→ Detectando Tailscale...")
+        ip = _get_tailscale_ip()
+        if ip:
+            self._log_write(f"✓ Tailscale ativo! Seu IP: {ip}")
+            self._log_write("→ Salvando configuração...")
+            self._save_config(ip)
         else:
-            self._log_write("↓ Baixando playit-agent v2.1.0 (~8 MB)...")
-            try:
-                def _prog(count, block, total):
-                    pct = min(100, int(count * block * 100 / max(total, 1)))
-                    self.after(0, lambda p=pct: self._btn.configure(text=f"Baixando... {p}%"))
-                urllib.request.urlretrieve(self.AGENT_URL, PLAYIT_EXE, _prog)
-                self._log_write("✓ Download concluído.")
-            except Exception as e:
-                self._log_write(f"✗ Erro no download: {e}")
-                self._set_btn("Fechar")
-                self._step = 99
-                return
+            self._log_write("✗ Tailscale não encontrado ou não está conectado.")
+            self._log_write("→ Abrindo página de download...")
+            webbrowser.open(self.DOWNLOAD_URL)
+            self._log_write("")
+            self._log_write("1. Instale o Tailscale e faça login com Google")
+            self._log_write("2. Volte aqui e clique em 'Já instalei — Detectar IP'")
+            self._step = 1
+            self._set_btn("Já instalei — Detectar IP")
 
-        self._run_step2_claim()
-
-    # ── Step 2: Run agent → capture claim URL ────────────────────────────────
-
-    def _run_step2_claim(self):
-        self._log_write("→ Iniciando agente para vincular à sua conta...")
-        found = threading.Event()
-
-        def reader():
-            try:
-                flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-                self._proc = subprocess.Popen(
-                    [PLAYIT_EXE], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                    cwd=PROJECT_DIR, creationflags=flags,
-                )
-                for line in iter(self._proc.stdout.readline, b""):
-                    text = line.decode("utf-8", errors="replace").strip()
-                    if text:
-                        self._log_write(f"  {text}")
-                    m = re.search(r"https://playit\.gg/claim/\S+", text)
-                    if m:
-                        self._claim_url = m.group(0)
-                        found.set()
-                        break
-            except Exception as e:
-                self._log_write(f"✗ {e}")
-                found.set()
-
-        threading.Thread(target=reader, daemon=True).start()
-
-        if found.wait(timeout=30):
-            if self._proc:
-                try:
-                    self._proc.terminate()
-                except Exception:
-                    pass
-            if self._claim_url:
-                self._log_write(f"✓ URL de claim: {self._claim_url}")
-                self._log_write("→ Abrindo no browser. Faça login com Google e clique Claim.")
-                webbrowser.open(self._claim_url)
-                self._step = 2
-                self._set_btn("Concluí o login no browser — Continuar")
-            else:
-                self._log_write("→ Agente já configurado (sem URL de claim). Continuando...")
-                self._step = 2
-                self._set_btn("Continuar")
-        else:
-            if self._proc:
-                try:
-                    self._proc.terminate()
-                except Exception:
-                    pass
-            self._log_write("→ Agente já configurado. Continuando...")
-            self._step = 2
-            self._set_btn("Continuar")
-
-    # ── Step 3: Guide tunnel creation ────────────────────────────────────────
-
-    def _show_step3(self):
-        self._log_write("─────────────────────────────────")
-        self._log_write("Crie 2 túneis em playit.gg/account/tunnels:")
-        self._log_write("  Túnel 1 → Protocolo: TCP  | Porta local: 12000")
-        self._log_write("  Túnel 2 → Protocolo: UDP  | Porta local: 27888")
-        self._log_write("Copie os endereços e cole abaixo.")
-        webbrowser.open("https://playit.gg/account/tunnels")
-        self._fields_frame.pack(fill="x", padx=28, pady=(0, 4))
-        self._step = 3
-        self._set_btn("Salvar e Fechar")
-
-    # ── Step 4: Save config ───────────────────────────────────────────────────
-
-    def _save_and_close(self):
-        tcp = self._tcp_entry.get().strip()
-        udp = self._udp_entry.get().strip()
-        pat = r"^[\w.\-]+:\d+$"
-        if not re.match(pat, tcp) or not re.match(pat, udp):
-            self._log_write("✗ Formato inválido. Use host:porta (ex: xyz.at.ply.gg:12345)")
-            return
-
-        host, port = tcp.rsplit(":", 1)
-        udp_host, udp_port = udp.rsplit(":", 1)
-
+    def _save_config(self, ip: str):
         cfg: dict = {}
         if os.path.exists(CFG_PATH):
             try:
@@ -807,30 +720,36 @@ class PlayitSetupWizard(ctk.CTkToplevel):
                     cfg = json.load(f)
             except Exception:
                 pass
-
         cfg.update({
-            "server_host": host, "server_port": int(port),
-            "udp_host": udp_host, "udp_port": int(udp_port),
-            "tunnel_tcp": tcp, "tunnel_udp": udp,
-            "tunnel_provider": "playit.gg",
+            "server_host": ip,
+            "server_port": 12000,
+            "udp_host": ip,
+            "udp_port": 27888,
+            "tunnel_provider": "tailscale",
         })
         with open(CFG_PATH, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2)
 
-        self._log_write(f"✓ Salvo! TCP → {tcp}  UDP → {udp}")
+        self._log_write(f"✓ Salvo! Seu IP Tailscale: {ip}")
+        self._log_write("")
+        self._log_write("Envie esse IP para seus amigos:")
+        self._log_write(f"  → {ip}")
+        self._log_write("Eles instalam o Tailscale, fazem login e entram.")
+        self._log_write("")
         self._log_write("Reinicie o launcher para ativar o modo online.")
-        self._set_btn("Fechar")
         self._step = 99
-
-    # ── Button dispatcher ─────────────────────────────────────────────────────
+        self._set_btn("Fechar")
 
     def _on_btn(self):
-        if self._step == 2:
-            self._show_step3()
-        elif self._step == 3:
-            self._save_and_close()
+        if self._step == 1:
+            self._set_btn("Detectando...", enabled=False)
+            threading.Thread(target=self._check_tailscale, daemon=True).start()
         elif self._step == 99:
             self.destroy()
+
+
+# Keep alias so _run_playit_setup still works
+PlayitSetupWizard = TailscaleSetupWizard
 
 
 def main():
