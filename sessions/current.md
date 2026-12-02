@@ -1,94 +1,108 @@
 # Session Handoff
 
-## Estado atual (2026-12-01 21:12)
+## Estado atual (2026-12-01 22:37)
 - **Agente:** Claude Code
-- **Alvo ativo:** `targets/district-187/` (CPM Strike / District 187 — Motor Nativo LithTech Jupiter EX)
-- **Último commit alvo:** será feito agora (README simplificado + encerramento de sessão)
+- **Alvo ativo:** `targets/district-187/` (CPM Strike — Motor Nativo LithTech Jupiter EX)
+- **Último commit:** `df4eb37` — fix SN_HostConnect sempre usa 127.0.0.1 para jogo local
 - **Branch:** `main`
-- **Testes:** 149 passed / 0 failed
 
 ---
 
-## 🎯 O que foi feito nesta sessão
+## 🎯 O que foi feito hoje
 
-### 1. Correção de RVA e Frida (sessão anterior)
-- `d187_session_monitor.py`: RVA correto de `StartGameAsClient` identificado via disassembly do handler `SN_HostConnect @ 0x10138EE0` → `CALL @ offset +193` → **RVA `0x27DF0`** (não `0x242D0`).
-- Hook `StartGameAsClient` reabilitado com o RVA correto; `CheckConnectionResult (0x24920)` permanece DESABILITADO até verificação Ghidra.
-- ws2_32 hooks ajustados para Frida 17.x (`Process.findModuleByName().findExportByName()`).
-- Todo `Interceptor.attach()` envolvido em try/catch com emissão de `hook_warn`.
+### Bugs resolvidos (commits desta sessão)
 
-### 2. Idioma do jogo → Inglês
-- Causa: `GameClient.dll` carrega `Game/StringDatabase/Turkey/TheRaw.Strdb00p` por padrão (índice de idioma 3).
-- Fix: `Turkey/TheRaw.Strdb00p` substituído pela cópia inglesa (`StringDatabase/English/TheRaw.Strdb00p`, `314092 B`).
-- Backup `.bak` já existia desde trabalho anterior.
+| Commit | Fix |
+|---|---|
+| `ae479d6` | `+gs_ip 127.0.0.1` quando host — jogo conectava via Tailscale em si mesmo |
+| `ba9dad5` | Bots desativados (comentados com marcação `# [BOTS DISABLED]`) |
+| `456ff98` | Prewarm verifica `tasklist` — stale log dava falso "Arrival running" |
+| `80e8b39` | `wait_for_raw_server_udp` não bloqueia 8s quando `server_host.log` inexiste |
+| `df4eb37` | `get_raw_server_bound_ip()` sempre retorna `127.0.0.1` — stale log tinha `172.24.16.1` (WSL2) |
 
-### 3. Pivot de servidor
-- Rejeitado: `Jogar_Online.bat` apontando para `179.61.147.154:12000` (servidor oficial S2 Rebirth).
-- Confirmado pelo usuário: o objetivo é o **nosso jogo próprio** (CPM Strike), não jogar no servidor de terceiros.
-- Caminho futuro escolhido: **ZeroTier** (VPN virtual) para amigos conectarem ao servidor local hospedado pelo usuário.
+### Causa raiz do "please wait" (diagnosticada via log ao vivo)
+```
+[+] Server bound on 172.24.16.1:27888 (WSL2/vEthernet) — using real IP in SN_HostConnect
+```
+`get_raw_server_bound_ip()` lia `sessions/server_host.log` antigo com IP da interface WSL2.
+O jogo recebia `SN_HostConnect` com `172.24.16.1:27888` — a conexão UDP nunca chegava.
 
-### 4. README simplificado
-- README anterior: 303 linhas, denso em RVAs, opcodes e endereços de assembly.
-- README novo: ~95 linhas, foco em **o que é** / **como jogar** / **primeira instalação** / links para `notes/` e `docs/` para quem quer profundidade.
-- Conteúdo técnico preservado nos commits e em `notes/` (50+ arquivos).
+**Fix aplicado:** a função agora retorna sempre `127.0.0.1` quando não há `--online-ip` (Tailscale).
 
----
-
-## 🔥 BUG ABERTO — F5 "aguarde infinito" (UDP World-Entry)
-
-**Sintoma:** Usuário conecta, entra no lobby, cria sala com bots ouro. Ao apertar **F5 (start match)** o cliente mostra "Please wait..." para sempre.
-
-**Status do crash:** RESOLVIDO (não crasha). **World entry:** não acontece.
-
-**Causa provável:** Cliente fecha TCP Hermit mas não abre UDP para `TheRawServer.exe:27888`. Pode ser:
-1. `StartGameAsClient` recebendo endereço errado (agora rastreável via Frida com RVA `0x27DF0`)
-2. Firewall Windows bloqueando UDP 27888 loopback
-3. LTGUID mismatch cliente ↔ servidor
-
-**Diagnóstico pendente:** sessão manual com Frida ligado para capturar `StartGameAsClient_enter` e eventos `ws2_32:sendto/bind/connect`.
+### Status de confirmação
+- ✅ Login → Lobby → Create Room → Prewarm → TheRawServer start → UDP 27888 bind: **CONFIRMADO no log**
+- ❓ F5 → `SN_HostConnect 127.0.0.1` → UDP world entry: **fix aplicado mas NÃO testado ainda** (usuário encerrou a sessão antes)
 
 ---
 
-## Próximas tarefas (ordem)
+## 🔥 TAREFA PARA A PRÓXIMA SESSÃO — Automação Sem Interação
 
-1. **[TESTE LIVE — MANUAL] Sessão Frida com RVA corrigido**
-   - `python scripts/d187_session_monitor.py --wait --timeout 300`
-   - Lançar `launch_game.bat` manualmente, logar, criar sala, apertar F5
-   - Verificar JSONL: `StartGameAsClient_enter` deve aparecer com `addr = "127.0.0.1:27888"`
-   - Se aparecer mas sem `ws2_bind/connect` → código entre `StartGameAsClient` e UDP está travando
-   - Se não aparecer → RVA ainda errado OU handler `SN_HostConnect` não está sendo chamado
+**O usuário pediu explicitamente:** ao retomar, analisar o histórico de commits e resolver automaticamente sem pedir input. O jogo foi automatizado antes (`d187_autotest.py` com 13/13 PASS na Fase 16/17). Reproduzir isso.
 
-2. **[FIREWALL] Regra UDP 27888 loopback** (admin shell, apenas 1x):
-   ```
-   netsh advfirewall firewall add rule name="D187 UDP 27888" protocol=UDP dir=in localport=27888 action=allow
-   ```
-   Já embutido em `launch_game.bat`, mas requer admin na primeira execução.
+### Plano de execução autônoma (ordem exata)
 
-3. **[ZEROTIER] Online com amigos**
-   - Depois do F5 resolvido, configurar ZeroTier Network no servidor do usuário
-   - Criar `docs/ONLINE_WITH_FRIENDS.md` com passo a passo
-   - Amigos: instalam ZeroTier, entram na rede, conectam em `<ip-zt-host>:12000`
+**Passo 1 — Verificar o último estado funcional**
+```bash
+git log --oneline | head -40
+# Identificar commit onde d187_autotest.py passava (Fase 16/17 — ~a2c4589)
+git show a2c4589 --stat
+```
 
-4. **[RVA] Verificar `CheckConnectionResult`** no Ghidra antes de reabilitar hook
+**Passo 2 — Rodar autotest existente**
+```bash
+# Matar servidores antigos primeiro
+taskkill /F /IM python3.13.exe /FI "WINDOWTITLE eq d187*"
+taskkill /F /IM TheRaw.exe
+taskkill /F /IM TheRawServer.exe
+
+# Subir servidor com log
+python -u scripts/d187-mock-server.py > sessions/mock_live.log 2>&1 &
+
+# Rodar autotest
+python scripts/d187_autotest.py
+```
+
+O autotest (`d187_autotest.py`) abre `TheRaw.exe`, faz login, entra no lobby, cria sala, pressiona F5 e verifica entry UDP — tudo automatizado sem mouse/teclado do usuário.
+
+**Passo 3 — Se autotest falhar, diagnosticar pelo log**
+Verificar em `sessions/mock_live.log`:
+- `SN_HostConnect` enviado com `127.0.0.1` ← agora corrigido
+- `TheRawServer.exe reiniciado com --map X (PID Y)` ← prewarm ok
+- `UDP 27888 confirmed ready` ← servidor pronto
+
+**Passo 4 — Se UDP não conectar (ainda stuck)**
+Verificar se TheRaw.exe está realmente tentando UDP 27888:
+```powershell
+netstat -ano | Select-String "27888"
+# Deve aparecer UDP SYN do PID do TheRaw.exe
+```
+
+Se não aparecer: o cliente nem tenta UDP → `CMissionMgr::StartGameAsClient` não foi chamado.
+Checar se `SN_HostConnect` chegou ao cliente (via `d187_proxy_sniffer.py`).
+
+**Passo 5 — Regra de firewall (se UDP bloqueado)**
+```
+netsh advfirewall firewall add rule name="CPMStrike UDP 27888" protocol=UDP dir=in localport=27888 action=allow
+```
 
 ---
 
-## Estado da Stack Local
+## Estado da Stack
 
 | Componente | Estado |
 |---|---|
-| `TheRaw.exe` + DXVK v3.1.1 | Funcional, GPU AMD moderna OK |
-| `TheRawServer.exe` | Build MSVC x86, bot cap 15, XP bridge |
-| `scripts/d187-mock-server.py` | TCP 12000, 326/326 opcodes, 24 menus |
-| `scripts/d187_session_monitor.py` | Frida 17.x OK, `StartGameAsClient` reabilitado |
-| `StringDatabase/Turkey/` | Substituído pela versão English |
-| `tests/` | 149 passed, 0 failed (~54s) |
-| CI (`.github/workflows/`) | Lint + unit + integration + nightly E2E |
+| `TheRaw.exe` + DXVK v3.1.1 | ✅ Funcional |
+| `TheRawServer.exe` (MSVC x86) | ✅ Inicia, UDP 27888 bind confirmado |
+| `scripts/d187-mock-server.py` | ✅ Login→Lobby→Room funciona, F5 fix pendente teste |
+| `scripts/d187_autotest.py` | ❓ Precisa rodar — era 13/13 PASS na Fase 16 |
+| Bots | 🔇 Comentados com `# [BOTS DISABLED]` — retornar depois |
+| Tailscale online | ✅ Config salva em `cpm_server.cfg` |
+| `CPMStrikeLauncher.exe` | ✅ Raiz do projeto, v1.8.0 |
 
 ---
 
 ## Regra de Ouro ao Iniciar
-1. Leia `sessions/task-queue.md` antes de qualquer trabalho.
-2. `git log --oneline -10` para confirmar ponto de partida.
-3. Nunca edite os mesmos arquivos de outro agente ativo em paralelo.
-4. Port 12000 pode ter servidor vivo de outra janela — use `--no-restart-servers` em `d187_autotest.py` e teste mock em `12100`.
+1. **NÃO perguntar para o usuário** — rodar `d187_autotest.py` e diagnosticar pelo log.
+2. `git log --oneline -15` para confirmar ponto de partida.
+3. Matar todos os processos antigos antes de subir servidores.
+4. O fix do `SN_HostConnect` (`df4eb37`) ainda não foi testado em jogo — esse é o primeiro passo.
