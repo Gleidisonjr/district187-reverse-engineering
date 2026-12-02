@@ -313,22 +313,25 @@ def wait_for_raw_server_udp(port: int = 27888, timeout: float = 15.0) -> bool:
         return False
 
     # Phase 2: wait for 'Entering server tick loop' sentinel in server_host.log.
-    # This line is emitted by d187_server_host.cpp immediately after StartWorld()
-    # and SetMissionState() complete — the engine is now ticking and will process
-    # the LithTech UDP handshake in the very next Update() call.
+    # Skip entirely if log file does not exist — avoids blocking the full timeout
+    # for TCP-idle while the client is waiting for SN_HostConnect in the lobby.
     tick_sentinel = "Entering server tick loop"
+    if not os.path.exists(SERVER_HOST_LOG_PATH):
+        # No log file → assume port-bound means server is ready.
+        # Add a small fixed sleep so StartWorld() can finish before the client
+        # sends its UDP handshake (empirically ~1s on this hardware).
+        time.sleep(1.0)
+        return port_bound
+
     while time.time() < deadline:
         try:
-            if os.path.exists(SERVER_HOST_LOG_PATH):
-                with open(SERVER_HOST_LOG_PATH, "r", errors="replace") as _lf:
-                    if tick_sentinel in _lf.read():
-                        return True
+            with open(SERVER_HOST_LOG_PATH, "r", errors="replace") as _lf:
+                if tick_sentinel in _lf.read():
+                    return True
         except OSError:
             pass
         time.sleep(0.2)
 
-    # Timed out before sentinel appeared — server port is bound but world loading
-    # is unusually slow. Send SN_HostConnect anyway; worst case the handshake fails.
     print("[!] wait_for_raw_server_udp: 'Entering server tick loop' not seen in log "
           f"within {timeout:.0f}s — sending SN_HostConnect anyway (may race)", flush=True)
     return port_bound
