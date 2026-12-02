@@ -96,6 +96,8 @@ def main():
     ap.add_argument("--proc", default="TheRaw.exe")
     ap.add_argument("--force", default=None, help="Dispatcher name to call after 5s (e.g. LoadingDialog_Close)")
     ap.add_argument("--seconds", type=int, default=30, help="Keep probe alive this long")
+    ap.add_argument("--loop", type=int, default=1, help="Repeat the force call N times")
+    ap.add_argument("--interval", type=float, default=2.0, help="Seconds between loop iterations")
     a = ap.parse_args()
 
     try:
@@ -115,10 +117,16 @@ def main():
     script.load()
 
     if a.force:
-        time.sleep(5.0)
-        print(f"[+] forcing {a.force}::Dispatch()...", flush=True)
-        r = script.exports_sync.force(a.force)
-        print(f"[+] result: {r}", flush=True)
+        time.sleep(3.0)
+        for i in range(a.loop):
+            print(f"[+] force #{i+1}/{a.loop} {a.force}::Dispatch()...", flush=True)
+            try:
+                r = script.exports_sync.force(a.force)
+                print(f"[+] result: {r}", flush=True)
+            except Exception as e:
+                print(f"[+] rpc error: {e}", flush=True)
+            if i + 1 < a.loop:
+                time.sleep(a.interval)
 
     t0 = time.time()
     try:

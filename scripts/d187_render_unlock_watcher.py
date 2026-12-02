@@ -73,12 +73,18 @@ def main():
                 print("[watcher] F5 detected — forcing Flash LoadingDialog_Close via Frida...", flush=True)
                 time.sleep(2.0)  # let renderer settle
                 try:
+                    # Loop the force 10x at 3s intervals to defeat Flash scene-load race:
+                    # if LoadingDialog_Close is called before the loading SWF has finished
+                    # initializing, the call has no effect. Retrying every 3s for 30s
+                    # covers the full carga do Flash sem risco (chamada é idempotente).
                     subprocess.run(
                         [sys.executable, FRIDA_SCRIPT,
                          "--proc", "TheRaw.exe",
                          "--force", "LoadingDialog_Close",
-                         "--seconds", "3"],
-                        cwd=ROOT, timeout=20,
+                         "--loop", "10",
+                         "--interval", "3",
+                         "--seconds", "35"],
+                        cwd=ROOT, timeout=60,
                     )
                     print("[watcher] Frida force dispatched — renderer unlocked.", flush=True)
                 except Exception as e:
