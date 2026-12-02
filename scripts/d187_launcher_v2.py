@@ -257,14 +257,18 @@ class Launcher(ctk.CTk):
     def _start_hermit(self, online_ip: str = ''):
         if _tcp_up():
             return
-        py = _find_python()
-        if not py:
-            self._set_feedback('Python não encontrado para subir o servidor.', '#EF4444')
-            return
-        args = [py, '-u', MOCK_SCRIPT]
+        args = ['python', '-u', MOCK_SCRIPT]
         if online_ip:
             args += ['--online-ip', online_ip]
-        self._spawn_no_window(args)
+        flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+        if getattr(sys, 'frozen', False):
+            # Windows Store Python needs shell=True for UWP alias resolution
+            cmd = subprocess.list2cmdline(args)
+            p = subprocess.Popen(cmd, cwd=PROJECT_DIR,
+                                 creationflags=flags, shell=True)
+        else:
+            p = subprocess.Popen(args, cwd=PROJECT_DIR, creationflags=flags)
+        self._children.append(p)
         for _ in range(80):
             if _tcp_up():
                 return
