@@ -239,11 +239,14 @@ class Launcher(ctk.CTk):
             env = os.environ.copy()
             env['__COMPAT_LAYER'] = 'RunAsInvoker'
 
+            # Host connects to local server directly; friends use Tailscale IP
+            game_ip = '127.0.0.1' if is_host else ip
+
             self._set_feedback('Lançando jogo...', '#10B981')
             subprocess.Popen(
                 [THE_RAW_EXE, '-arch', 'game', '-archcfg', 'Default.archcfg',
                  '-windowtitle', 'CPM Strike',
-                 '+gs_ip', ip, '+gs_port', port,
+                 '+gs_ip', game_ip, '+gs_port', port,
                  '+windowed', windowed,
                  '+ScreenWidth', w, '+ScreenHeight', h],
                 cwd=CLIENT_DIR, env=env,
