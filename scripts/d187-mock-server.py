@@ -262,20 +262,11 @@ def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
 def get_raw_server_bound_ip() -> str:
     """Return the IP to use in SN_HostConnect for the UDP dedicated server.
 
-    Priority: --online-ip arg (Tailscale) > server_host.log bound IP > 127.0.0.1
+    Priority: --online-ip arg (Tailscale) > 127.0.0.1 (local play)
+    Log-based detection removed — stale WSL2/vEthernet entries caused wrong IP.
     """
     if G_ONLINE_IP:
         return G_ONLINE_IP
-    import re as _re
-    try:
-        if os.path.exists(SERVER_HOST_LOG_PATH):
-            with open(SERVER_HOST_LOG_PATH, "r", errors="replace") as _lf:
-                for _line in _lf:
-                    _m = _re.search(r"\[\+\] Bound UDP endpoint: ([\d.]+):(\d+)", _line)
-                    if _m:
-                        return _m.group(1)
-    except Exception:
-        pass
     return "127.0.0.1"
 
 
