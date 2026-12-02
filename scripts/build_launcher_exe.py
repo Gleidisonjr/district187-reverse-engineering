@@ -4,7 +4,7 @@ Build d187_launcher_v2.py into a standalone Windows .exe via PyInstaller.
 Run from the project root:
     python scripts/build_launcher_exe.py
 
-Output: dist/D187Launcher.exe  (single-file, no console window)
+Output: dist/CPMStrikeLauncher.exe  (single-file, no console window)
 """
 import os
 import subprocess
@@ -24,7 +24,7 @@ def main():
         sys.executable, "-m", "PyInstaller",
         "--onefile",
         "--windowed",
-        "--name", "D187Launcher",
+        "--name", "CPMStrikeLauncher",
         "--distpath", DIST,
         "--workpath", WORK,
         "--specpath", WORK,
@@ -46,14 +46,14 @@ def main():
 
     args.append(SRC)
 
-    print(f"[*] Building {SRC} -> {DIST}/D187Launcher.exe")
+    print(f"[*] Building {SRC} -> {DIST}/CPMStrikeLauncher.exe")
     result = subprocess.run(args, cwd=PROJECT_DIR)
     if result.returncode == 0:
-        exe = os.path.join(DIST, "D187Launcher.exe")
+        exe = os.path.join(DIST, "CPMStrikeLauncher.exe")
         size_mb = os.path.getsize(exe) / 1024 / 1024
         print(f"\n[+] Build successful!")
         print(f"    {exe}  ({size_mb:.1f} MB)")
-        print("\nDistribute D187Launcher.exe alongside the client-rebirth folder.")
+        print("\nDistribute CPMStrikeLauncher.exe alongside the client-rebirth folder.")
         print("The launcher auto-detects the client path relative to its own location.")
     else:
         print(f"\n[!] Build failed (exit {result.returncode})")

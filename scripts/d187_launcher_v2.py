@@ -5,11 +5,13 @@ CustomTkinter GUI, packagable as standalone .exe via PyInstaller.
 """
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
 import threading
 import time
+import urllib.request
 import webbrowser
 
 import customtkinter as ctk
@@ -572,12 +574,7 @@ class D187LauncherV2(ctk.CTk):
         threading.Thread(target=worker, daemon=True).start()
 
     def _run_playit_setup(self):
-        setup = os.path.join(SCRIPT_DIR, "setup_playitgg.py")
-        subprocess.Popen(
-            ["cmd", "/c", "start", "cmd", "/k", sys.executable, setup],
-            cwd=PROJECT_DIR,
-        )
-        self._feedback("Setup aberto em nova janela. Reinicie o launcher após concluir.", "#F59E0B")
+        PlayitSetupWizard(self)
 
     def _ensure_playit_agent(self):
         if os.path.exists(PLAYIT_EXE) and not _exe_running("playit.exe"):
@@ -635,6 +632,205 @@ class D187LauncherV2(ctk.CTk):
             except Exception:
                 pass
         self.destroy()
+
+
+class PlayitSetupWizard(ctk.CTkToplevel):
+    """In-process playit.gg setup — no terminal, no extra windows."""
+
+    AGENT_URL = (
+        "https://github.com/playit-cloud/playit-agent/releases/download/"
+        "v2.1.0/playit-windows-x86_64.exe"
+    )
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.title("CPM Strike — Configurar Online (1x)")
+        self.geometry("560x420")
+        self.resizable(False, False)
+        self.grab_set()
+
+        self._proc = None
+        self._claim_url = None
+
+        ctk.CTkLabel(self, text="CONFIGURAR SERVIDOR ONLINE",
+                     font=ctk.CTkFont("Segoe UI", 14, "bold"),
+                     text_color="#F59E0B").pack(padx=28, pady=(24, 4), anchor="w")
+
+        self._log = ctk.CTkTextbox(self, height=140, font=ctk.CTkFont("Consolas", 10),
+                                   fg_color="#0f1117", text_color="#D4D4D8", state="disabled")
+        self._log.pack(fill="x", padx=28, pady=(8, 12))
+
+        # Tunnel input fields (shown at step 3)
+        self._fields_frame = ctk.CTkFrame(self, fg_color="transparent")
+        ctk.CTkLabel(self._fields_frame, text="Endereço TCP (ex: xyz.at.ply.gg:12345)",
+                     font=ctk.CTkFont("Segoe UI", 10), text_color="#A1A1AA").pack(anchor="w")
+        self._tcp_entry = ctk.CTkEntry(self._fields_frame, width=500,
+                                       placeholder_text="xyz.at.ply.gg:12345",
+                                       font=ctk.CTkFont("Consolas", 11))
+        self._tcp_entry.pack(pady=(2, 10))
+        ctk.CTkLabel(self._fields_frame, text="Endereço UDP (ex: xyz.at.ply.gg:54321)",
+                     font=ctk.CTkFont("Segoe UI", 10), text_color="#A1A1AA").pack(anchor="w")
+        self._udp_entry = ctk.CTkEntry(self._fields_frame, width=500,
+                                       placeholder_text="xyz.at.ply.gg:54321",
+                                       font=ctk.CTkFont("Consolas", 11))
+        self._udp_entry.pack(pady=(2, 0))
+
+        self._btn = ctk.CTkButton(self, text="Iniciando...", height=40,
+                                  font=ctk.CTkFont("Segoe UI", 13, "bold"),
+                                  fg_color="#F59E0B", hover_color="#D97706",
+                                  text_color="#000000", state="disabled",
+                                  command=self._on_btn)
+        self._btn.pack(fill="x", padx=28, pady=(12, 20))
+
+        self._step = 0
+        threading.Thread(target=self._run_step1_download, daemon=True).start()
+
+    def _log_write(self, text: str):
+        def _do():
+            self._log.configure(state="normal")
+            self._log.insert("end", text + "\n")
+            self._log.see("end")
+            self._log.configure(state="disabled")
+        self.after(0, _do)
+
+    def _set_btn(self, label: str, enabled: bool = True):
+        self.after(0, lambda: self._btn.configure(text=label,
+                   state="normal" if enabled else "disabled"))
+
+    # ── Step 1: Download agent ────────────────────────────────────────────────
+
+    def _run_step1_download(self):
+        self._log_write("→ Verificando agente playit.gg...")
+        os.makedirs(os.path.join(PROJECT_DIR, "tools"), exist_ok=True)
+        if os.path.exists(PLAYIT_EXE):
+            self._log_write("✓ Agente já baixado.")
+        else:
+            self._log_write("↓ Baixando playit-agent v2.1.0 (~8 MB)...")
+            try:
+                def _prog(count, block, total):
+                    pct = min(100, int(count * block * 100 / max(total, 1)))
+                    self.after(0, lambda p=pct: self._btn.configure(text=f"Baixando... {p}%"))
+                urllib.request.urlretrieve(self.AGENT_URL, PLAYIT_EXE, _prog)
+                self._log_write("✓ Download concluído.")
+            except Exception as e:
+                self._log_write(f"✗ Erro no download: {e}")
+                self._set_btn("Fechar")
+                self._step = 99
+                return
+
+        self._run_step2_claim()
+
+    # ── Step 2: Run agent → capture claim URL ────────────────────────────────
+
+    def _run_step2_claim(self):
+        self._log_write("→ Iniciando agente para vincular à sua conta...")
+        found = threading.Event()
+
+        def reader():
+            try:
+                flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+                self._proc = subprocess.Popen(
+                    [PLAYIT_EXE], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    cwd=PROJECT_DIR, creationflags=flags,
+                )
+                for line in iter(self._proc.stdout.readline, b""):
+                    text = line.decode("utf-8", errors="replace").strip()
+                    if text:
+                        self._log_write(f"  {text}")
+                    m = re.search(r"https://playit\.gg/claim/\S+", text)
+                    if m:
+                        self._claim_url = m.group(0)
+                        found.set()
+                        break
+            except Exception as e:
+                self._log_write(f"✗ {e}")
+                found.set()
+
+        threading.Thread(target=reader, daemon=True).start()
+
+        if found.wait(timeout=30):
+            if self._proc:
+                try:
+                    self._proc.terminate()
+                except Exception:
+                    pass
+            if self._claim_url:
+                self._log_write(f"✓ URL de claim: {self._claim_url}")
+                self._log_write("→ Abrindo no browser. Faça login com Google e clique Claim.")
+                webbrowser.open(self._claim_url)
+                self._step = 2
+                self._set_btn("Concluí o login no browser — Continuar")
+            else:
+                self._log_write("→ Agente já configurado (sem URL de claim). Continuando...")
+                self._step = 2
+                self._set_btn("Continuar")
+        else:
+            if self._proc:
+                try:
+                    self._proc.terminate()
+                except Exception:
+                    pass
+            self._log_write("→ Agente já configurado. Continuando...")
+            self._step = 2
+            self._set_btn("Continuar")
+
+    # ── Step 3: Guide tunnel creation ────────────────────────────────────────
+
+    def _show_step3(self):
+        self._log_write("─────────────────────────────────")
+        self._log_write("Crie 2 túneis em playit.gg/account/tunnels:")
+        self._log_write("  Túnel 1 → Protocolo: TCP  | Porta local: 12000")
+        self._log_write("  Túnel 2 → Protocolo: UDP  | Porta local: 27888")
+        self._log_write("Copie os endereços e cole abaixo.")
+        webbrowser.open("https://playit.gg/account/tunnels")
+        self._fields_frame.pack(fill="x", padx=28, pady=(0, 4))
+        self._step = 3
+        self._set_btn("Salvar e Fechar")
+
+    # ── Step 4: Save config ───────────────────────────────────────────────────
+
+    def _save_and_close(self):
+        tcp = self._tcp_entry.get().strip()
+        udp = self._udp_entry.get().strip()
+        pat = r"^[\w.\-]+:\d+$"
+        if not re.match(pat, tcp) or not re.match(pat, udp):
+            self._log_write("✗ Formato inválido. Use host:porta (ex: xyz.at.ply.gg:12345)")
+            return
+
+        host, port = tcp.rsplit(":", 1)
+        udp_host, udp_port = udp.rsplit(":", 1)
+
+        cfg: dict = {}
+        if os.path.exists(CFG_PATH):
+            try:
+                with open(CFG_PATH, encoding="utf-8") as f:
+                    cfg = json.load(f)
+            except Exception:
+                pass
+
+        cfg.update({
+            "server_host": host, "server_port": int(port),
+            "udp_host": udp_host, "udp_port": int(udp_port),
+            "tunnel_tcp": tcp, "tunnel_udp": udp,
+            "tunnel_provider": "playit.gg",
+        })
+        with open(CFG_PATH, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, indent=2)
+
+        self._log_write(f"✓ Salvo! TCP → {tcp}  UDP → {udp}")
+        self._log_write("Reinicie o launcher para ativar o modo online.")
+        self._set_btn("Fechar")
+        self._step = 99
+
+    # ── Button dispatcher ─────────────────────────────────────────────────────
+
+    def _on_btn(self):
+        if self._step == 2:
+            self._show_step3()
+        elif self._step == 3:
+            self._save_and_close()
+        elif self._step == 99:
+            self.destroy()
 
 
 def main():
