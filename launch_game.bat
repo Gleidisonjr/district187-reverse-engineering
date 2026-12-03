@@ -58,6 +58,23 @@ set /a _tries=0
     if %_tries% equ 0 echo [+] Servidor Hermit ja estava ativo na porta 12000.
 :HERMIT_DONE
 
+:: 2.2 Start ApexGuard stub (shared memory emulator)
+::      GameClient.dll tem secoes .s2fk / .s2mk / .s2fp com hooks inline
+::      que esperam Local\ApexRing_* shared memory inicializada pelo
+::      ApexGuard.dll (renomeado .disabled). Sem o stub, os hooks hit
+::      dangling pointers e TheRaw.exe crasha silenciosamente pos-login
+::      (sem WER dump, sem conexao TCP ao Hermit). Ref: notes/d187-apexguard-s2-320-dx-proxy.md
+tasklist /FI "IMAGENAME eq python.exe" /FO CSV /NH 2>nul | findstr /I "apexguard" >nul
+if %errorlevel% neq 0 (
+    tasklist /FI "IMAGENAME eq python3.13.exe" /FO CSV /NH 2>nul | findstr /I "apexguard" >nul
+)
+if %errorlevel% equ 0 goto APEXGUARD_ALREADY_UP
+    echo [*] Subindo ApexGuard stub ^(shared memory Local\ApexRing_*^)...
+    if not exist "%~dp0sessions" mkdir "%~dp0sessions"
+    start "D187 ApexGuard Stub" /min python -u "%~dp0scripts\apexguard_stub.py"
+    timeout /t 1 /nobreak >nul
+:APEXGUARD_ALREADY_UP
+
 :: 2.5 Check / Start Native LithTech Dedicated Server Host (UDP 27888)
 set "SERVER_HOST_EXE=%CLIENT_DIR%\TheRawServer.exe"
 tasklist /FI "IMAGENAME eq TheRawServer.exe" /NH | findstr /I "TheRawServer.exe" >nul
