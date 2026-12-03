@@ -34,7 +34,11 @@ echo [*] Verificando Servidor Hermit local na porta 12000...
 netstat -ano | findstr ":12000" | findstr "LISTENING" >nul
 if %errorlevel% equ 0 goto HERMIT_ALREADY_UP
     echo [*] Subindo Servidor Hermit em segundo plano...
-    start "D187 Hermit Server" /min python -u "%~dp0scripts\d187-mock-server.py"
+    :: --sentinel-map-id 20032: workaround para bug no serializador CQ_CreateRoom
+    :: (VA 0x10131F70 em GameClient.dll nao propaga selecao do dropdown da UI).
+    :: Quando o cliente envia 20032 (default UI DeadWood1 alias), o servidor
+    :: mantem o mapa do launcher. CQ_ChangeMapInfo dentro da sala continua funcional.
+    start "D187 Hermit Server" /min python -u "%~dp0scripts\d187-mock-server.py" --sentinel-map-id 20032
 :HERMIT_ALREADY_UP
 
 :: Poll ate a porta 12000 estar LISTENING (max 15 tentativas, 1s cada)

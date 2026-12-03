@@ -163,6 +163,13 @@ g_raw_server_stem = ""
 g_raw_server_proc = None   # subprocess.Popen handle (None if externally launched)
 g_raw_server_bots = 0      # bot count of the currently-running TheRawServer.exe
 g_force_map = False        # When True (--force-map), ignore UI room map dropdown overrides
+# [2026-12-03] Known client bug: CQ_CreateRoom serializer at VA 0x10131F70 in GameClient.dll
+# does NOT write the UI dropdown selection to the packet's map_id slot ([esi+0x12]). The slot
+# retains whatever the staging struct holds, which is 20032 (DeadWood1 alias) when the user
+# has not explicitly interacted with the dropdown. When this sentinel is set (>0), the mock
+# server treats a client-sent map_id matching it as "no selection" and keeps the launcher's
+# active_map. Opt-in: set via --sentinel-map-id 20032. Does not affect CQ_ChangeMapInfo.
+g_sentinel_map_id = 0
 
 
 def detect_running_raw_server_stem() -> str:
@@ -2554,6 +2561,15 @@ class HermitClientSession:
             cand_id = req_map_id16 if req_map_id16 in MAP_ID_TO_STEM else (
                 req_map_id32 if req_map_id32 in MAP_ID_TO_STEM else scan_cand)
             _prev_map = self.active_map
+            # [2026-12-03] Sentinel filter: the client's CQ_CreateRoom serializer (VA 0x10131F70)
+            # never propagates UI dropdown selection to the packet. When g_sentinel_map_id is set
+            # (typically 20032 = UI default DeadWood1 alias), we treat a matching cand_id as
+            # "unset" and fall back to the launcher's active_map. This preserves the user's
+            # launcher choice without requiring a static DLL patch.
+            if g_sentinel_map_id and cand_id == g_sentinel_map_id:
+                print(f"[MAP_DEBUG] client sent sentinel map_id={cand_id} (UI dropdown not touched) "
+                      f"→ ignoring, keeping active_map={self.active_map}")
+                cand_id = 0
             if cand_id and not g_force_map:
                 selected_stem = MAP_ID_TO_STEM[cand_id]
                 self.active_map = f"{selected_stem}.World00p"
@@ -4976,18 +4992,24 @@ def start_udp_listener(port=12000):
             break
 
 def main():
-    global g_force_map
+    global g_force_map, g_sentinel_map_id
     import argparse
     parser = argparse.ArgumentParser(description="District 187 Hermit Protocol Dedicated Server")
     parser.add_argument("--port", type=int, default=12000, help="Server port (default: 12000)")
     parser.add_argument("--map", default="Arrival.World00p", help="Active battle map (default: Arrival.World00p)")
     parser.add_argument("--force-map", action="store_true", help="Lock active map to --map (ignore CreateRoom UI dropdown)")
+    parser.add_argument("--sentinel-map-id", type=int, default=0,
+                        help="Treat this map_id (e.g. 20032) as 'UI dropdown not touched' and keep launcher's --map. "
+                             "Workaround for client bug in CQ_CreateRoom serializer VA 0x10131F70.")
     parser.add_argument("--online-ip", default="", help="Override UDP server IP sent in SN_HostConnect (use Tailscale IP for online play)")
     args = parser.parse_args()
     if args.online_ip:
         global G_ONLINE_IP
         G_ONLINE_IP = args.online_ip
     g_force_map = bool(args.force_map)
+    g_sentinel_map_id = int(args.sentinel_map_id) if args.sentinel_map_id else 0
+    if g_sentinel_map_id:
+        print(f"[+] Sentinel map_id filter active: client-sent {g_sentinel_map_id} will be treated as 'unset'")
 
     # Ensure users, user_inventory, user_loadout, and match_results tables exist in s2rebirth.db
     ensure_users_table_and_seed(DB_PATH)
