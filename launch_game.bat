@@ -81,6 +81,25 @@ if "%NEED_FMOD%"=="1" (
     python "%~dp0scripts\extract_fmod_runtime.py"
 )
 
+:: 3.5 Profile sanity check: profile corrompida causa 0xC0000005 ACCESS VIOLATION
+::      pos-login (TheRaw.exe conecta Hermit, fecha socket, crasha sem dialog).
+::      Sintoma: autotest reporta "FAIL: TheRaw.exe exited early (code=3221225477)".
+::      Fix: renomear o arquivo faz o cliente recriar perfil limpo no proximo login.
+set "PROFILE_FILE=%CLIENT_DIR%\Profiles\Profile000.gdb"
+if exist "%PROFILE_FILE%" (
+    :: Profile valida tipicamente tem ~11KB (11644B). Abaixo de 1KB ou acima de 100KB sugere corrupcao.
+    for %%I in ("%PROFILE_FILE%") do set "PROF_SIZE=%%~zI"
+    setlocal enabledelayedexpansion
+    if !PROF_SIZE! LSS 1024 (
+        echo [!] Profile000.gdb muito pequena ^(!PROF_SIZE! bytes^) - renomeando como suspeita de corrupcao
+        move /Y "%PROFILE_FILE%" "%PROFILE_FILE%.corrupt_%RANDOM%" >nul 2>&1
+    ) else if !PROF_SIZE! GTR 102400 (
+        echo [!] Profile000.gdb muito grande ^(!PROF_SIZE! bytes^) - renomeando como suspeita de corrupcao
+        move /Y "%PROFILE_FILE%" "%PROFILE_FILE%.corrupt_%RANDOM%" >nul 2>&1
+    )
+    endlocal
+)
+
 :: 4. Launch Client
 if not exist "%CLIENT_DIR%\TheRaw.exe" (
     echo [ERRO] TheRaw.exe nao encontrado em: %CLIENT_DIR%
