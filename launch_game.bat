@@ -143,9 +143,12 @@ if not exist "%CLIENT_DIR%\TheRaw.exe" (
 
 taskkill /f /im TheRaw.exe >nul 2>&1
 
-echo [*] Inicializando TheRaw.exe...
-cd /d "%CLIENT_DIR%"
-start "" "TheRaw.exe" -arch game -archcfg Default.archcfg -windowtitle "CPM Strike" +gs_ip 127.0.0.1 +gs_port 12000 +windowed 1 +ScreenWidth 1920 +ScreenHeight 1080 +FlashDevMode 1
+echo [*] Inicializando TheRaw.exe via Frida exception shield...
+:: Shield previne crash silencioso pos-login: Process.setExceptionHandler
+:: suprime DBG_PRINTEXCEPTION_C que o handler interno do game escalaria para
+:: TerminateProcess. Validado 2026-12-03 — TheRaw.exe sobrevive sob shield.
+:: Ref: scripts/d187_launch_with_exception_shield.py
+start "D187 Game (Exception Shield)" /D "%~dp0" /min python -u "%~dp0scripts\d187_launch_with_exception_shield.py"
 
 :: 5. Auto-fix: force Flash LoadingDialog_Close after F5 to unblock renderer
 ::    Background watcher polls TheRawServer log for 'packet ID 11' (first in-match
