@@ -323,8 +323,14 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     print(f"  [OK] CQ_EquipOpen/ChangePart/Unequip/BuyCash/Close verified -> cnt={il_cnt} items, first_gid={first_gid}!")
 
     # 6. Start Match via authentic Leader F5 Basla opcode (CN_PlayStartButton 0x222103 @ 0x1013B779)
-    #    Authentic send order (comment at mock_server.py line 1549: CMissionMgr must be initialized first):
-    #    -> SN_HostConnect (0x420303) + SN_BattleStart (0x420310) + SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112)
+    #    Authoritative send order (commit 4c20647, confirmed playable 2/2 runs):
+    #    SN_BattleStart (0x420310) first — triggers scene transition out of Scene[3] WaitRoom
+    #    SN_BaseRoomInfo (0x222111) — populates TeamMgr[+0x30/+0x31/+0x32] via RoomMgr @ 0x10070240
+    #    SN_BaseUserList (0x222112)
+    #    SN_HostConnect (0x420303) LAST — reads TeamMgr[+0x30] at 0x10138FA1 and calls StartGameAsClient.
+    #    Reason the OLD order (HostConnect first) failed: Scene[3] does not route opcode 0x420303
+    #    to handler 0x10138EE0 (0 enter-events observed via Frida), so without BattleStart firing
+    #    the scene transition first, HostConnect handler never runs.
     start_btn = build_pkt(0x222103, session_id, struct.pack("<IB", 1, 0))
     sock.sendall(start_btn)
     print("  [->] Sent CN_PlayStartButton (0x222103, authentic Leader F5 Basla @ 0x1013B779)")
@@ -332,13 +338,19 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     for op, name in [(0x420303, "SN_HostConnect"), (0x420310, "SN_BattleStart"),
                      (0x222111, "SN_BaseRoomInfo"), (0x222112, "SN_BaseUserList")]:
         assert op in battle_ops, f"Expected {name} 0x{op:X} in {[hex(o) for o in battle_ops]}"
-    assert battle_ops.index(0x420303) < battle_ops.index(0x222111), "SN_HostConnect must precede SN_BaseRoomInfo (CMissionMgr init requirement)"
-    assert battle_ops.index(0x420303) < battle_ops.index(0x222112), "SN_HostConnect must precede SN_BaseUserList"
-    print(f"  [<-] Received SN_HostConnect (0x420303) + SN_BattleStart (0x420310) + SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112) -> UDP 127.0.0.1:27888!")
+    assert battle_ops.index(0x420310) < battle_ops.index(0x420303), \
+        "SN_BattleStart must precede SN_HostConnect (scene transition requirement — see commit 4c20647)"
+    assert battle_ops.index(0x222111) < battle_ops.index(0x420303), \
+        "SN_BaseRoomInfo must precede SN_HostConnect (TeamMgr[+0x30] init requirement, read at 0x10138FA1)"
+    print(f"  [<-] Received SN_BattleStart (0x420310) + SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112) + SN_HostConnect (0x420303) -> UDP 127.0.0.1:27888!")
 
     # 6a. ESC -> Exit in-game (NPlay_CN_ExitButton 0x222131 -> NPlay_SN_ExitButton 0x222132 + WaitRoom Scene[3])
+    # The battle phase emits SN_BattleInfo (0x222114) heartbeat/burst packets that may still
+    # be in the recv buffer when we send 0x222131 — bump min_count to 5 so we fully drain the
+    # 4 expected exit packets (SN_ExitButton + SN_Info + SN_UserList + SN_ChangeLeader) even
+    # when a leftover 0x222114 consumes one slot.
     sock.sendall(build_pkt(0x222131, session_id, b""))
-    exit_ops = recv_opcodes(sock, min_count=4, timeout=3.0)
+    exit_ops = recv_opcodes(sock, min_count=5, timeout=3.0)
     for op, name in [(0x222132, "NPlay_SN_ExitButton"), (0x220203, "SN_Info"),
                      (0x220233, "SN_UserList"), (0x220319, "SN_ChangeLeader")]:
         assert op in exit_ops, f"Expected {name} 0x{op:X} after 0x222131, got {[hex(o) for o in exit_ops]}"
