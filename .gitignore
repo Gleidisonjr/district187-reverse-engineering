@@ -57,7 +57,11 @@ dist/
 
 # Agent state files (voláteis, não versionar)
 sessions/agent-*.md
+sessions/live_*.jsonl
+sessions/live_*_report.md
+sessions/*_probe*.jsonl
 targets/district-187/data/bots_ipc.json
+build_tmp/
 
 # craft-anything (clone externo, não versionar no repo principal)
 craft-anything/
