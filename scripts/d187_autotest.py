@@ -47,8 +47,62 @@ def log(run, msg):
         f.write(line + "\n")
 
 
+def graceful_kill(p, run=None, timeout=3.0, label=""):
+    """Shutdown TheRaw.exe gracefully via WM_CLOSE to prevent profile corruption.
+    Falls back to p.kill() after `timeout` seconds. Prevents 0xC0000005 in
+    subsequent launches caused by Profile000.gdb being written mid-process-death.
+    """
+    if p is None or p.poll() is not None:
+        return
+    try:
+        wins = find_windows(p.pid)
+        for hwnd, *_ in wins:
+            try:
+                win32gui.PostMessage(hwnd, win32con.WM_CLOSE, 0, 0)
+            except Exception:
+                pass
+        t0 = time.time()
+        while time.time() - t0 < timeout and p.poll() is None:
+            time.sleep(0.1)
+    except Exception:
+        pass
+    if p.poll() is None:
+        try:
+            p.kill()
+            if run:
+                log(run, f"force-killed TheRaw.exe (graceful shutdown timeout {timeout}s{' - '+label if label else ''})")
+        except Exception:
+            pass
+    elif run:
+        log(run, f"gracefully closed TheRaw.exe{' - '+label if label else ''}")
+
+
 def start_game():
     env = dict(os.environ, __COMPAT_LAYER="RunAsInvoker")
+    # Graceful shutdown of any lingering TheRaw.exe to avoid corrupting
+    # Profile000.gdb mid-write (root cause of 0xC0000005 post-login crash).
+    # Send WM_CLOSE to each TheRaw window, wait 2s, then force-kill stragglers.
+    try:
+        for proc_name in ("TheRaw.exe",):
+            # Collect PIDs via tasklist (simpler than psutil here)
+            out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {proc_name}", "/NH", "/FO", "CSV"],
+                                 capture_output=True, text=True, timeout=3).stdout
+            for line in out.splitlines():
+                line = line.strip().strip('"')
+                if not line or "No tasks" in line:
+                    continue
+                parts = [p.strip('"') for p in line.split('","')]
+                if len(parts) >= 2 and parts[0] == proc_name:
+                    try:
+                        pid = int(parts[1])
+                        for hwnd, *_ in find_windows(pid):
+                            try: win32gui.PostMessage(hwnd, win32con.WM_CLOSE, 0, 0)
+                            except Exception: pass
+                    except Exception:
+                        pass
+        time.sleep(2.0)
+    except Exception:
+        pass
     subprocess.run(["taskkill", "/f", "/im", "TheRaw.exe"], capture_output=True)
     return subprocess.Popen([os.path.join(CLIENT_DIR, "TheRaw.exe"), *GAME_ARGS],
                             cwd=CLIENT_DIR, env=env)
@@ -149,8 +203,7 @@ def cmd_probe(a):
             shot += 1
         time.sleep(0.5)
     if p.poll() is None:
-        p.kill()
-        log(run, "killed TheRaw.exe (probe end)")
+        graceful_kill(p, run, label="probe end")
     log(run, f"run dir: {run}")
 
 
@@ -218,8 +271,7 @@ def cmd_serve(a):
                 break
         time.sleep(0.3)
     if p.poll() is None:
-        p.kill()
-        log(run, "killed TheRaw.exe (serve end)")
+        graceful_kill(p, run, label="serve end")
 
 
 LOADOUT_PRESETS = {
@@ -848,8 +900,7 @@ def cmd_e2e(a):
             mk_text = f.read().decode("utf-8", errors="replace")
 
     if client_alive and not a.keep_alive:
-        p.kill()
-        log(run, "killed TheRaw.exe (e2e end)")
+        graceful_kill(p, run, label="e2e end")
 
     cx, cy, cz = mem_metrics["cam_pos"]
     cam_finite_nonzero = (

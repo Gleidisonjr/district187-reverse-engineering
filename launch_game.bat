@@ -81,21 +81,38 @@ if "%NEED_FMOD%"=="1" (
     python "%~dp0scripts\extract_fmod_runtime.py"
 )
 
-:: 3.5 Profile sanity check: profile corrompida causa 0xC0000005 ACCESS VIOLATION
-::      pos-login (TheRaw.exe conecta Hermit, fecha socket, crasha sem dialog).
-::      Sintoma: autotest reporta "FAIL: TheRaw.exe exited early (code=3221225477)".
-::      Fix: renomear o arquivo faz o cliente recriar perfil limpo no proximo login.
+:: 3.5 Profile sanity check + auto-backup: profile corrompida causa 0xC0000005
+::      ACCESS VIOLATION pos-login (TheRaw.exe conecta Hermit, fecha socket,
+::      crasha sem dialog). Sintoma: autotest reporta "FAIL: TheRaw.exe exited
+::      early (code=3221225477)".
+::      Strategy:
+::        1. Se Profile000.gdb corrompida (tamanho fora de 1KB..100KB) → renomear
+::           e, se existir Profile000.gdb.safe, restaurar dela
+::        2. Se Profile000.gdb saudavel → backup como Profile000.gdb.safe para
+::           recuperacao em futuros crashes
 set "PROFILE_FILE=%CLIENT_DIR%\Profiles\Profile000.gdb"
+set "PROFILE_SAFE=%CLIENT_DIR%\Profiles\Profile000.gdb.safe"
 if exist "%PROFILE_FILE%" (
-    :: Profile valida tipicamente tem ~11KB (11644B). Abaixo de 1KB ou acima de 100KB sugere corrupcao.
+    :: Profile valida tipicamente tem ~11KB (11644B).
     for %%I in ("%PROFILE_FILE%") do set "PROF_SIZE=%%~zI"
     setlocal enabledelayedexpansion
     if !PROF_SIZE! LSS 1024 (
-        echo [!] Profile000.gdb muito pequena ^(!PROF_SIZE! bytes^) - renomeando como suspeita de corrupcao
+        echo [!] Profile000.gdb muito pequena ^(!PROF_SIZE! bytes^) - suspeita de corrupcao
         move /Y "%PROFILE_FILE%" "%PROFILE_FILE%.corrupt_%RANDOM%" >nul 2>&1
+        if exist "%PROFILE_SAFE%" (
+            echo [+] Restaurando Profile000.gdb do backup Profile000.gdb.safe
+            copy /Y "%PROFILE_SAFE%" "%PROFILE_FILE%" >nul 2>&1
+        )
     ) else if !PROF_SIZE! GTR 102400 (
-        echo [!] Profile000.gdb muito grande ^(!PROF_SIZE! bytes^) - renomeando como suspeita de corrupcao
+        echo [!] Profile000.gdb muito grande ^(!PROF_SIZE! bytes^) - suspeita de corrupcao
         move /Y "%PROFILE_FILE%" "%PROFILE_FILE%.corrupt_%RANDOM%" >nul 2>&1
+        if exist "%PROFILE_SAFE%" (
+            echo [+] Restaurando Profile000.gdb do backup Profile000.gdb.safe
+            copy /Y "%PROFILE_SAFE%" "%PROFILE_FILE%" >nul 2>&1
+        )
+    ) else (
+        :: Profile saudavel — faz backup caso algum crash futuro corrompa
+        copy /Y "%PROFILE_FILE%" "%PROFILE_SAFE%" >nul 2>&1
     )
     endlocal
 )
