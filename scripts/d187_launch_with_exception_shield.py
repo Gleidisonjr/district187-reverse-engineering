@@ -62,22 +62,69 @@ LAUNCH_ARGS = [
 ]
 LOG_PATH = ROOT / "sessions" / "exception_shield.log"
 
-# Minimal Frida script: suppress ALL exceptions as "handled" to prevent
-# the game's own exception handler from escalating to TerminateProcess.
-# This is a sledgehammer approach — any real crash will also be silenced,
-# but the trade-off is justified because the game cannot distinguish
-# recoverable debug prints from fatal errors in its current state.
+# Frida script: suppress all exceptions BUT dedupe reporting by (type, addr).
+# Previous version logged every 100th exception; a hot loop at 0xf31796e
+# produced ~10.6M suppressions in a single session (~100k/s), and the
+# resulting send()/I/O backpressure correlates with the process dying
+# (OOM in the bridge, not a crash in the game itself).
+#
+# New strategy:
+#   - Still return true for every exception (shield is still a sledgehammer
+#     at the suppression layer — can't distinguish fatal from benign).
+#   - Dedupe send() by (type, module!rva): emit a `first` event the first
+#     time a signature appears, then `tick` events only at exponential
+#     counts (1, 10, 100, 1k, 10k, 100k, 1M...). This caps the message rate
+#     per signature to O(log N), killing the I/O loop.
+#   - Enrich the payload with module name + RVA so we can later map
+#     signatures to code (TheRaw.exe!0xRVA, GameClient.dll!0xRVA, or
+#     <heap> for non-module addresses).
 SHIELD_SCRIPT = r"""
-let handled = 0;
+const seen = new Map();  // key: "type@module!rva" -> count
+
+function sigFor(details) {
+    const addr = details.address;
+    const type = details.type;
+    try {
+        const m = Process.findModuleByAddress(addr);
+        if (m) {
+            const rva = addr.sub(m.base).toString();
+            return { key: type + '@' + m.name + '!' + rva,
+                     module: m.name, rva: rva, type: type,
+                     addr: addr.toString() };
+        }
+    } catch (e) { /* fall through */ }
+    return { key: type + '@<nomod>!' + addr.toString(),
+             module: '<nomod>', rva: null, type: type,
+             addr: addr.toString() };
+}
+
+function isTickBoundary(n) {
+    // 1, 10, 100, 1k, 10k, 100k, 1M, ...
+    if (n < 10) return true;
+    let p = 10;
+    while (p <= n) {
+        if (n === p) return true;
+        p *= 10;
+    }
+    return false;
+}
+
 Process.setExceptionHandler((details) => {
-    handled++;
-    if (handled <= 3 || handled % 100 === 0) {
-        send({evt: 'suppressed', n: handled, type: details.type,
-              addr: details.address.toString()});
+    const sig = sigFor(details);
+    const prev = seen.get(sig.key) || 0;
+    const now = prev + 1;
+    seen.set(sig.key, now);
+
+    if (now === 1) {
+        send({ evt: 'first', type: sig.type, module: sig.module,
+               rva: sig.rva, addr: sig.addr });
+    } else if (isTickBoundary(now)) {
+        send({ evt: 'tick', type: sig.type, module: sig.module,
+               rva: sig.rva, count: now });
     }
     return true;  // handled -> game continues
 });
-send({evt: 'shield_ready'});
+send({ evt: 'shield_ready', dedupe: true });
 """
 
 
@@ -122,12 +169,18 @@ def main() -> int:
             payload = msg.get("payload", {})
             evt = payload.get("evt", "?")
             if evt == "shield_ready":
-                log_line(f, "[SHIELD] ready — exception handler installed")
-            elif evt == "suppressed":
-                n = payload.get("n", 0)
+                log_line(f, "[SHIELD] ready — exception handler installed (dedupe=ON)")
+            elif evt == "first":
                 etype = payload.get("type", "?")
-                addr = payload.get("addr", "?")
-                log_line(f, f"[SHIELD] suppressed #{n} type={etype} addr={addr}")
+                mod = payload.get("module", "?")
+                rva = payload.get("rva") or payload.get("addr", "?")
+                log_line(f, f"[SHIELD] first type={etype} loc={mod}!{rva}")
+            elif evt == "tick":
+                etype = payload.get("type", "?")
+                mod = payload.get("module", "?")
+                rva = payload.get("rva") or "?"
+                count = payload.get("count", 0)
+                log_line(f, f"[SHIELD] tick type={etype} loc={mod}!{rva} count={count}")
 
     script = session.create_script(SHIELD_SCRIPT)
     script.on("message", on_message)
