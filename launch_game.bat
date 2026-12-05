@@ -143,6 +143,12 @@ if exist "%PROFILE_FILE%" (
 echo [*] Verificando integridade do GameClient.dll...
 python "%~dp0scripts\d187_fix_gameclient_urls.py" >nul 2>&1
 
+:: 3.8 Menu.gfx/swf integrity: mod de Flash SWF de Fase 18+ quebrou o layout
+::      da tela de login (botao TAMAM some). Restore idempotente dos backups
+::      originais (md5 91e4e018).
+echo [*] Verificando integridade do Menu.gfx/swf...
+python "%~dp0scripts\d187_restore_menu_gfx.py" >nul 2>&1
+
 :: 4. Launch Client
 if not exist "%CLIENT_DIR%\TheRaw.exe" (
     echo [ERRO] TheRaw.exe nao encontrado em: %CLIENT_DIR%
