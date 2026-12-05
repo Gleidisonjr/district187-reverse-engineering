@@ -185,12 +185,6 @@ Duas frentes: (1) usar qlib como plataforma de econometria/quant com ML; (2) RE 
 - **Conexão:** complementa o backlog "Data Pipeline Format RE"
 - **Stack:** Python + qlib + REA (para RE dos formatos)
 
-### [TOOLING] fast-decomp — avaliar em 2026-12-30 se maturar
-Avaliar o descompilador experimental [`DimitriFourny/fast-decomp`](https://github.com/DimitriFourny/fast-decomp) como complemento ao Ghidra 12.1.4 / REA no pipeline de RE de `TheRaw.exe`, `GameClient.dll`, `Engine_Server.dll` e `GameServer.dll`.
-- **Status:** backlog — reavaliar em 30 dias (2026-12-30) para checar se o projeto amadureceu (releases estáveis, suporte x86 PE, qualidade da saída C).
-- **Critérios de adoção:** (1) suporte x86 32-bit PE; (2) saída C reconhecível vs Ghidra; (3) velocidade ≥ 2x Ghidra em funções isoladas; (4) tooling CLI reproduzível.
-- **Teste piloto quando maturar:** rodar contra `GameClient.dll::IsPacketerrorMessage (0x10191740)` e `CSoundEventEnv (TheRaw.exe @ 0x007F4D40)` e comparar com nossas descompilações já validadas.
-
 ---
 
 ## Concluídos

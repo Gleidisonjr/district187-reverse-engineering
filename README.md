@@ -252,3 +252,51 @@ Este repositório foi estruturado como um *Second Brain* determinístico para qu
 **Gleidison Carvalho**  
 Senior Data Analyst na Meta  
 GitHub: [@Gleidisonjr](https://github.com/Gleidisonjr)
+
+---
+
+## 🧪 Testing & QA
+
+Suite de QA profissional cobrindo unit / integration / protocol / capture / E2E,
+com observabilidade consolidada em dashboard HTML.
+
+### Badges (CI em preparação)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Gleidisonjr/district187-reverse-engineering/ci.yml?branch=main&label=CI)](https://github.com/Gleidisonjr/district187-reverse-engineering/actions)
+[![Coverage](https://img.shields.io/codecov/c/github/Gleidisonjr/district187-reverse-engineering?label=coverage)](https://codecov.io/gh/Gleidisonjr/district187-reverse-engineering)
+[![Tests](https://img.shields.io/badge/tests-pytest-blue)](docs/testing/qa_guide.md)
+[![Protocol](https://img.shields.io/badge/opcodes-326-informational)](targets/district-187/data/d187_protocol_schema.json)
+[![Dashboard](https://img.shields.io/badge/QA-dashboard-success)](targets/district-187/analytics/qa_dashboard.html)
+
+> Badges Codecov/CI apontam para a infra que entrará em `ci.yml` (Agent D).
+> Até lá o status real é refletido localmente pelo dashboard em
+> `targets/district-187/analytics/qa_dashboard.html`.
+
+### Quickstart
+
+```bash
+# Instala dependências de desenvolvimento e roda a suite completa
+make install-dev && make test
+
+# Ou rode direto o pipeline de QA + relatórios
+bash scripts/d187_qa_report.sh         # Linux / macOS / Git Bash
+powershell -ExecutionPolicy Bypass -File scripts\d187_qa_report.ps1   # Windows
+```
+
+### Observabilidade
+
+- **Dashboard consolidado:** [`targets/district-187/analytics/qa_dashboard.html`](targets/district-187/analytics/qa_dashboard.html)
+  (JUnit + `coverage.xml` + cobertura de protocolo + menu audit)
+- **Protocolo Hermit (326 opcodes):** [`targets/district-187/analytics/protocol_coverage.html`](targets/district-187/analytics/protocol_coverage.html)
+- **Diff opcodes mock-vs-captura:** `python scripts/d187_opcode_diff.py capture.jsonl --output notes/opcode_diff.md`
+- **Guia completo:** [`docs/testing/qa_guide.md`](docs/testing/qa_guide.md)
+- **Suite de testes:** [`tests/README.md`](tests/README.md)
+
+### Scripts de QA
+
+| Script | Papel |
+|---|---|
+| [`scripts/d187_protocol_coverage.py`](scripts/d187_protocol_coverage.py) | Mede % de opcodes implementados vs. schema (`--html`, `--output`) |
+| [`scripts/d187_opcode_diff.py`](scripts/d187_opcode_diff.py) | Diff captura real vs. mock server, prioriza P0/P1/P2/P3 |
+| [`scripts/d187_test_dashboard.py`](scripts/d187_test_dashboard.py) | Gera o `qa_dashboard.html` consolidado |
+| [`scripts/d187_qa_report.sh`](scripts/d187_qa_report.sh) / [`scripts/d187_qa_report.ps1`](scripts/d187_qa_report.ps1) | Orquestrador fim-a-fim |

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="mestreBg" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0" stop-color="#3a0a10"/>
+      <stop offset="1" stop-color="#0a0205"/>
+    </radialGradient>
+    <linearGradient id="mestreGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe88a"/>
+      <stop offset="0.4" stop-color="#FFD700"/>
+      <stop offset="1" stop-color="#6a4a00"/>
+    </linearGradient>
+    <linearGradient id="mestreWine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c02030"/>
+      <stop offset="1" stop-color="#8B0000"/>
+    </linearGradient>
+    <radialGradient id="mestreRuby" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffb0b0"/>
+      <stop offset="0.4" stop-color="#e01020"/>
+      <stop offset="1" stop-color="#4a0005"/>
+    </radialGradient>
+    <filter id="mestreGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <circle cx="128" cy="128" r="118" fill="url(#mestreBg)" stroke="#8B0000" stroke-width="3"/>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="#FFD700" stroke-width="1.5" opacity="0.6"/>
+  <!-- Aura -->
+  <circle cx="128" cy="128" r="80" fill="#8B0000" opacity="0.3" filter="url(#mestreGlow)"/>
+  <circle cx="128" cy="128" r="60" fill="#FFD700" opacity="0.15" filter="url(#mestreGlow)"/>
+  <!-- Wine velvet backdrop behind crown -->
+  <path d="M 50 170 Q 128 220 206 170 L 206 190 Q 128 240 50 190 Z" fill="url(#mestreWine)" stroke="#4a0008" stroke-width="2"/>
+  <!-- Crown ornate -->
+  <path d="M 52 175 L 52 90 L 78 125 L 92 60 L 108 110 L 128 50 L 148 110 L 164 60 L 178 125 L 204 90 L 204 175 Z"
+        fill="url(#mestreGold)" stroke="#4a3000" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Crown base band -->
+  <rect x="52" y="168" width="152" height="20" fill="url(#mestreGold)" stroke="#4a3000" stroke-width="3"/>
+  <!-- Band decorative line -->
+  <line x1="52" y1="178" x2="204" y2="178" stroke="#8a6a00" stroke-width="1.5"/>
+  <!-- Tip jewels -->
+  <circle cx="78" cy="125" r="8" fill="#e01020" stroke="#4a0005" stroke-width="2"/>
+  <circle cx="178" cy="125" r="8" fill="#e01020" stroke="#4a0005" stroke-width="2"/>
+  <circle cx="92" cy="60" r="7" fill="#ffffff" stroke="#4a3000" stroke-width="2"/>
+  <circle cx="164" cy="60" r="7" fill="#ffffff" stroke="#4a3000" stroke-width="2"/>
+  <circle cx="128" cy="50" r="7" fill="#FFD700" stroke="#4a3000" stroke-width="2"/>
+  <!-- Central large ruby (hero) -->
+  <ellipse cx="128" cy="130" rx="22" ry="28" fill="url(#mestreRuby)" stroke="#4a0005" stroke-width="2.5"/>
+  <ellipse cx="121" cy="120" rx="6" ry="9" fill="#ffd0d0" opacity="0.8"/>
+  <!-- Band gems -->
+  <circle cx="80" cy="178" r="5" fill="#ffffff" stroke="#4a3000" stroke-width="1.5"/>
+  <circle cx="176" cy="178" r="5" fill="#ffffff" stroke="#4a3000" stroke-width="1.5"/>
+  <circle cx="104" cy="178" r="4" fill="#e01020"/>
+  <circle cx="152" cy="178" r="4" fill="#e01020"/>
+  <text x="128" y="248" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="16" font-weight="900" fill="#FFD700" letter-spacing="3">MESTRE</text>
+</svg>
