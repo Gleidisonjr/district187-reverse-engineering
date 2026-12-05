@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bronzeBg" cx="0.5" cy="0.5" r="0.7">
+      <stop offset="0" stop-color="#4a2f1a"/>
+      <stop offset="1" stop-color="#1c1208"/>
+    </radialGradient>
+    <linearGradient id="bronzeShield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4b06a"/>
+      <stop offset="0.4" stop-color="#CD7F32"/>
+      <stop offset="1" stop-color="#5a3a18"/>
+    </linearGradient>
+    <linearGradient id="bronzeHi" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe0b0" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffe0b0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="118" fill="url(#bronzeBg)" stroke="#8a5a2a" stroke-width="3"/>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="#CD7F32" stroke-width="1" opacity="0.5"/>
+  <!-- Shield -->
+  <path d="M 128 40 L 196 60 L 196 130 Q 196 180 128 210 Q 60 180 60 130 L 60 60 Z"
+        fill="url(#bronzeShield)" stroke="#2a1808" stroke-width="3"/>
+  <!-- Inner shield highlight -->
+  <path d="M 128 52 L 184 68 L 184 128 Q 184 170 128 196 Q 72 170 72 128 L 72 68 Z"
+        fill="none" stroke="#8a5a2a" stroke-width="1.5" opacity="0.6"/>
+  <!-- Highlight sheen -->
+  <path d="M 128 40 L 196 60 L 196 110 Q 160 90 128 90 Q 96 90 60 110 L 60 60 Z"
+        fill="url(#bronzeHi)" opacity="0.4"/>
+  <!-- Center emblem (laurel-like swirl) -->
+  <circle cx="128" cy="120" r="24" fill="none" stroke="#5a3a18" stroke-width="3"/>
+  <path d="M 128 100 L 134 118 L 152 120 L 138 132 L 142 150 L 128 140 L 114 150 L 118 132 L 104 120 L 122 118 Z"
+        fill="#f4b06a" stroke="#5a3a18" stroke-width="1.5"/>
+  <text x="128" y="222" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="18" font-weight="900" fill="#CD7F32" letter-spacing="3">BRONZE</text>
+</svg>
