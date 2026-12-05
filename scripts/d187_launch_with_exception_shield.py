@@ -211,9 +211,15 @@ function patchKnownBrokenSites() {
             const before = Array.from(new Uint8Array(target.readByteArray(3)))
                 .map(b => ('0' + b.toString(16)).slice(-2)).join(' ');
             Memory.patchCode(target, 3, function(code) {
-                code.writeU8(0x31);  // xor eax, eax
-                code.writeU8(0xc0);
-                code.writeU8(0x90);  // nop
+                // Frida X86Writer uses putU8 (not writeU8) and
+                // supports putBytes([...]) for bulk write.
+                try {
+                    code.putBytes([0x31, 0xc0, 0x90]);
+                } catch (e1) {
+                    // Older Frida: write directly via the pointer passed
+                    // (code arg is sometimes a NativePointer, not Writer).
+                    code.writeByteArray([0x31, 0xc0, 0x90]);
+                }
             });
             const after = Array.from(new Uint8Array(target.readByteArray(3)))
                 .map(b => ('0' + b.toString(16)).slice(-2)).join(' ');
