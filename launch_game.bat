@@ -134,6 +134,15 @@ if exist "%PROFILE_FILE%" (
     endlocal
 )
 
+:: 3.7 GameClient.dll URL corruption auto-fix.
+::      Regressao 2026-12-04: patch defeituoso de alguma Fase 18+ zerou 2 bytes
+::      em .rdata, corrompendo URLs "https://s2rebirth.com/..." (byte 'h' -> \0).
+::      Sintoma: cliente trava apos click TAMAM, UI nunca transiciona do login.
+::      Script valida md5 do DLL e aplica fix idempotente. Ref:
+::      notes/d187-login-regression-fixed-2bytes.md
+echo [*] Verificando integridade do GameClient.dll...
+python "%~dp0scripts\d187_fix_gameclient_urls.py" >nul 2>&1
+
 :: 4. Launch Client
 if not exist "%CLIENT_DIR%\TheRaw.exe" (
     echo [ERRO] TheRaw.exe nao encontrado em: %CLIENT_DIR%
