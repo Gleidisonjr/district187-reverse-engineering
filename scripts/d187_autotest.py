@@ -519,8 +519,9 @@ def cmd_e2e(a):
     steps = [
         ("sleep 12",),
         ("shot 01_login",),
-        ("click 644 588",), ("sleep 0.5",), ("type 1234",), ("sleep 0.5",),
-        ("click 614 626",), ("sleep 5",),
+        # Button TAMAM aparece centroid ~(554, 660) em 1280x720
+        ("click 554 630",), ("sleep 0.5",), ("type 1234",), ("sleep 0.5",),
+        ("click 554 660",), ("sleep 5",),
         ("shot 02_notice",),
         ("click 643 600",), ("sleep 2",),
         ("shot 03_server_list",),
