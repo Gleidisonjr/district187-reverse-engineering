@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<title>District 187 - QA Dashboard</title>
+<link rel="stylesheet"
+  href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin:0; padding:28px;
+    background:#0d1117; color:#e6edf3;
+    font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;
+  }
+  header { margin-bottom:22px; }
+  h1 { color:#f0b429; margin:0; font-size:30px; letter-spacing:-0.3px; }
+  .meta { color:#8b949e; font-size:12px; margin-top:4px; }
+  h2 {
+    color:#f0b429; margin:32px 0 12px; font-size:18px;
+    border-bottom:1px solid #30363d; padding-bottom:6px;
+  }
+  .kpi-grid {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+  }
+  .kpi {
+    background:#161b22; border:1px solid #30363d;
+    border-radius:10px; padding:16px;
+  }
+  .kpi .label { font-size:11px; color:#8b949e; text-transform:uppercase; letter-spacing:0.08em; }
+  .kpi .value { font-size:30px; font-weight:700; color:#f0b429; margin-top:2px; }
+  .kpi .sub   { font-size:12px; color:#8b949e; margin-top:3px; }
+  .kpi.ok     .value { color:#3fb950; }
+  .kpi.warn   .value { color:#f0883e; }
+  .kpi.danger .value { color:#f85149; }
+  .section-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:22px;
+  }
+  table.disp {
+    width:100%; border-collapse:collapse; background:#161b22;
+    border-radius:10px; overflow:hidden; font-size:13px;
+  }
+  table.disp th, table.disp td {
+    padding:9px 12px; text-align:left; border-bottom:1px solid #30363d;
+  }
+  table.disp th {
+    background:#21262d; color:#f0b429; font-weight:600;
+  }
+  tr:hover td { background:#1c2129; }
+  .bar {
+    display:inline-block; height:9px; width:140px;
+    background:#30363d; border-radius:4px; overflow:hidden;
+    vertical-align:middle; margin-right:8px;
+  }
+  .bar > span {
+    display:block; height:100%;
+    background:linear-gradient(90deg,#f85149 0%,#f0883e 50%,#3fb950 100%);
+  }
+  a.btn {
+    display:inline-block; padding:8px 14px; background:#21262d;
+    border:1px solid #30363d; border-radius:6px; color:#f0b429;
+    text-decoration:none; font-weight:600; margin-right:8px;
+  }
+  a.btn:hover { background:#30363d; }
+  .none { color:#8b949e; font-style:italic; }
+  footer {
+    margin-top:40px; padding-top:14px; border-top:1px solid #30363d;
+    color:#6e7681; font-size:11px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>District 187 - QA Dashboard</h1>
+  <div class="meta">
+    Generated: 2026-11-30T23:16:58 &middot; Repo: Reverse Engineering /
+    district-187
+  </div>
+</header>
+
+<div class="kpi-grid">
+  <div class="kpi danger">
+    <div class="label">Protocol coverage</div>
+    <div class="value">8.59%</div>
+    <div class="sub">28/326 opcodes com handler</div>
+  </div>
+
+  <div class="kpi warn">
+    <div class="label">Tests passing</div>
+    <div class="value">n/a</div>
+    <div class="sub">test_results.xml nao encontrado</div>
+  </div>
+
+  <div class="kpi warn">
+    <div class="label">Code coverage</div>
+    <div class="value">n/a</div>
+    <div class="sub">coverage.xml nao encontrado</div>
+  </div>
+
+  <div class="kpi warn">
+    <div class="label">Menu audit done</div>
+    <div class="value">31.43%</div>
+    <div class="sub">11 done, 7 partial, 3 missing, 14 untouched</div>
+  </div>
+</div>
+
+<h2>Quick links</h2>
+<div>
+  <a class="btn" href="protocol_coverage.html">Protocol coverage report</a>
+  
+  
+  <a class="btn" href="../../../notes/d187-menu-audit-master-blueprint.md">Menu audit note</a>
+</div>
+
+<h2>Protocol coverage per family</h2>
+<table class="disp" id="fam-tbl">
+  <thead><tr>
+    <th>Family</th><th>Total</th><th>Handled</th><th>Emitted</th>
+    <th>Touched</th><th>Gap</th><th>Coverage</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>NMatchup</td><td>118</td><td>16</td><td>0</td><td>16</td><td>102</td><td><span class='bar'><span style='width:13.56%'></span></span>13.6%</td></tr>
+<tr><td>NGuild</td><td>66</td><td>0</td><td>0</td><td>0</td><td>66</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NHangar</td><td>43</td><td>6</td><td>0</td><td>6</td><td>37</td><td><span class='bar'><span style='width:13.95%'></span></span>13.9%</td></tr>
+<tr><td>NMessanger</td><td>23</td><td>0</td><td>0</td><td>0</td><td>23</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NMailBox</td><td>17</td><td>0</td><td>0</td><td>0</td><td>17</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NTournament</td><td>15</td><td>0</td><td>0</td><td>0</td><td>15</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NLaunch</td><td>12</td><td>1</td><td>0</td><td>1</td><td>11</td><td><span class='bar'><span style='width:8.33%'></span></span>8.3%</td></tr>
+<tr><td>NAccount</td><td>11</td><td>3</td><td>0</td><td>3</td><td>8</td><td><span class='bar'><span style='width:27.27%'></span></span>27.3%</td></tr>
+<tr><td>NHosting</td><td>7</td><td>0</td><td>0</td><td>0</td><td>7</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NBattle</td><td>6</td><td>1</td><td>0</td><td>1</td><td>5</td><td><span class='bar'><span style='width:16.67%'></span></span>16.7%</td></tr>
+<tr><td>NAchivement</td><td>3</td><td>0</td><td>0</td><td>0</td><td>3</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>Hanger</td><td>3</td><td>1</td><td>0</td><td>1</td><td>2</td><td><span class='bar'><span style='width:33.33%'></span></span>33.3%</td></tr>
+<tr><td>NInsperctor</td><td>2</td><td>0</td><td>0</td><td>0</td><td>2</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+  </tbody>
+</table>
+
+<div class="section-grid">
+  <div>
+    <h2>Test suites</h2>
+    <div class='none'>Nenhum relatorio JUnit encontrado. Rode <code>pytest --junitxml=test_results.xml</code>.</div>
+  </div>
+  <div>
+    <h2>Code coverage - worst packages</h2>
+    <div class='none'>Nenhum coverage.xml. Rode <code>pytest --cov --cov-report=xml</code>.</div>
+  </div>
+</div>
+
+<h2>Menu audit snapshot</h2>
+<table class="disp">
+  <thead><tr>
+    <th>Status</th><th>Count</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>Done</td><td>11</td></tr><tr><td>Partial</td><td>7</td></tr><tr><td>Missing</td><td>3</td></tr><tr><td>Untouched</td><td>14</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  Agent E - Dashboard + Reports. Auto-generated. For details see
+  <code>scripts/d187_test_dashboard.py</code>.
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script>
+  $(function(){
+    $('#fam-tbl').DataTable({
+      paging:false, searching:false, info:false,
+      order:[[5,'desc']]
+    });
+  });
+</script>
+</body></html>

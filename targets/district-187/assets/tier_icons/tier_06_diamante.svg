@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="diaBg" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0" stop-color="#0a2838"/>
+      <stop offset="1" stop-color="#020a15"/>
+    </radialGradient>
+    <linearGradient id="diaMain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.3" stop-color="#B9F2FF"/>
+      <stop offset="0.7" stop-color="#4FC3F7"/>
+      <stop offset="1" stop-color="#1a5a80"/>
+    </linearGradient>
+    <linearGradient id="diaFaceL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#4FC3F7" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="diaFaceR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#1a5a80"/>
+      <stop offset="1" stop-color="#B9F2FF" stop-opacity="0.6"/>
+    </linearGradient>
+    <filter id="diaGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <circle cx="128" cy="128" r="118" fill="url(#diaBg)" stroke="#4FC3F7" stroke-width="2.5"/>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="#B9F2FF" stroke-width="1" opacity="0.6"/>
+  <!-- Aura -->
+  <circle cx="128" cy="128" r="80" fill="#4FC3F7" opacity="0.25" filter="url(#diaGlow)"/>
+  <!-- Multi-facet diamond -->
+  <g>
+    <!-- Crown (top) -->
+    <polygon points="78,95 128,55 178,95 158,95 128,70 98,95" fill="url(#diaFaceL)" stroke="#0a3a52" stroke-width="2"/>
+    <polygon points="98,95 128,70 158,95 148,110 108,110" fill="url(#diaMain)" stroke="#0a3a52" stroke-width="2"/>
+    <polygon points="78,95 98,95 108,110 88,110" fill="url(#diaFaceR)" stroke="#0a3a52" stroke-width="2"/>
+    <polygon points="158,95 178,95 168,110 148,110" fill="url(#diaFaceR)" stroke="#0a3a52" stroke-width="2"/>
+    <!-- Girdle -->
+    <rect x="78" y="95" width="100" height="15" fill="#B9F2FF" opacity="0.3"/>
+    <!-- Pavilion (bottom) -->
+    <polygon points="78,110 128,210 88,110" fill="url(#diaFaceL)" stroke="#0a3a52" stroke-width="2"/>
+    <polygon points="88,110 128,210 108,110" fill="url(#diaMain)" stroke="#0a3a52" stroke-width="2"/>
+    <polygon points="108,110 128,210 148,110" fill="url(#diaFaceL)" stroke="#0a3a52" stroke-width="2"/>
+    <polygon points="148,110 128,210 168,110" fill="url(#diaMain)" stroke="#0a3a52" stroke-width="2"/>
+    <polygon points="168,110 128,210 178,110" fill="url(#diaFaceR)" stroke="#0a3a52" stroke-width="2"/>
+    <!-- Center shine line -->
+    <line x1="128" y1="70" x2="128" y2="210" stroke="#ffffff" stroke-width="1.5" opacity="0.7"/>
+  </g>
+  <!-- Highlight -->
+  <polygon points="100,80 112,70 115,85 105,92" fill="#ffffff" opacity="0.8" filter="url(#diaGlow)"/>
+  <!-- Sparkles -->
+  <g fill="#ffffff">
+    <polygon points="200,80 204,88 212,90 204,92 200,100 196,92 188,90 196,88"/>
+    <polygon points="50,160 53,166 59,168 53,170 50,176 47,170 41,168 47,166"/>
+    <polygon points="190,180 192,184 196,186 192,188 190,192 188,188 184,186 188,184"/>
+  </g>
+  <text x="128" y="240" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="16" font-weight="900" fill="#4FC3F7" letter-spacing="3">DIAMANTE</text>
+</svg>

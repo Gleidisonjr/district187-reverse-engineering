@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="t3Bg" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0" stop-color="#3a2010"/>
+      <stop offset="1" stop-color="#0d0702"/>
+    </radialGradient>
+    <radialGradient id="t3Medal" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#f4b06a"/>
+      <stop offset="0.5" stop-color="#CD7F32"/>
+      <stop offset="1" stop-color="#4a2808"/>
+    </radialGradient>
+    <linearGradient id="t3Rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcc88"/>
+      <stop offset="1" stop-color="#6a3a10"/>
+    </linearGradient>
+    <linearGradient id="t3Ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#206a2a"/>
+      <stop offset="1" stop-color="#082a10"/>
+    </linearGradient>
+    <filter id="t3Glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+  <circle cx="128" cy="128" r="118" fill="url(#t3Bg)" stroke="#CD7F32" stroke-width="3"/>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="#f4b06a" stroke-width="1" opacity="0.6"/>
+  <!-- Bronze aura -->
+  <circle cx="128" cy="140" r="100" fill="#CD7F32" opacity="0.35" filter="url(#t3Glow)"/>
+  <circle cx="128" cy="140" r="70" fill="#f4b06a" opacity="0.4" filter="url(#t3Glow)"/>
+  <!-- Ribbon -->
+  <polygon points="88,30 168,30 158,110 128,95 98,110" fill="url(#t3Ribbon)" stroke="#051a08" stroke-width="2"/>
+  <polygon points="88,30 128,30 108,70" fill="#124020" opacity="0.5"/>
+  <polygon points="128,30 168,30 148,70" fill="#124020" opacity="0.3"/>
+  <!-- Medal outer rim -->
+  <circle cx="128" cy="150" r="72" fill="url(#t3Rim)" stroke="#2a1500" stroke-width="3"/>
+  <!-- Medal face -->
+  <circle cx="128" cy="150" r="60" fill="url(#t3Medal)" stroke="#4a2808" stroke-width="2.5"/>
+  <!-- Inner decorative ring -->
+  <circle cx="128" cy="150" r="52" fill="none" stroke="#4a2808" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7"/>
+  <!-- Laurel branches -->
+  <g fill="#6a3a10" opacity="0.6">
+    <path d="M 78 160 Q 70 150 72 140 Q 80 148 82 158 Z"/>
+    <path d="M 80 175 Q 72 168 74 158 Q 82 165 84 172 Z"/>
+    <path d="M 178 160 Q 186 150 184 140 Q 176 148 174 158 Z"/>
+    <path d="M 176 175 Q 184 168 182 158 Q 174 165 172 172 Z"/>
+  </g>
+  <!-- #3 -->
+  <text x="128" y="180" text-anchor="middle" font-family="Georgia, serif" font-size="80" font-weight="900" fill="#4a2808" opacity="0.4">#3</text>
+  <text x="126" y="178" text-anchor="middle" font-family="Georgia, serif" font-size="80" font-weight="900" fill="#f4b06a">#3</text>
+  <text x="126" y="178" text-anchor="middle" font-family="Georgia, serif" font-size="80" font-weight="900" fill="none" stroke="#4a2808" stroke-width="1.5">#3</text>
+  <!-- Shine -->
+  <ellipse cx="108" cy="130" rx="18" ry="10" fill="#ffffff" opacity="0.4" filter="url(#t3Glow)"/>
+</svg>
