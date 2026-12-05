@@ -62,22 +62,24 @@ LAUNCH_ARGS = [
 ]
 LOG_PATH = ROOT / "sessions" / "exception_shield.log"
 
-# Frida script: suppress all exceptions BUT dedupe reporting by (type, addr).
-# Previous version logged every 100th exception; a hot loop at 0xf31796e
-# produced ~10.6M suppressions in a single session (~100k/s), and the
-# resulting send()/I/O backpressure correlates with the process dying
-# (OOM in the bridge, not a crash in the game itself).
+# Frida script: dedupe + advance-PC-on-AV.
 #
-# New strategy:
-#   - Still return true for every exception (shield is still a sledgehammer
-#     at the suppression layer — can't distinguish fatal from benign).
-#   - Dedupe send() by (type, module!rva): emit a `first` event the first
-#     time a signature appears, then `tick` events only at exponential
-#     counts (1, 10, 100, 1k, 10k, 100k, 1M...). This caps the message rate
-#     per signature to O(log N), killing the I/O loop.
-#   - Enrich the payload with module name + RVA so we can later map
-#     signatures to code (TheRaw.exe!0xRVA, GameClient.dll!0xRVA, or
-#     <heap> for non-module addresses).
+# Previous versions returned `true` to the OS, which for an access-violation
+# causes the OS to RE-EXECUTE the same faulting instruction — producing a
+# hot loop (10.6M suppressions at RVA 0xd796e in a single session). That
+# loop starves the UI thread and the game stops responding to login clicks.
+#
+# Current strategy:
+#   1. Dedupe signatures by (type, module!rva). Emit one `first` event with
+#      full context (registers, faulting memory address, op), then `tick`
+#      events only at log-10 boundaries to cap I/O.
+#   2. For access-violation: advance the PC past the faulting instruction
+#      using Instruction.parse(pc).size. This breaks the hot loop and lets
+#      the thread make forward progress. Skipping a load/store usually
+#      leaves a stale register, but that is strictly better than an
+#      infinite re-execution that silently starves the UI thread.
+#   3. For other exception types (system/debug prints): return true as
+#      before — the OS advances PC naturally on those.
 SHIELD_SCRIPT = r"""
 const seen = new Map();  // key: "type@module!rva" -> count
 
@@ -99,7 +101,6 @@ function sigFor(details) {
 }
 
 function isTickBoundary(n) {
-    // 1, 10, 100, 1k, 10k, 100k, 1M, ...
     if (n < 10) return true;
     let p = 10;
     while (p <= n) {
@@ -109,22 +110,60 @@ function isTickBoundary(n) {
     return false;
 }
 
+function snapshotContext(ctx) {
+    if (!ctx) return null;
+    const out = {};
+    const keys = ['pc','sp','eax','ebx','ecx','edx','esi','edi','ebp','esp','eip'];
+    for (const k of keys) {
+        try {
+            const v = ctx[k];
+            if (v !== undefined && v !== null) out[k] = v.toString();
+        } catch (e) { /* skip */ }
+    }
+    return out;
+}
+
 Process.setExceptionHandler((details) => {
     const sig = sigFor(details);
     const prev = seen.get(sig.key) || 0;
     const now = prev + 1;
     seen.set(sig.key, now);
 
+    let advanced = null;
+    let instBytes = null;
+    // Break hot-loop: advance PC past the faulting instruction on AV.
+    if (details.type === 'access-violation' && details.context) {
+        try {
+            const pc = details.context.pc;
+            const inst = Instruction.parse(pc);
+            instBytes = Array.from(new Uint8Array(pc.readByteArray(inst.size)))
+                .map(b => ('0' + b.toString(16)).slice(-2)).join(' ');
+            details.context.pc = pc.add(inst.size);
+            advanced = inst.size;
+        } catch (e) {
+            // Could not decode; fall back to +1 so we still break the loop
+            try {
+                details.context.pc = details.context.pc.add(1);
+                advanced = 1;
+            } catch (e2) { /* give up */ }
+        }
+    }
+
     if (now === 1) {
+        const mem = details.memory || {};
         send({ evt: 'first', type: sig.type, module: sig.module,
-               rva: sig.rva, addr: sig.addr });
+               rva: sig.rva, addr: sig.addr,
+               mem_addr: mem.address ? mem.address.toString() : null,
+               mem_op: mem.operation || null,
+               ctx: snapshotContext(details.context),
+               advanced: advanced, inst: instBytes });
     } else if (isTickBoundary(now)) {
         send({ evt: 'tick', type: sig.type, module: sig.module,
-               rva: sig.rva, count: now });
+               rva: sig.rva, count: now, advanced: advanced });
     }
-    return true;  // handled -> game continues
+    return true;
 });
-send({ evt: 'shield_ready', dedupe: true });
+send({ evt: 'shield_ready', dedupe: true, pc_advance: true });
 """
 
 
@@ -169,18 +208,30 @@ def main() -> int:
             payload = msg.get("payload", {})
             evt = payload.get("evt", "?")
             if evt == "shield_ready":
-                log_line(f, "[SHIELD] ready — exception handler installed (dedupe=ON)")
+                log_line(f, "[SHIELD] ready — dedupe=ON pc_advance=ON")
             elif evt == "first":
                 etype = payload.get("type", "?")
                 mod = payload.get("module", "?")
                 rva = payload.get("rva") or payload.get("addr", "?")
-                log_line(f, f"[SHIELD] first type={etype} loc={mod}!{rva}")
+                inst = payload.get("inst")
+                adv = payload.get("advanced")
+                mem_addr = payload.get("mem_addr")
+                mem_op = payload.get("mem_op")
+                ctx = payload.get("ctx") or {}
+                log_line(f, f"[SHIELD] first type={etype} loc={mod}!{rva} inst=[{inst}] adv={adv}")
+                if mem_addr:
+                    log_line(f, f"[SHIELD]   mem {mem_op} @ {mem_addr}")
+                if ctx:
+                    regs = " ".join(f"{k}={v}" for k, v in sorted(ctx.items()))
+                    log_line(f, f"[SHIELD]   ctx {regs}")
             elif evt == "tick":
                 etype = payload.get("type", "?")
                 mod = payload.get("module", "?")
                 rva = payload.get("rva") or "?"
                 count = payload.get("count", 0)
-                log_line(f, f"[SHIELD] tick type={etype} loc={mod}!{rva} count={count}")
+                adv = payload.get("advanced")
+                tag = f" adv={adv}" if adv else ""
+                log_line(f, f"[SHIELD] tick type={etype} loc={mod}!{rva} count={count}{tag}")
 
     script = session.create_script(SHIELD_SCRIPT)
     script.on("message", on_message)
