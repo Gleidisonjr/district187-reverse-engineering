@@ -20,7 +20,7 @@ echo [*] Verificando Servidor Hermit local na porta 12000...
 netstat -ano | findstr ":12000" | findstr "LISTENING" >nul
 if %errorlevel% neq 0 (
     echo [*] Subindo Servidor Hermit em segundo plano...
-    start "D187 Hermit Server" /min python -u "%~dp0scripts\d187-mock-server.py"
+    start "D187 Hermit Server" /min python -u "%~dp0scripts\d187-mock-server.py" --autologin 2000
     timeout /t 2 /nobreak >nul
 ) else (
     echo [+] Servidor Hermit ja esta ativo na porta 12000.

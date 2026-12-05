@@ -161,6 +161,8 @@ g_active_sessions: set = set()
 g_raw_server_stem = ""
 g_raw_server_proc = None   # subprocess.Popen handle (None if externally launched)
 g_force_map = False        # When True (--force-map), ignore UI room map dropdown overrides
+g_autologin_delay_ms = -1  # When >= 0 (--autologin), auto-dispatch CQ_JoyGameLogin reply chain N ms after 0x20083
+g_autologin_user = "gleidison"  # Username injected by --autologin flow
 
 
 def detect_running_raw_server_stem() -> str:
@@ -1630,6 +1632,8 @@ class HermitClientSession:
         self.active_map = active_map
         self.server_port = server_port
         self.send_seq = 0
+        self._login_done = False
+        self._autologin_timer = None
         self.room_users = []
         # Per-match kill/death/headshot counters for progression
         self.match_kills = 0
@@ -1669,6 +1673,102 @@ class HermitClientSession:
         self.sock.sendall(pkt)
         if pause > 0:
             time.sleep(pause)
+
+    def _dispatch_login_chain(self, username_hint: str, resp_pkt_id: int,
+                              login_type_label: str = "CQ_JoyGameLogin",
+                              pkt_id: int = 0x110111):
+        """
+        Dispatch the full post-login packet chain (SA_Login + SN_UserInfo + ... + SN_LockEnd).
+        Called from (a) real CQ_* packet handler OR (b) --autologin timer after 0x20083.
+        The chain triggers 0x100d74db (mov [eax+0x64], 0) in GameClient.dll, closing
+        the Scaleform "please wait" spinner and advancing to ServerList scene (Scene[0]).
+        """
+        user_data = get_user_data_from_db(username_hint)
+        self.user_data = user_data
+        print(f"[+] {login_type_label} (0x{pkt_id:X}) dispatch for '{username_hint}' -> '{user_data['nickname']}' (Rank {user_data['rank']})...")
+
+        # 1. Login Response (Origin=0, ErrorCode=0 -> No Error at 0x10191740)
+        resp = build_login_success_response(resp_pkt_id, self.session_id, account_id=0, key_byte=self.key_byte)
+        self.send_pkt(resp)
+        print(f"[+] Dispatched SA_Login 0x{resp_pkt_id:X} ({len(resp)} bytes, Origin=0, ErrorCode=0)!")
+
+        # 2. Dispatch User Info (0x210101: 25B Nickname + 25B ClanName in CLoginScene)
+        uinfo = build_user_info_hermit(self.session_id, user_data, account_id=0, key_byte=self.key_byte)
+        self.send_pkt(uinfo)
+        print(f"[+] Dispatched SN_UserInfo 0x210101 (Nickname='{user_data['nickname']}')!")
+
+        # 3. Dispatch Ranking Info (0x210105: Rank + Exp)
+        rinfo = build_ranking_info_hermit(self.session_id, user_data, key_byte=self.key_byte)
+        self.send_pkt(rinfo)
+        print(f"[+] Dispatched SN_RankingInfo 0x210105 (Rank {user_data['rank']}, Exp {user_data['exp']:,})!")
+
+        # 4. Dispatch Item List (0x210111) + Slot/Part List (0x210113)
+        uid_db = int(user_data.get("id", 1))
+        ilist_pkts = build_item_list_packets_hermit(self.session_id, user_id=uid_db, key_byte=self.key_byte)
+        for ipkt in ilist_pkts:
+            self.send_pkt(ipkt)
+        slist_eq = build_slot_info_hermit(self.session_id, user_id=uid_db, slot_idx=0, key_byte=self.key_byte)
+        self.send_pkt(slist_eq)
+        sync_active_loadout_ipc(user_id=uid_db, nickname=user_data.get("nickname", "Gleidison"), team=None)
+        print(f"[+] Dispatched {len(ilist_pkts)}x SN_ItemList 0x210111 + SN_SlotInfo 0x210113!")
+
+        # 5. Dispatch Record Stats (0x210103: 224-byte stats block)
+        rec = build_record_hermit(self.session_id, user_data, key_byte=self.key_byte)
+        self.send_pkt(rec)
+        print(f"[+] Dispatched SN_Record 0x210103 ({user_data['kills']} Kills, {user_data['headshots']} Headshots, {user_data['wins']} Wins)!")
+
+        # 6. Pre-populate Groups, Servers and Channels in global manager
+        glist = build_group_list_hermit(self.session_id, key_byte=self.key_byte)
+        self.send_pkt(glist)
+        slist = build_server_list_hermit(self.session_id, key_byte=self.key_byte)
+        self.send_pkt(slist)
+        sinfo = build_server_info_hermit(self.session_id, port=self.server_port, key_byte=self.key_byte)
+        self.send_pkt(sinfo)
+        clist = build_channel_list_hermit(self.session_id, key_byte=self.key_byte)
+        self.send_pkt(clist)
+        print(f"[+] Dispatched SN_GroupList 0x220107, SN_ServerList 0x220108, SN_ServerInfo 0x220101 & SN_ChannelList 0x220102!")
+
+        # 7. Dispatch LockEnd (0x210121: Calls ChangeScene(0) out of LoginScene!)
+        lend = build_lock_end_hermit(self.session_id, key_byte=self.key_byte)
+        self.send_pkt(lend, pause=0.05)
+        print(f"[+] Dispatched SN_LockEnd 0x210121 -> Client transitioned out of LoginScene to ServerList (Scene[0])!")
+
+        # 8. Re-send Group, Server & Channel lists now that CServerListScene is active
+        self.send_pkt(glist)
+        self.send_pkt(slist)
+        self.send_pkt(sinfo)
+        self.send_pkt(clist)
+
+    def _schedule_autologin(self):
+        """
+        If --autologin is active and the client has not fired CQ_JoyGameLogin after
+        `g_autologin_delay_ms` from handshake completion, inject the login chain
+        server-side. Harmless if the real click arrives first (guarded by _login_done).
+        """
+        global g_autologin_delay_ms, g_autologin_user
+        if g_autologin_delay_ms < 0:
+            return
+        delay_s = max(g_autologin_delay_ms / 1000.0, 0.0)
+
+        def _fire():
+            if getattr(self, "_login_done", False):
+                return
+            try:
+                print(f"[AUTOLOGIN] No CQ_JoyGameLogin after {g_autologin_delay_ms}ms -> injecting synthetic login for '{g_autologin_user}'")
+                self._login_done = True
+                self._dispatch_login_chain(
+                    g_autologin_user,
+                    PACKET_SA_JOYGAME_LOGIN,
+                    login_type_label="CQ_JoyGameLogin[AUTO]",
+                    pkt_id=PACKET_CQ_JOYGAME_LOGIN,
+                )
+            except Exception as e:
+                print(f"[AUTOLOGIN] Dispatch failed: {e}")
+
+        t = threading.Timer(delay_s, _fire)
+        t.daemon = True
+        t.start()
+        self._autologin_timer = t
 
     def handle(self):
         ts = datetime.datetime.now().strftime("%H:%M:%S")
@@ -1754,6 +1854,9 @@ class HermitClientSession:
             resp = build_handshake_pong_83(self.session_id, self.key_byte)
             self.sock.sendall(resp)
             print(f"[+] Dispatched Handshake Pong 0x20083 ({len(resp)} bytes). Session ESTABLISHED!")
+            # If --autologin was requested, arm the timer that will inject CQ_JoyGameLogin
+            # synthetically if the Scaleform UI never fires the real click.
+            self._schedule_autologin()
 
         # 3. Hermit Ping (0x20090 or 0x20084 -> Pong 0x20083)
         elif pkt_id == PACKET_HERMIT_PING or pkt_id == PACKET_HERMIT_PING_KEEPALIVE:
@@ -1779,7 +1882,7 @@ class HermitClientSession:
             else:
                 login_type = "CQ_Login"
                 resp_pkt_id = PACKET_SA_LOGIN
-            
+
             # Extract username hint from offset 16 if present
             username_hint = "gleidison"
             if len(plain_packet) > 16:
@@ -1791,61 +1894,9 @@ class HermitClientSession:
                 except Exception:
                     pass
 
-            user_data = get_user_data_from_db(username_hint)
-            self.user_data = user_data
-            print(f"[+] {login_type} (0x{pkt_id:X}) received for '{username_hint}'! Authenticating as '{user_data['nickname']}' (Rank {user_data['rank']})...")
-            
-            # 1. Login Response (Origin=0, ErrorCode=0 -> No Error at 0x10191740)
-            resp = build_login_success_response(resp_pkt_id, self.session_id, account_id=0, key_byte=self.key_byte)
-            self.send_pkt(resp)
-            print(f"[+] Dispatched SA_Login 0x{resp_pkt_id:X} ({len(resp)} bytes, Origin=0, ErrorCode=0)!")
-
-            # 2. Dispatch User Info (0x210101: 25B Nickname + 25B ClanName in CLoginScene)
-            uinfo = build_user_info_hermit(self.session_id, user_data, account_id=0, key_byte=self.key_byte)
-            self.send_pkt(uinfo)
-            print(f"[+] Dispatched SN_UserInfo 0x210101 (Nickname='{user_data['nickname']}')!")
-
-            # 3. Dispatch Ranking Info (0x210105: Rank + Exp)
-            rinfo = build_ranking_info_hermit(self.session_id, user_data, key_byte=self.key_byte)
-            self.send_pkt(rinfo)
-            print(f"[+] Dispatched SN_RankingInfo 0x210105 (Rank {user_data['rank']}, Exp {user_data['exp']:,})!")
-
-            # 4. Dispatch Item List (0x210111: multi-page <IIBIIIHI 27B/item) + Slot/Part List (0x210113: equipped Police & Gangster sets)
-            uid_db = int(user_data.get("id", 1))
-            ilist_pkts = build_item_list_packets_hermit(self.session_id, user_id=uid_db, key_byte=self.key_byte)
-            for ipkt in ilist_pkts:
-                self.send_pkt(ipkt)
-            slist_eq = build_slot_info_hermit(self.session_id, user_id=uid_db, slot_idx=0, key_byte=self.key_byte)
-            self.send_pkt(slist_eq)
-            sync_active_loadout_ipc(user_id=uid_db, nickname=user_data.get("nickname", "Gleidison"), team=None)
-            print(f"[+] Dispatched {len(ilist_pkts)}x SN_ItemList 0x210111 (<IIBIIIHI) + SN_SlotInfo 0x210113 (equipped Police & Gangster loadouts)!")
-
-            # 5. Dispatch Record Stats (0x210103: 224-byte stats block)
-            rec = build_record_hermit(self.session_id, user_data, key_byte=self.key_byte)
-            self.send_pkt(rec)
-            print(f"[+] Dispatched SN_Record 0x210103 ({user_data['kills']} Kills, {user_data['headshots']} Headshots, {user_data['wins']} Wins)!")
-
-            # 6. Pre-populate Groups, Servers and Channels in global manager
-            glist = build_group_list_hermit(self.session_id, key_byte=self.key_byte)
-            self.send_pkt(glist)
-            slist = build_server_list_hermit(self.session_id, key_byte=self.key_byte)
-            self.send_pkt(slist)
-            sinfo = build_server_info_hermit(self.session_id, port=self.server_port, key_byte=self.key_byte)
-            self.send_pkt(sinfo)
-            clist = build_channel_list_hermit(self.session_id, key_byte=self.key_byte)
-            self.send_pkt(clist)
-            print(f"[+] Dispatched SN_GroupList 0x220107, SN_ServerList 0x220108, SN_ServerInfo 0x220101 & SN_ChannelList 0x220102!")
-
-            # 7. Dispatch LockEnd (0x210121: Calls ChangeScene(0) out of LoginScene!)
-            lend = build_lock_end_hermit(self.session_id, key_byte=self.key_byte)
-            self.send_pkt(lend, pause=0.05)
-            print(f"[+] Dispatched SN_LockEnd 0x210121 -> Client transitioned out of LoginScene to ServerList (Scene[0])!")
-
-            # 8. Re-send Group, Server & Channel lists now that CServerListScene is active
-            self.send_pkt(glist)
-            self.send_pkt(slist)
-            self.send_pkt(sinfo)
-            self.send_pkt(clist)
+            # Mark that a real client-driven login happened so autologin timer stays idle
+            self._login_done = True
+            self._dispatch_login_chain(username_hint, resp_pkt_id, login_type_label=login_type, pkt_id=pkt_id)
 
         # 5b. CQ_Join (0x110124) -> SA_Join (0x110125) + SN_ChannelList (0x220102) + SN_LockEnd (0x210121)
         elif pkt_id == PACKET_CQ_JOIN:
@@ -2551,14 +2602,22 @@ def start_udp_listener(port=12000):
             break
 
 def main():
-    global g_force_map
+    global g_force_map, g_autologin_delay_ms, g_autologin_user
     import argparse
     parser = argparse.ArgumentParser(description="District 187 Hermit Protocol Dedicated Server")
     parser.add_argument("--port", type=int, default=12000, help="Server port (default: 12000)")
     parser.add_argument("--map", default="Arrival.World00p", help="Active battle map (default: Arrival.World00p)")
     parser.add_argument("--force-map", action="store_true", help="Lock active map to --map (ignore CreateRoom UI dropdown)")
+    parser.add_argument("--autologin", type=int, default=-1, metavar="DELAY_MS",
+                        help="Auto-dispatch CQ_JoyGameLogin reply chain N ms after handshake (bypass Scaleform click). -1=disabled, 0=immediate")
+    parser.add_argument("--autologin-user", default="gleidison",
+                        help="Username injected by --autologin (default: gleidison)")
     args = parser.parse_args()
     g_force_map = bool(args.force_map)
+    g_autologin_delay_ms = int(args.autologin)
+    g_autologin_user = str(args.autologin_user)
+    if g_autologin_delay_ms >= 0:
+        print(f"[+] AUTOLOGIN enabled: will inject CQ_JoyGameLogin[{g_autologin_user}] {g_autologin_delay_ms}ms after 0x20083 unless client clicks first")
 
     # Ensure users, user_inventory, user_loadout, and match_results tables exist in s2rebirth.db
     ensure_users_table_and_seed(DB_PATH)

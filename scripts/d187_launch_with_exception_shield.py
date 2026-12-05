@@ -253,7 +253,9 @@ function patchKnownBrokenSites() {
 // mem_patch with xor eax,eax (sets ZF=1) froze render; new attempt with
 // pure NOPs (0x90 0x90 0x90) preserves EFLAGS from caller, safer skip.
 try {
-    if (Process.findModuleByName('GameClient.dll')) patchKnownBrokenSites();
+// DISABLED 2026-12-05: DLL restaurada (bytes 0xd6d64..0xd6db3 = originais). Patch adicional desnecessario e harmful.
+/* 
+    if (Process.findModuleByName('GameClient.dll')) patchKnownBrokenSites(); */
     else {
         const timer = setInterval(() => {
             if (Process.findModuleByName('GameClient.dll')) {
@@ -264,7 +266,7 @@ try {
     }
 } catch (e) { send({ evt: 'patch_err', err: 'init: ' + e.message }); }
 
-send({ evt: 'shield_ready', dedupe: true, pc_advance: true, mem_patch: true });
+send({ evt: 'shield_ready', dedupe: true, pc_advance: true, mem_patch: false });
 """
 
 
