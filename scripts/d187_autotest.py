@@ -77,14 +77,77 @@ def graceful_kill(p, run=None, timeout=3.0, label=""):
         log(run, f"gracefully closed TheRaw.exe{' - '+label if label else ''}")
 
 
+class _ShieldWrappedProcess:
+    """Mimic subprocess.Popen interface but wraps TheRaw.exe spawned via
+    d187_launch_with_exception_shield.py. Exposes TheRaw's PID (not the
+    shield wrapper's). .kill() terminates both."""
+    def __init__(self, shield_proc, theraw_pid):
+        self._shield = shield_proc
+        self.pid = theraw_pid
+
+    def poll(self):
+        try:
+            out = subprocess.run(
+                ["tasklist", "/FI", f"PID eq {self.pid}", "/NH", "/FO", "CSV"],
+                capture_output=True, text=True, timeout=3).stdout
+            if f'"{self.pid}"' in out:
+                return None
+            return -1
+        except Exception:
+            return self._shield.poll()
+
+    def kill(self):
+        try:
+            subprocess.run(["taskkill", "/F", "/PID", str(self.pid)], capture_output=True, timeout=5)
+        except Exception:
+            pass
+        try:
+            self._shield.kill()
+        except Exception:
+            pass
+
+    def terminate(self):
+        self.kill()
+
+    def wait(self, timeout=None):
+        return self._shield.wait(timeout=timeout)
+
+
+def _ensure_apexguard_stub_running():
+    """Spawn scripts/apexguard_stub.py in background if no instance is alive.
+    Mirrors launch_game.bat section 2.2 — essential for GameClient.dll's
+    .s2fk/.s2mk/.s2fp hooks that expect Local\\ApexRing_* shared memory."""
+    try:
+        out = subprocess.run(["wmic", "process", "where",
+                              "Name='python.exe' OR Name='python3.13.exe'",
+                              "get", "CommandLine,ProcessId", "/format:csv"],
+                             capture_output=True, text=True, timeout=5,
+                             encoding="latin-1").stdout
+        if "apexguard_stub" in out:
+            return  # already running
+    except Exception:
+        pass
+    stub = os.path.join(ROOT, "scripts", "apexguard_stub.py")
+    if not os.path.exists(stub):
+        return
+    try:
+        log_path = os.path.join(ROOT, "sessions", "autotest_apexguard.log")
+        os.makedirs(os.path.dirname(log_path), exist_ok=True)
+        log_f = open(log_path, "ab")
+        subprocess.Popen(["python", "-u", stub], cwd=ROOT,
+                         stdout=log_f, stderr=subprocess.STDOUT,
+                         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+        time.sleep(1.0)
+    except Exception:
+        pass
+
+
 def start_game():
     env = dict(os.environ, __COMPAT_LAYER="RunAsInvoker")
     # Graceful shutdown of any lingering TheRaw.exe to avoid corrupting
     # Profile000.gdb mid-write (root cause of 0xC0000005 post-login crash).
-    # Send WM_CLOSE to each TheRaw window, wait 2s, then force-kill stragglers.
     try:
         for proc_name in ("TheRaw.exe",):
-            # Collect PIDs via tasklist (simpler than psutil here)
             out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {proc_name}", "/NH", "/FO", "CSV"],
                                  capture_output=True, text=True, timeout=3).stdout
             for line in out.splitlines():
@@ -104,8 +167,68 @@ def start_game():
     except Exception:
         pass
     subprocess.run(["taskkill", "/f", "/im", "TheRaw.exe"], capture_output=True)
-    return subprocess.Popen([os.path.join(CLIENT_DIR, "TheRaw.exe"), *GAME_ARGS],
-                            cwd=CLIENT_DIR, env=env)
+
+    # PARITY WITH launch_game.bat — the autotest was spawning TheRaw.exe raw,
+    # without the Frida exception shield, without ApexGuard stub, without URL
+    # fix. Result: hot loop at GameClient.dll!0xd796e kills TheRaw in ~25s
+    # after TAMAM click; login never progresses. Investigation 2026-12-04
+    # (notes/d187-login-regression-fixed-2bytes.md) confirmed via 4-agent
+    # bisect that the autotest spawn path is what broke E2E runs since
+    # 2026-12-03 13:04. Now we invoke the same 3 guards launch_game.bat does.
+
+    # Guard 1: URL fix for GameClient.dll (idempotent; silent if already OK)
+    url_fix = os.path.join(ROOT, "scripts", "d187_fix_gameclient_urls.py")
+    if os.path.exists(url_fix):
+        try:
+            subprocess.run(["python", url_fix], capture_output=True, timeout=10)
+        except Exception:
+            pass
+
+    # Guard 2: ApexGuard shared memory stub
+    _ensure_apexguard_stub_running()
+
+    # Guard 3: spawn TheRaw via Frida exception shield wrapper (handles
+    # DBG_PRINTEXCEPTION_C + NULL deref loop at 0xd796e). The wrapper
+    # spawns TheRaw.exe internally; we locate its PID after spawn.
+    shield_script = os.path.join(ROOT, "scripts", "d187_launch_with_exception_shield.py")
+    if not os.path.exists(shield_script):
+        # Fallback: legacy raw spawn
+        return subprocess.Popen([os.path.join(CLIENT_DIR, "TheRaw.exe"), *GAME_ARGS],
+                                cwd=CLIENT_DIR, env=env)
+
+    shield_proc = subprocess.Popen(["python", "-u", shield_script],
+                                   cwd=ROOT, env=env,
+                                   creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+
+    # Wait for TheRaw.exe to appear (shield wrapper spawns it ~1s after start)
+    theraw_pid = None
+    for _ in range(30):
+        time.sleep(0.5)
+        try:
+            out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq TheRaw.exe",
+                                  "/NH", "/FO", "CSV"],
+                                 capture_output=True, text=True, timeout=3).stdout
+            for line in out.splitlines():
+                line = line.strip().strip('"')
+                if not line or "No tasks" in line:
+                    continue
+                parts = [p.strip('"') for p in line.split('","')]
+                if len(parts) >= 2 and parts[0] == "TheRaw.exe":
+                    theraw_pid = int(parts[1])
+                    break
+        except Exception:
+            pass
+        if theraw_pid:
+            break
+
+    if not theraw_pid:
+        try: shield_proc.kill()
+        except: pass
+        # Fallback: raw spawn so caller still gets a Popen
+        return subprocess.Popen([os.path.join(CLIENT_DIR, "TheRaw.exe"), *GAME_ARGS],
+                                cwd=CLIENT_DIR, env=env)
+
+    return _ShieldWrappedProcess(shield_proc, theraw_pid)
 
 
 def find_windows(pid):
