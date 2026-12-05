@@ -189,7 +189,66 @@ Process.setExceptionHandler((details) => {
     }
     return true;
 });
-send({ evt: 'shield_ready', dedupe: true, pc_advance: true });
+// Permanent memory patch for known-broken instructions. Run once on
+// shield ready, when GameClient.dll base is known. Patching 0xd796e
+// avoids the AV entirely (vs skipping it, which leaves EFLAGS wrong).
+//
+// Original:  80 3b 46         cmp byte ptr [ebx], 0x46
+//                              — crashes when ebx=NULL (always)
+// Patched:   31 c0 90         xor eax, eax ; nop
+//                              — doesn't dereference, sets ZF=1
+//                                (as if the compare had matched), preserves
+//                                instruction length so downstream RVAs stay valid.
+function patchKnownBrokenSites() {
+    try {
+        const gc = Process.getModuleByName('GameClient.dll');
+        if (!gc) {
+            send({ evt: 'patch_err', err: 'GameClient.dll not loaded yet' });
+            return;
+        }
+        const target = gc.base.add(0xd796e);
+        try {
+            const before = Array.from(new Uint8Array(target.readByteArray(3)))
+                .map(b => ('0' + b.toString(16)).slice(-2)).join(' ');
+            Memory.patchCode(target, 3, function(code) {
+                code.writeU8(0x31);  // xor eax, eax
+                code.writeU8(0xc0);
+                code.writeU8(0x90);  // nop
+            });
+            const after = Array.from(new Uint8Array(target.readByteArray(3)))
+                .map(b => ('0' + b.toString(16)).slice(-2)).join(' ');
+            send({ evt: 'patched', site: 'GameClient.dll!0xd796e',
+                   before: before, after: after });
+        } catch (e) {
+            send({ evt: 'patch_err', site: 'GameClient.dll!0xd796e',
+                   err: e.message });
+        }
+    } catch (e) {
+        send({ evt: 'patch_err', err: e.message });
+    }
+}
+
+// Patch immediately if GameClient.dll is already loaded; otherwise wait for
+// its load event (LoadLibrary) and patch then.
+try {
+    if (Process.findModuleByName('GameClient.dll')) {
+        patchKnownBrokenSites();
+    } else {
+        // GameClient loads early in TheRaw startup (~1s after main). Retry.
+        const timer = setInterval(() => {
+            if (Process.findModuleByName('GameClient.dll')) {
+                clearInterval(timer);
+                patchKnownBrokenSites();
+            }
+        }, 50);
+        // Give up after 15s
+        setTimeout(() => clearInterval(timer), 15000);
+    }
+} catch (e) {
+    send({ evt: 'patch_err', err: 'init: ' + e.message });
+}
+
+send({ evt: 'shield_ready', dedupe: true, pc_advance: true, mem_patch: true });
 """
 
 
@@ -234,7 +293,11 @@ def main() -> int:
             payload = msg.get("payload", {})
             evt = payload.get("evt", "?")
             if evt == "shield_ready":
-                log_line(f, "[SHIELD] ready — dedupe=ON pc_advance=ON")
+                log_line(f, "[SHIELD] ready — dedupe=ON pc_advance=ON mem_patch=ON")
+            elif evt == "patched":
+                log_line(f, f"[SHIELD] PATCHED {payload.get('site')} before=[{payload.get('before')}] after=[{payload.get('after')}]")
+            elif evt == "patch_err":
+                log_line(f, f"[SHIELD] patch_err site={payload.get('site','?')} err={payload.get('err')}")
             elif evt == "first":
                 etype = payload.get("type", "?")
                 mod = payload.get("module", "?")
