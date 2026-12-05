@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<title>District 187 - Protocol Coverage</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px;
+    background: #0d1117; color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto,
+                 Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  h1, h2 { color: #f0b429; margin: 0 0 12px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  .meta { color: #8b949e; font-size: 12px; margin-bottom: 20px; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    margin-bottom: 22px;
+  }
+  .kpi {
+    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    padding: 14px;
+  }
+  .kpi .label { font-size: 12px; color: #8b949e; text-transform: uppercase; }
+  .kpi .value { font-size: 28px; font-weight: 700; color: #f0b429; }
+  .kpi.ok .value { color: #3fb950; }
+  .kpi.warn .value { color: #f0883e; }
+  .kpi.danger .value { color: #f85149; }
+  table {
+    width: 100%; border-collapse: collapse; background: #161b22;
+    border-radius: 8px; overflow: hidden; margin-bottom: 18px;
+    font-size: 13px;
+  }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #30363d; }
+  th { background: #21262d; color: #f0b429; font-weight: 600; cursor: pointer; }
+  tr:hover td { background: #1c2129; }
+  .bar {
+    display: inline-block; height: 10px; width: 160px;
+    background: #30363d; border-radius: 4px; overflow: hidden;
+    vertical-align: middle; margin-right: 8px;
+  }
+  .bar > span {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, #f85149 0%, #f0883e 50%, #3fb950 100%);
+  }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 12px;
+    font-size: 11px; font-weight: 600;
+  }
+  .pill.ok { background: #0d4429; color: #3fb950; }
+  .pill.bad { background: #4d1414; color: #f85149; }
+  .pill.part { background: #4d330d; color: #f0883e; }
+  details summary { cursor: pointer; color: #58a6ff; margin: 8px 0; }
+</style>
+</head>
+<body>
+<h1>District 187 - Hermit Protocol Coverage</h1>
+<div class="meta">
+  Generated: 2026-11-30T23:15:02 &middot; Schema: targets/district-187/data/d187_protocol_schema.json &middot;
+  Mock: scripts/d187-mock-server.py
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="label">Total opcodes</div>
+    <div class="value">326</div></div>
+  <div class="kpi ok"><div class="label">Handled (RX)</div>
+    <div class="value">28</div></div>
+  <div class="kpi ok"><div class="label">Emitted (TX)</div>
+    <div class="value">0</div></div>
+  <div class="kpi danger"><div class="label">Touched (any)</div>
+    <div class="value">28</div></div>
+  <div class="kpi danger"><div class="label">Coverage %</div>
+    <div class="value">8.59%</div></div>
+</div>
+
+<h2>Coverage per family</h2>
+<table id="fam">
+  <thead><tr>
+    <th>Family</th><th>Total</th><th>RX</th><th>TX</th>
+    <th>Touched</th><th>Gap</th><th>Coverage</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>NMatchup</td><td>118</td><td>16</td><td>0</td><td>16</td><td>102</td><td><span class='bar'><span style='width:13.56%'></span></span>13.6%</td></tr>
+<tr><td>NGuild</td><td>66</td><td>0</td><td>0</td><td>0</td><td>66</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NHangar</td><td>43</td><td>6</td><td>0</td><td>6</td><td>37</td><td><span class='bar'><span style='width:13.95%'></span></span>13.9%</td></tr>
+<tr><td>NMessanger</td><td>23</td><td>0</td><td>0</td><td>0</td><td>23</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NMailBox</td><td>17</td><td>0</td><td>0</td><td>0</td><td>17</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NTournament</td><td>15</td><td>0</td><td>0</td><td>0</td><td>15</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NLaunch</td><td>12</td><td>1</td><td>0</td><td>1</td><td>11</td><td><span class='bar'><span style='width:8.33%'></span></span>8.3%</td></tr>
+<tr><td>NAccount</td><td>11</td><td>3</td><td>0</td><td>3</td><td>8</td><td><span class='bar'><span style='width:27.27%'></span></span>27.3%</td></tr>
+<tr><td>NHosting</td><td>7</td><td>0</td><td>0</td><td>0</td><td>7</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>NBattle</td><td>6</td><td>1</td><td>0</td><td>1</td><td>5</td><td><span class='bar'><span style='width:16.67%'></span></span>16.7%</td></tr>
+<tr><td>NAchivement</td><td>3</td><td>0</td><td>0</td><td>0</td><td>3</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+<tr><td>Hanger</td><td>3</td><td>1</td><td>0</td><td>1</td><td>2</td><td><span class='bar'><span style='width:33.33%'></span></span>33.3%</td></tr>
+<tr><td>NInsperctor</td><td>2</td><td>0</td><td>0</td><td>0</td><td>2</td><td><span class='bar'><span style='width:0.0%'></span></span>0.0%</td></tr>
+  </tbody>
+</table>
+
+<h2>Coverage per direction</h2>
+<table>
+  <thead><tr><th>Direction</th><th>Total</th><th>Handled</th>
+      <th>Coverage</th></tr></thead>
+  <tbody>
+    <tr><td>CN</td><td>19</td><td>5</td><td>26.3%</td></tr>
+<tr><td>CQ</td><td>69</td><td>21</td><td>30.4%</td></tr>
+<tr><td>CanHostSyn</td><td>1</td><td>0</td><td>0.0%</td></tr>
+<tr><td>ChangeNickName</td><td>2</td><td>0</td><td>0.0%</td></tr>
+<tr><td>CheckNickName</td><td>2</td><td>0</td><td>0.0%</td></tr>
+<tr><td>NN</td><td>7</td><td>0</td><td>0.0%</td></tr>
+<tr><td>SA</td><td>68</td><td>0</td><td>0.0%</td></tr>
+<tr><td>SN</td><td>158</td><td>2</td><td>1.3%</td></tr>
+  </tbody>
+</table>
+
+<h2>Top 10 families with largest gap</h2>
+<ol>
+  <li><b>NMatchup</b> &mdash; gap 102 / 118 (coverage 13.6%)</li>
+<li><b>NGuild</b> &mdash; gap 66 / 66 (coverage 0.0%)</li>
+<li><b>NHangar</b> &mdash; gap 37 / 43 (coverage 13.9%)</li>
+<li><b>NMessanger</b> &mdash; gap 23 / 23 (coverage 0.0%)</li>
+<li><b>NMailBox</b> &mdash; gap 17 / 17 (coverage 0.0%)</li>
+<li><b>NTournament</b> &mdash; gap 15 / 15 (coverage 0.0%)</li>
+<li><b>NLaunch</b> &mdash; gap 11 / 12 (coverage 8.3%)</li>
+<li><b>NAccount</b> &mdash; gap 8 / 11 (coverage 27.3%)</li>
+<li><b>NHosting</b> &mdash; gap 7 / 7 (coverage 0.0%)</li>
+<li><b>NBattle</b> &mdash; gap 5 / 6 (coverage 16.7%)</li>
+</ol>
+
+<details>
+  <summary>Missing opcodes (298)</summary>
+  <table>
+    <thead><tr><th>Opcode</th><th>Family</th><th>Dir</th><th>Name</th></tr></thead>
+    <tbody>
+      <tr><td>0x110101</td><td>NAccount</td><td>CQ</td><td>tPacket_NAccount_NIdentity_CQ_Login</td></tr>
+<tr><td>0x110102</td><td>NAccount</td><td>SA</td><td>tPacket_NAccount_NIdentity_SA_Login</td></tr>
+<tr><td>0x110112</td><td>NAccount</td><td>SA</td><td>tPacket_NAccount_NIdentity_SA_JoyGameLogin</td></tr>
+<tr><td>0x110122</td><td>NAccount</td><td>CN</td><td>tPacket_NAccount_NIdentity_CN_NetmarbleLoginPCInfo</td></tr>
+<tr><td>0x110123</td><td>NAccount</td><td>SA</td><td>tPacket_NAccount_NIdentity_SA_NetmarbleLogin</td></tr>
+<tr><td>0x110125</td><td>NAccount</td><td>SA</td><td>tPacket_NAccount_NIdentity_SA_Join</td></tr>
+<tr><td>0x110151</td><td>NAccount</td><td>CQ</td><td>tPacket_NAccount_NIdentity_CQ_MenaLogin</td></tr>
+<tr><td>0x110152</td><td>NAccount</td><td>SA</td><td>tPacket_NAccount_NIdentity_SA_MenaLogin</td></tr>
+<tr><td>0x210101</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_UserInfo</td></tr>
+<tr><td>0x210103</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_Record</td></tr>
+<tr><td>0x210105</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_RankingInfo</td></tr>
+<tr><td>0x210111</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_ItemList</td></tr>
+<tr><td>0x210113</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_SlotInfo</td></tr>
+<tr><td>0x210121</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_LockEnd</td></tr>
+<tr><td>0x210123</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_RecordMapList</td></tr>
+<tr><td>0x210131</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_ShotdownToYouth</td></tr>
+<tr><td>0x210141</td><td>NLaunch</td><td>SN</td><td>tPacket_NLaunch_NLock_SN_NetCafeInfo</td></tr>
+<tr><td>0x210152</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NUser_SN_ChangeNickNameColor</td></tr>
+<tr><td>0x210201</td><td>NLaunch</td><td>CQ</td><td>tPacket_NLaunch_NFactory_CQ_CreateUser</td></tr>
+<tr><td>0x210202</td><td>NLaunch</td><td>SA</td><td>tPacket_NLaunch_NFactory_SA_CreateUser</td></tr>
+<tr><td>0x220101</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChannel_SN_ServerInfo</td></tr>
+<tr><td>0x220102</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChannel_SN_ChannelList</td></tr>
+<tr><td>0x220107</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChannel_SN_GroupList</td></tr>
+<tr><td>0x220108</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChannel_SN_ServerList</td></tr>
+<tr><td>0x220112</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NChannel_SA_EnterUser</td></tr>
+<tr><td>0x220113</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChannel_SN_UserList</td></tr>
+<tr><td>0x220115</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NChannel_SA_LeaveUser</td></tr>
+<tr><td>0x220116</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChannel_SN_LeaveUser</td></tr>
+<tr><td>0x220121</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NChannel_CQ_SearchUser</td></tr>
+<tr><td>0x220122</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NChannel_SA_SearchUser</td></tr>
+<tr><td>0x220132</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NChannel_SA_AwayUser</td></tr>
+<tr><td>0x220151</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NChannel_CQ_ViewDetailInfo</td></tr>
+<tr><td>0x220152</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NChannel_SA_ViewDetailInfo</td></tr>
+<tr><td>0x220153</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChannel_SN_ViewDetailInfo_Diary</td></tr>
+<tr><td>0x220154</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChannel_SN_ViewDetailInfo_Progress</td></tr>
+<tr><td>0x220162</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NChannel_SA_QuickJoin</td></tr>
+<tr><td>0x220202</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_Create</td></tr>
+<tr><td>0x220203</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_Info</td></tr>
+<tr><td>0x220204</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_UpdateInfoToChannelUser</td></tr>
+<tr><td>0x220212</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_ChangeBoundary</td></tr>
+<tr><td>0x220213</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_ChangeBoundary</td></tr>
+<tr><td>0x220216</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_ChangeOption</td></tr>
+<tr><td>0x220217</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_ChangeOption</td></tr>
+<tr><td>0x220219</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_ChangeName</td></tr>
+<tr><td>0x22021A</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_ChangeName</td></tr>
+<tr><td>0x22021B</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NRoom_CQ_ChangePassword</td></tr>
+<tr><td>0x22021C</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_ChangePassword</td></tr>
+<tr><td>0x220222</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_ChangeMapInfo</td></tr>
+<tr><td>0x220223</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_ChangeMapInfo</td></tr>
+<tr><td>0x220232</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_EnterUser</td></tr>
+<tr><td>0x220233</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_UserList</td></tr>
+<tr><td>0x220235</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_LeaveUser</td></tr>
+<tr><td>0x220236</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_LeaveUser</td></tr>
+<tr><td>0x220237</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NRoom_CQ_CompulsionAway</td></tr>
+<tr><td>0x220238</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NRoom_SA_CompulsionAway</td></tr>
+<tr><td>0x220239</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NRoom_SN_UserColorNickInfo</td></tr>
+<tr><td>0x220311</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NTeam_CQ_Change</td></tr>
+<tr><td>0x220312</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NTeam_SA_Change</td></tr>
+<tr><td>0x220313</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NTeam_SN_Change</td></tr>
+<tr><td>0x220319</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NTeam_SN_ChangeLeader</td></tr>
+<tr><td>0x22031A</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NTeam_SN_ChangeTeamLeader</td></tr>
+<tr><td>0x220401</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NUser_SN_State</td></tr>
+<tr><td>0x220411</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NUser_SN_UserLevel</td></tr>
+<tr><td>0x220412</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NUser_SN_Record</td></tr>
+<tr><td>0x220421</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NUser_SN_ChangeNickName</td></tr>
+<tr><td>0x220431</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NUser_SN_ChangeTitle</td></tr>
+<tr><td>0x220501</td><td>NMatchup</td><td>NN</td><td>tPacket_NMatchup_NChat_NN_WaitRoom</td></tr>
+<tr><td>0x220502</td><td>NMatchup</td><td>NN</td><td>tPacket_NMatchup_NChat_NN_ChattingFail</td></tr>
+<tr><td>0x220503</td><td>NMatchup</td><td>NN</td><td>tPacket_NMatchup_NChat_NN_NotBattleTeam</td></tr>
+<tr><td>0x220505</td><td>NMatchup</td><td>NN</td><td>tPacket_NMatchup_NChat_NN_NotBattleAll</td></tr>
+<tr><td>0x220507</td><td>NMatchup</td><td>NN</td><td>tPacket_NMatchup_NChat_NN_BattleTeam</td></tr>
+<tr><td>0x220509</td><td>NMatchup</td><td>NN</td><td>tPacket_NMatchup_NChat_NN_BattleAll</td></tr>
+<tr><td>0x220510</td><td>NMatchup</td><td>NN</td><td>tPacket_NMatchup_NChat_NN_BattleTeamRadio</td></tr>
+<tr><td>0x220511</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NChat_CQ_Whisper</td></tr>
+<tr><td>0x220513</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChat_SN_Whisper</td></tr>
+<tr><td>0x220522</td><td>NMatchup</td><td>CN</td><td>tPacket_NMatchup_NChat_CN_DevCommand</td></tr>
+<tr><td>0x220523</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChat_SN_DevCommandFail</td></tr>
+<tr><td>0x220531</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NChat_SN_ChatPunish</td></tr>
+<tr><td>0x221102</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NInvite_SA_UserList</td></tr>
+<tr><td>0x221103</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NInvite_SN_UserList</td></tr>
+<tr><td>0x221105</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NInvite_SN_Invite</td></tr>
+<tr><td>0x221107</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NInvite_SN_Reject</td></tr>
+<tr><td>0x221111</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NInvite_CQ_Together</td></tr>
+<tr><td>0x221112</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NInvite_SA_Together</td></tr>
+<tr><td>0x221401</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NAdvertise_SN_Notice</td></tr>
+<tr><td>0x221501</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NEvent_SN_MapEventInfo</td></tr>
+<tr><td>0x221502</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NEvent_SN_EventMap</td></tr>
+<tr><td>0x222102</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_ReadyButtonFail</td></tr>
+<tr><td>0x222103</td><td>NMatchup</td><td>CN</td><td>tPacket_NMatchup_NPlay_CN_StartButton</td></tr>
+<tr><td>0x222104</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_StartButtonFail</td></tr>
+<tr><td>0x222111</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_BaseRoomInfo</td></tr>
+<tr><td>0x222112</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_BaseUserList</td></tr>
+<tr><td>0x222114</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_BattleInfo</td></tr>
+<tr><td>0x222121</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_ExchangeTeam</td></tr>
+<tr><td>0x222122</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_ExchangeRule</td></tr>
+<tr><td>0x222132</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_ExitButton</td></tr>
+<tr><td>0x222141</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NPlay_CQ_ChangeWeapon</td></tr>
+<tr><td>0x222142</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NPlay_SA_ChangeWeapon</td></tr>
+<tr><td>0x222143</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_ChangeWeapon</td></tr>
+<tr><td>0x222151</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NPlay_CQ_ItemUse</td></tr>
+<tr><td>0x222152</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NPlay_SA_ItemUse</td></tr>
+<tr><td>0x222153</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NPlay_SN_EndRoundPlayTime</td></tr>
+<tr><td>0x222214</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NResult_SN_UserScore</td></tr>
+<tr><td>0x222221</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NResult_SN_GameFinalResult</td></tr>
+<tr><td>0x222241</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NResult_SN_MapEventReward</td></tr>
+<tr><td>0x222251</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NResult_SN_PCRoomMileage</td></tr>
+<tr><td>0x222401</td><td>NTournament</td><td>CQ</td><td>tPacket_NTournament_NGame_CQ_JoinTournamentList</td></tr>
+<tr><td>0x222402</td><td>NTournament</td><td>SA</td><td>tPacket_NTournament_NGame_SA_JoinTournamentList</td></tr>
+<tr><td>0x222403</td><td>NTournament</td><td>SN</td><td>tPacket_NTournament_NGame_SN_JoinTournamentList</td></tr>
+<tr><td>0x222404</td><td>NTournament</td><td>SN</td><td>tPacket_NTournament_NGame_SN_JoinClannerList</td></tr>
+<tr><td>0x222405</td><td>NTournament</td><td>CQ</td><td>tPacket_NTournament_NGame_CQ_TournamentUpdate</td></tr>
+<tr><td>0x222406</td><td>NTournament</td><td>SA</td><td>tPacket_NTournament_NGame_SA_TournamentUpdate</td></tr>
+<tr><td>0x222411</td><td>NTournament</td><td>CQ</td><td>tPacket_NTournament_NGame_CQ_ProgressTournamentList</td></tr>
+<tr><td>0x222412</td><td>NTournament</td><td>SA</td><td>tPacket_NTournament_NGame_SA_ProgressTournamentList</td></tr>
+<tr><td>0x222413</td><td>NTournament</td><td>SN</td><td>tPacket_NTournament_NGame_SN_ProgressTournamentList</td></tr>
+<tr><td>0x222414</td><td>NTournament</td><td>CQ</td><td>tPacket_NTournament_NGame_CQ_ProgressTournament</td></tr>
+<tr><td>0x222415</td><td>NTournament</td><td>SA</td><td>tPacket_NTournament_NGame_SA_ProgressTournament</td></tr>
+<tr><td>0x222416</td><td>NTournament</td><td>SN</td><td>tPacket_NTournament_NGame_SN_ProgressTournament</td></tr>
+<tr><td>0x222421</td><td>NTournament</td><td>SN</td><td>tPacket_NTournament_NGame_SN_ExecuteRoomFail</td></tr>
+<tr><td>0x222422</td><td>NTournament</td><td>SN</td><td>tPacket_NTournament_NGame_SN_NoticeList</td></tr>
+<tr><td>0x222423</td><td>NTournament</td><td>SN</td><td>tPacket_NTournament_NGame_SN_RewardList</td></tr>
+<tr><td>0x223102</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_RegisterMatching</td></tr>
+<tr><td>0x223103</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_CompleteMatching</td></tr>
+<tr><td>0x223104</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_MatchingConditionList</td></tr>
+<tr><td>0x223112</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_CancelMatching</td></tr>
+<tr><td>0x223113</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_InitializeMatching</td></tr>
+<tr><td>0x223114</td><td>NMatchup</td><td>CN</td><td>tPacket_NMatchup_NQuickMatch_CN_BreakArenaRoom</td></tr>
+<tr><td>0x223115</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_BreakArenaRoom</td></tr>
+<tr><td>0x223116</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_InitializeArenaRoom</td></tr>
+<tr><td>0x223121</td><td>NMatchup</td><td>CQ</td><td>tPacket_NMatchup_NQuickMatch_CQ_DetailView</td></tr>
+<tr><td>0x223122</td><td>NMatchup</td><td>SA</td><td>tPacket_NMatchup_NQuickMatch_SA_DetailView</td></tr>
+<tr><td>0x223131</td><td>NMatchup</td><td>CN</td><td>tPacket_NMatchup_NQuickMatch_CN_ManualMatching</td></tr>
+<tr><td>0x223132</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_ManualMatching</td></tr>
+<tr><td>0x223133</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_ManualMatchingRequest</td></tr>
+<tr><td>0x223134</td><td>NMatchup</td><td>CN</td><td>tPacket_NMatchup_NQuickMatch_CN_ManualMatchingResponse</td></tr>
+<tr><td>0x223135</td><td>NMatchup</td><td>SN</td><td>tPacket_NMatchup_NQuickMatch_SN_ManualMatchingResponseFail</td></tr>
+<tr><td>0x230104</td><td>NBattle</td><td>SN</td><td>tPacket_NBattle_NGame_SN_Revive</td></tr>
+<tr><td>0x230136</td><td>NBattle</td><td>SN</td><td>tPacket_NBattle_NGame_SN_Bomb</td></tr>
+<tr><td>0x230142</td><td>NBattle</td><td>SN</td><td>tPacket_NBattle_NGame_SN_FlexibleCapture</td></tr>
+<tr><td>0x230151</td><td>NBattle</td><td>SN</td><td>tPacket_NBattle_NGame_SN_Captin</td></tr>
+<tr><td>0x230162</td><td>NBattle</td><td>SN</td><td>tPacket_NBattle_NGame_SN_Escape</td></tr>
+<tr><td>0x240102</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NEquipment_SA_Open</td></tr>
+<tr><td>0x240104</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NEquipment_SA_Close</td></tr>
+<tr><td>0x240108</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NEquipment_SA_ChangePart</td></tr>
+<tr><td>0x240121</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NEquipment_CQ_ActiveItem</td></tr>
+<tr><td>0x240122</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NEquipment_SA_ActiveItem</td></tr>
+<tr><td>0x240123</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NEquipment_CQ_DeleteItem</td></tr>
+<tr><td>0x240124</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NEquipment_SA_DeleteItem</td></tr>
+<tr><td>0x240126</td><td>Hanger</td><td>SA</td><td>tPacket_Hanger_NEquiment_SA_UseItem</td></tr>
+<tr><td>0x240131</td><td>Hanger</td><td>SN</td><td>tPacket_Hanger_NEquiment_SN_PackageItem</td></tr>
+<tr><td>0x240162</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NEquipment_SA_Unequip</td></tr>
+<tr><td>0x240202</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NPurchase_SA_Buy</td></tr>
+<tr><td>0x240204</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NPurchase_SA_CashBuy</td></tr>
+<tr><td>0x240301</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NDestroy_SN_LimitItemDestory</td></tr>
+<tr><td>0x240511</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NGift_CQ_Send</td></tr>
+<tr><td>0x240512</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NGift_SA_Send</td></tr>
+<tr><td>0x240513</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NGift_SN_Send</td></tr>
+<tr><td>0x240601</td><td>NHangar</td><td>ChangeNickName</td><td>tPacket_NHangar_CQ_ChangeNickName</td></tr>
+<tr><td>0x240602</td><td>NHangar</td><td>ChangeNickName</td><td>tPacket_NHangar_SA_ChangeNickName</td></tr>
+<tr><td>0x240603</td><td>NHangar</td><td>CheckNickName</td><td>tPacket_NHangar_CQ_CheckNickName</td></tr>
+<tr><td>0x240604</td><td>NHangar</td><td>CheckNickName</td><td>tPacket_NHangar_SA_CheckNickName</td></tr>
+<tr><td>0x240701</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NRandomBox_CQ_RewardList</td></tr>
+<tr><td>0x240702</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NRandomBox_SA_RewardList</td></tr>
+<tr><td>0x240703</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NRandomBox_SN_RewardItem</td></tr>
+<tr><td>0x240801</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NConvert_CQ_MainSkinUse</td></tr>
+<tr><td>0x240802</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NConvert_SA_MainSkinUse</td></tr>
+<tr><td>0x240901</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NMarble_CQ_WinnerList</td></tr>
+<tr><td>0x240902</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NMarble_SA_WinnerList</td></tr>
+<tr><td>0x240903</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NMarble_SN_WinnerList</td></tr>
+<tr><td>0x240904</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NMarble_SN_RewardItem</td></tr>
+<tr><td>0x240905</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NMarble_SN_Winner</td></tr>
+<tr><td>0x240906</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NMarble_CQ_SelectGamble</td></tr>
+<tr><td>0x240907</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NMarble_SA_SelectGamble</td></tr>
+<tr><td>0x240908</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NMarble_CQ_UsePointLuckyShop</td></tr>
+<tr><td>0x240909</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NMarble_SA_UsePointLuckyShop</td></tr>
+<tr><td>0x240910</td><td>NHangar</td><td>CQ</td><td>tPacket_NHangar_NMarble_CQ_UseCashLuckyShop</td></tr>
+<tr><td>0x240911</td><td>NHangar</td><td>SA</td><td>tPacket_NHangar_NMarble_SA_UseCashLuckyShop</td></tr>
+<tr><td>0x240912</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NMarble_SN_LuckyRewardItem</td></tr>
+<tr><td>0x240913</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NMarble_SN_LuckyWinnerList</td></tr>
+<tr><td>0x240914</td><td>NHangar</td><td>SN</td><td>tPacket_NHangar_NMarble_SN_LuckyWInner</td></tr>
+<tr><td>0x2A0101</td><td>NAchivement</td><td>SN</td><td>tPacket_NAchivement_NData_SN_BaseInfo</td></tr>
+<tr><td>0x2A0102</td><td>NAchivement</td><td>SN</td><td>tPacket_NAchivement_NData_SN_Diary</td></tr>
+<tr><td>0x2A0103</td><td>NAchivement</td><td>SN</td><td>tPacket_NAchivement_NData_SN_Progress</td></tr>
+<tr><td>0x310201</td><td>NMailBox</td><td>SN</td><td>tPacket_NMailBox_NMail_SN_Info</td></tr>
+<tr><td>0x310202</td><td>NMailBox</td><td>SN</td><td>tPacket_NMailBox_NMail_SN_Mail</td></tr>
+<tr><td>0x310211</td><td>NMailBox</td><td>CQ</td><td>tPacket_NMailBox_NMail_CQ_Send</td></tr>
+<tr><td>0x310212</td><td>NMailBox</td><td>SA</td><td>tPacket_NMailBox_NMail_SA_Send</td></tr>
+<tr><td>0x310213</td><td>NMailBox</td><td>SN</td><td>tPacket_NMailBox_NMail_SN_Send</td></tr>
+<tr><td>0x310214</td><td>NMailBox</td><td>CQ</td><td>tPacket_NMailBox_NMail_CQ_ReadTag</td></tr>
+<tr><td>0x310215</td><td>NMailBox</td><td>SA</td><td>tPacket_NMailBox_NMail_SA_ReadTag</td></tr>
+<tr><td>0x310216</td><td>NMailBox</td><td>CQ</td><td>tPacket_NMailBox_NMail_CQ_Refresh</td></tr>
+<tr><td>0x310218</td><td>NMailBox</td><td>CQ</td><td>tPacket_NMailBox_NMail_CQ_Delete</td></tr>
+<tr><td>0x310219</td><td>NMailBox</td><td>SA</td><td>tPacket_NMailBox_NMail_SA_Delete</td></tr>
+<tr><td>0x310301</td><td>NMailBox</td><td>SN</td><td>tPacket_NMailBox_NGift_SN_Info</td></tr>
+<tr><td>0x310302</td><td>NMailBox</td><td>SN</td><td>tPacket_NMailBox_NGift_SN_Gift</td></tr>
+<tr><td>0x310316</td><td>NMailBox</td><td>CQ</td><td>tPacket_NMailBox_NGift_CQ_ReceiveItem</td></tr>
+<tr><td>0x310317</td><td>NMailBox</td><td>SA</td><td>tPacket_NMailBox_NGift_SA_ReceiveItem</td></tr>
+<tr><td>0x310318</td><td>NMailBox</td><td>CQ</td><td>tPacket_NMailBox_NGift_CQ_Refresh</td></tr>
+<tr><td>0x31031A</td><td>NMailBox</td><td>CQ</td><td>tPacket_NMailBox_NGift_CQ_Delete</td></tr>
+<tr><td>0x31031B</td><td>NMailBox</td><td>SA</td><td>tPacket_NMailBox_NGift_SA_Delete</td></tr>
+<tr><td>0x320101</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NData_SN_FriendList</td></tr>
+<tr><td>0x320102</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NData_SN_NotHaveFriend</td></tr>
+<tr><td>0x320103</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NData_SN_NotLoad</td></tr>
+<tr><td>0x320104</td><td>NMessanger</td><td>CN</td><td>tPacket_NMessanger_NData_CN_Load</td></tr>
+<tr><td>0x320201</td><td>NMessanger</td><td>CN</td><td>tPacket_NMessanger_NFriend_CN_Add</td></tr>
+<tr><td>0x320202</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_AddResult</td></tr>
+<tr><td>0x320203</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_AddRequestToTarget</td></tr>
+<tr><td>0x320204</td><td>NMessanger</td><td>CN</td><td>tPacket_NMessanger_NFriend_CN_AddResponseFromTarget</td></tr>
+<tr><td>0x320205</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_AddResponseToTarget</td></tr>
+<tr><td>0x320206</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_AddNotifyToRequester</td></tr>
+<tr><td>0x320208</td><td>NMessanger</td><td>CQ</td><td>tPacket_NMessanger_NFriend_CQ_Delete</td></tr>
+<tr><td>0x320209</td><td>NMessanger</td><td>SA</td><td>tPacket_NMessanger_NFriend_SA_Delete</td></tr>
+<tr><td>0x320210</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_DeleteNotify</td></tr>
+<tr><td>0x320211</td><td>NMessanger</td><td>CN</td><td>tPacket_NMessanger_NFriend_CN_Chat</td></tr>
+<tr><td>0x320212</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_Chat</td></tr>
+<tr><td>0x320213</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_Online</td></tr>
+<tr><td>0x320214</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_Offline</td></tr>
+<tr><td>0x320221</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_ChangeClanInfo</td></tr>
+<tr><td>0x320231</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_ChangeNickName</td></tr>
+<tr><td>0x320232</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_ChangeLevel</td></tr>
+<tr><td>0x320233</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NFriend_SN_ChangeColor</td></tr>
+<tr><td>0x320301</td><td>NMessanger</td><td>CN</td><td>tPacket_NMessanger_NGame_CN_Together</td></tr>
+<tr><td>0x320302</td><td>NMessanger</td><td>SN</td><td>tPacket_NMessanger_NGame_SN_Together</td></tr>
+<tr><td>0x360102</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NInit_SN_LoadFail</td></tr>
+<tr><td>0x360103</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NInit_SN_NotClanner</td></tr>
+<tr><td>0x360105</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NInit_SN_ClanServerDisconnect</td></tr>
+<tr><td>0x360111</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NInit_CQ_Open</td></tr>
+<tr><td>0x360112</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NInit_SA_Open</td></tr>
+<tr><td>0x360121</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NInit_CQ_Close</td></tr>
+<tr><td>0x360122</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NInit_SA_Close</td></tr>
+<tr><td>0x360201</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NFactory_CQ_Search</td></tr>
+<tr><td>0x360202</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NFactory_SA_Search</td></tr>
+<tr><td>0x360211</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NFactory_CQ_CheckName</td></tr>
+<tr><td>0x360212</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NFactory_SA_CheckName</td></tr>
+<tr><td>0x360241</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NFactory_CQ_SignupList</td></tr>
+<tr><td>0x360242</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NFactory_SA_SignupList</td></tr>
+<tr><td>0x360251</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NFactory_CQ_Signup</td></tr>
+<tr><td>0x360252</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NFactory_SA_Signup</td></tr>
+<tr><td>0x360253</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NFactory_SN_Signup</td></tr>
+<tr><td>0x360261</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NFactory_CQ_Accept</td></tr>
+<tr><td>0x360262</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NFactory_SA_Accept</td></tr>
+<tr><td>0x360263</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NFactory_SN_Accept</td></tr>
+<tr><td>0x360264</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NFactory_SN_SignerAccept</td></tr>
+<tr><td>0x360271</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NFactory_CQ_Delete</td></tr>
+<tr><td>0x360272</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NFactory_SA_Delete</td></tr>
+<tr><td>0x360273</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NFactory_SN_Delete</td></tr>
+<tr><td>0x360274</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NFactory_SN_Reject</td></tr>
+<tr><td>0x360275</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NFactory_SN_SignerReject</td></tr>
+<tr><td>0x360302</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NData_SN_ClannerList</td></tr>
+<tr><td>0x360303</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NData_SN_SignupList</td></tr>
+<tr><td>0x360401</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_Nclanner_SN_Online</td></tr>
+<tr><td>0x360402</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_Offline</td></tr>
+<tr><td>0x360414</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_AddClanner</td></tr>
+<tr><td>0x360416</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_ChangeTitle</td></tr>
+<tr><td>0x360417</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_ChangeColor</td></tr>
+<tr><td>0x360421</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NClanner_CQ_Delete</td></tr>
+<tr><td>0x360422</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NClanner_SA_Delete</td></tr>
+<tr><td>0x360423</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_Secede</td></tr>
+<tr><td>0x360424</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_Kick</td></tr>
+<tr><td>0x360461</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_ClannerListInChannel</td></tr>
+<tr><td>0x360462</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_ClannerListInRoom</td></tr>
+<tr><td>0x360463</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_DeleteClannerInfoInChannel</td></tr>
+<tr><td>0x360464</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NClanner_SN_DeleteClannerInfoInRoom</td></tr>
+<tr><td>0x360521</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NUpdate_CQ_ChangeClanMarkPreCheck</td></tr>
+<tr><td>0x360522</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NUpdate_SA_ChangeClanMarkPreCheck</td></tr>
+<tr><td>0x360523</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NUpdate_CQ_ChangeClanMark</td></tr>
+<tr><td>0x360524</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NUpdate_SA_ChangeClanMark</td></tr>
+<tr><td>0x360525</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NUpdate_SN_ChangeClanMark</td></tr>
+<tr><td>0x360531</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NUpdate_CQ_ChangeClanNamePreCheck</td></tr>
+<tr><td>0x360532</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NUpdate_SA_ChangeClanNamePreCheck</td></tr>
+<tr><td>0x360533</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NUpdate_CQ_ChangeClanName</td></tr>
+<tr><td>0x360534</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NUpdate_SA_ChangeClanName</td></tr>
+<tr><td>0x360535</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NUpdate_SN_ChangeClanName</td></tr>
+<tr><td>0x360551</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NUpdate_SN_ChangeNickName</td></tr>
+<tr><td>0x360571</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NUpdate_SN_UpdateClanLevel</td></tr>
+<tr><td>0x360572</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NUpdate_SN_ResetClanRecord</td></tr>
+<tr><td>0x360712</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NInvite_SA_Invite</td></tr>
+<tr><td>0x360713</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NInvite_SN_InviteToUser</td></tr>
+<tr><td>0x360714</td><td>NGuild</td><td>CN</td><td>tPacket_NGuild_NInvite_CN_InviteReject</td></tr>
+<tr><td>0x360715</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NInvite_SN_InviteReject</td></tr>
+<tr><td>0x360801</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NBattle_SN_ClanRecordNotify</td></tr>
+<tr><td>0x360802</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NBattle_SN_ClannerRecordNotify</td></tr>
+<tr><td>0x360901</td><td>NGuild</td><td>CN</td><td>tPacket_NGuild_NGame_CN_Invite</td></tr>
+<tr><td>0x360902</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NGame_SN_Invite</td></tr>
+<tr><td>0x360903</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NGame_SN_InviteFail</td></tr>
+<tr><td>0x360911</td><td>NGuild</td><td>CN</td><td>tPacket_NGuild_NGame_CN_Reject</td></tr>
+<tr><td>0x360912</td><td>NGuild</td><td>SN</td><td>tPacket_NGuild_NGame_SN_Reject</td></tr>
+<tr><td>0x360921</td><td>NGuild</td><td>CQ</td><td>tPacket_NGuild_NGame_CQ_Together</td></tr>
+<tr><td>0x360922</td><td>NGuild</td><td>SA</td><td>tPacket_NGuild_NGame_SA_Together</td></tr>
+<tr><td>0x420201</td><td>NHosting</td><td>CanHostSyn</td><td>tPacket_NHosting_NHost_CanHostSyn</td></tr>
+<tr><td>0x420301</td><td>NHosting</td><td>SN</td><td>tPacket_NHosting_NGuest_SN_Waiting</td></tr>
+<tr><td>0x420302</td><td>NHosting</td><td>SN</td><td>tPacket_NHosting_NGuest_SN_HostingFail</td></tr>
+<tr><td>0x420303</td><td>NHosting</td><td>SN</td><td>tPacket_NHosting_NGuest_SN_HostConnect</td></tr>
+<tr><td>0x420310</td><td>NHosting</td><td>SN</td><td>tPacket_NHosting_NGuest_SN_BattleStart</td></tr>
+<tr><td>0x420320</td><td>NHosting</td><td>SN</td><td>tPacket_NHosting_NGuest_SN_UserExit</td></tr>
+<tr><td>0x420321</td><td>NHosting</td><td>SN</td><td>tPacket_NHosting_NGuest_SN_HostDisConnect</td></tr>
+<tr><td>0x510101</td><td>NInsperctor</td><td>SN</td><td>tPacket_NInsperctor_NInit_SN_Login</td></tr>
+<tr><td>0x510203</td><td>NInsperctor</td><td>SN</td><td>tPacket_NInsperctor_NChannel_SN_AllNotify</td></tr>
+    </tbody>
+  </table>
+</details>
+
+</body></html>
