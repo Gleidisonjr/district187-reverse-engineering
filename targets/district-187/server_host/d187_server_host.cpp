@@ -11,7 +11,9 @@
 #include <cwchar>
 #include <cstdarg>
 #include <intrin.h>
+#include <psapi.h>
 #pragma comment(lib, "ws2_32.lib")
+#pragma comment(lib, "psapi.lib")
 
 // LithTech Jupiter EX ABI structures (verified empirically against Engine_Server.dll)
 #define SI_VERSION 2
@@ -90,7 +92,8 @@ struct StartGameRequest {
 };
 #pragma pack(pop)
 
-static FILE* g_LogFile = nullptr;
+static FILE*   g_LogFile = nullptr;
+static HMODULE g_hEngine = nullptr; // set in InstallEngineHooks
 
 static void LogLine(const char* fmt, ...) {
     char buf[1024];
@@ -120,6 +123,8 @@ static int   g_RespawnDelayTicks = -1;
 static uint8_t g_LastPlayerState = 255; // 255=untracked; 0=PS_ALIVE; 4=PS_DEAD
 static int   g_KillCount = 0;
 static const int KILL_LIMIT = 30;
+static int   g_BotCount = 0;
+static bool  g_BotSpawnDone = false;
 
 // Hook CClientData::GetModelRecord (GameServer.dll RVA 0x4D020, 6-byte prologue: 81 EC DC 00 00 00)
 // Called by CPlayerObj::PreCreateSpecialFX (+0x7B85B) BEFORE Engine_Server creates the LTObject!
@@ -644,6 +649,7 @@ static void __cdecl HookedWriteModelFiles(void* pObj, void* pPacket) {
 
 static void InstallEngineHooks(HMODULE hEngine) {
     if (!hEngine) return;
+    g_hEngine = hEngine;
     uint8_t* fn = (uint8_t*)hEngine + 0x5DD7D;
     // Verify expected 9-byte prologue
     static const uint8_t expected[9] = { 0x55, 0x8B, 0xEC, 0x81, 0xEC, 0x0C, 0x01, 0x00, 0x00 };
@@ -669,6 +675,368 @@ static void InstallEngineHooks(HMODULE hEngine) {
         FlushInstructionCache(GetCurrentProcess(), fn, 9);
         LogLine("[+] Installed sm_WriteModelFiles hook at %p (RVA 0x5DD7D)\n", (void*)fn);
     }
+}
+
+// ============================================================
+// ILTServer slot 55 arg probe: hook the fn-ptr table entry directly
+// (same mechanism as KickClient hook) to capture what GameServer.dll
+// passes as ObjectCreateStruct*.  Log once per unique class-name string.
+// ============================================================
+typedef uint32_t (__cdecl* CreateObjSlot55Fn)(void* pOCS);
+static CreateObjSlot55Fn g_OrigCreateObjSlot55 = nullptr;
+
+static uint32_t __cdecl HookedCreateObjSlot55(void* pOCS) {
+    static int s_LogCount = 0;
+    if (s_LogCount < 20 && pOCS && !IsBadReadPtr(pOCS, 128)) {
+        s_LogCount++;
+        uint32_t* dw = (uint32_t*)pOCS;
+        LogLine("[SLOT55-ARG] CreateObject call #%d: pOCS=%p dw[0..3]=%08X %08X %08X %08X\n",
+                s_LogCount, pOCS, dw[0], dw[1], dw[2], dw[3]);
+        // Scan first 256 bytes for a printable ASCII string (class name)
+        const char* p = (const char*)pOCS;
+        for (int off = 0; off + 4 < 256; off++) {
+            if (p[off] >= 0x20 && p[off] < 0x7F && p[off+1] >= 0x20 &&
+                p[off+2] >= 0x20 && p[off+3] >= 0x20) {
+                // Count run length
+                int run = 0;
+                while (off + run < 256 && p[off+run] >= 0x20 && p[off+run] < 0x7F) run++;
+                if (run >= 3) {
+                    char tmp[64] = {0};
+                    int n = run < 63 ? run : 63;
+                    memcpy(tmp, p + off, n);
+                    LogLine("[SLOT55-ARG]   str @ +%d (len %d): '%s'\n", off, run, tmp);
+                    off += run - 1; // skip the string
+                }
+            }
+        }
+    }
+    return g_OrigCreateObjSlot55(pOCS);
+}
+
+static void InstallSlot55ArgProbe(HMODULE hGS) {
+    LogLine("[SLOT55-ARG] InstallSlot55ArgProbe hGS=%p\n", (void*)hGS);
+    if (!hGS) return;
+    uint8_t* pLTServer = *(uint8_t**)((uint8_t*)hGS + 0x1E5AA8);
+    LogLine("[SLOT55-ARG] pLTServer=%p\n", (void*)pLTServer);
+    if (!pLTServer) { LogLine("[SLOT55-ARG] g_pLTServer is NULL\n"); return; }
+
+    CreateObjSlot55Fn* pSlot = (CreateObjSlot55Fn*)(pLTServer + 0x0DC);
+    g_OrigCreateObjSlot55 = *pSlot;
+
+    DWORD oldProt = 0;
+    if (VirtualProtect(pSlot, sizeof(void*), PAGE_READWRITE, &oldProt)) {
+        *pSlot = &HookedCreateObjSlot55;
+        VirtualProtect(pSlot, sizeof(void*), oldProt, &oldProt);
+        LogLine("[SLOT55-ARG] Hooked ILTServer slot 55 (offset 0x0DC) @ %p (orig=%p)\n",
+                (void*)pSlot, (void*)g_OrigCreateObjSlot55);
+    } else {
+        LogLine("[SLOT55-ARG] VirtualProtect failed for slot 55 @ %p\n", (void*)pSlot);
+    }
+}
+
+// ============================================================
+// ILTServer::CreateObject SLOT PROBE
+// Goal: identify which ILTServer fn-ptr table slot is CreateObject.
+// Method: 5-byte JMP hook on Engine_Server.dll 0x1006c2d6 (CreateObject
+//         wrapper). On each call, walk the EBP frame chain to find the
+//         first return address inside GameServer.dll, then heuristically
+//         decode the call-site bytes to extract the slot offset.
+// Once the slot is confirmed in the log, hardcode it and implement bots.
+// ============================================================
+
+static uint8_t* g_COWTrampoline        = nullptr; // trampoline for original fn
+static bool     g_COWProbeInstalled    = false;
+
+// Heuristic: given a GameServer.dll return address, scan backwards for
+// the indirect-call instruction and the preceding slot-load to infer slot#.
+static void AnalyzeGSCallSite(uint8_t* retAddr, uint8_t* gsBase) {
+    // The call was: call [reg] or call reg — 2 bytes (FF D0..FF D7, or FF 10..FF 17)
+    uint8_t* callInst = retAddr - 2;
+    bool isCallReg = (callInst[0] == 0xFF && (callInst[1] & 0xF8) == 0xD0);  // FF D0-D7
+    bool isCallMem = (callInst[0] == 0xFF && (callInst[1] & 0xC7) == 0x10);  // FF /2 [reg]
+    if (!isCallReg && !isCallMem) {
+        LogLine("  [SLOT-PROBE] call-site bytes: %02X %02X — not FF D? or FF /2, manual check needed\n",
+                callInst[0], callInst[1]);
+        return;
+    }
+
+    // Scan back up to 16 bytes for the register-load pattern:
+    //   8B Cx NN        = mov reg, [reg + disp8]   (disp8 = slot*4, N <= 127)
+    //   8B Cx NN NN NN NN = mov reg, [reg + disp32]  (slot >= 32)
+    for (int back = 3; back <= 16; back++) {
+        uint8_t* p = callInst - back;
+        if (p < gsBase) break;
+        // 8B /r with disp8 (mod=01): bytes 8B [ModRM with mod=01] [disp8]
+        if (p[0] == 0x8B && (p[1] & 0xC0) == 0x40) {
+            uint8_t disp8 = p[2];
+            if (disp8 % 4 == 0 && disp8 <= 136 * 4) {
+                LogLine("  [SLOT-PROBE] -> ILTServer slot %u (disp8=+0x%02X, instr @ RVA 0x%05X)\n",
+                        (unsigned)(disp8 / 4), (unsigned)disp8,
+                        (uint32_t)(p - gsBase));
+                return;
+            }
+        }
+        // 8B /r with disp32 (mod=10): bytes 8B [ModRM with mod=10] [4-byte disp]
+        if (p[0] == 0x8B && (p[1] & 0xC0) == 0x80 && back >= 6) {
+            uint32_t disp32 = 0;
+            memcpy(&disp32, p + 2, 4);
+            if (disp32 % 4 == 0 && disp32 <= 136 * 4) {
+                LogLine("  [SLOT-PROBE] -> ILTServer slot %u (disp32=+0x%03X, instr @ RVA 0x%05X)\n",
+                        (unsigned)(disp32 / 4), disp32,
+                        (uint32_t)(p - gsBase));
+                return;
+            }
+        }
+    }
+    LogLine("  [SLOT-PROBE] -> could not auto-identify slot from call site — check disassembly at GS RVA 0x%05X\n",
+            (uint32_t)(retAddr - gsBase));
+}
+
+// Called from CreateObjProbeThunk (cdecl, pCallerEbp = thunk's EBP).
+// pCallerEbp layout: [0]=old_EBP (from 0x1006e742 frame), [1]=retAddr_to_0x1006e742
+//
+// Strategy: world-loading creates many objects internally (all Engine_Server.dll frames).
+// Player-spawn calls originate from GameServer.dll (via ILTServer fn-ptr dispatch).
+// Only log calls where the EBP chain reaches GameServer.dll — those identify the slot.
+static void __cdecl RecordCreateObjProbe(uint16_t objType, uint32_t* pCallerEbp) {
+    static int s_GsCalls  = 0;   // GS-originated calls logged (limit 5)
+    static int s_Internal = 0;   // engine-internal calls skipped (for diagnostics)
+    if (s_GsCalls >= 5 || !g_hGameServer) return;
+
+    uint8_t* gsBase = (uint8_t*)g_hGameServer;
+    uint8_t* eBase  = (uint8_t*)g_hEngine;
+
+    // First pass: quick scan for a GameServer.dll return address (don't log yet)
+    uint32_t gsRetAddr = 0;
+    uint32_t* ebp = pCallerEbp;
+    for (int i = 0; i < 20 && ebp; i++) {
+        if ((uint32_t)ebp < 0x10000 || (uint32_t)ebp > 0x7FFF0000) break;
+        uint32_t ra = ebp[1];
+        if (gsBase && ra >= (uint32_t)gsBase && ra < (uint32_t)gsBase + 0x1A0000) {
+            gsRetAddr = ra; break;
+        }
+        uint32_t next = ebp[0];
+        if (next <= (uint32_t)ebp) break;
+        ebp = (uint32_t*)next;
+    }
+
+    if (!gsRetAddr) {
+        s_Internal++;
+        return; // engine-internal call — not via ILTServer from GameServer.dll
+    }
+
+    s_GsCalls++;
+    LogLine("[SLOT-PROBE] === CreateObject(objType=0x%04X) GS call #%d (skipped %d internal) ===\n",
+            (unsigned)objType, s_GsCalls, s_Internal);
+
+    // Dump CreateObject args from probe thunk's pCallerEbp:
+    // pCallerEbp[2]=hParent, [3]=pOCS, [4]=hClass
+    void* hParent = (void*)pCallerEbp[2];
+    void* argPOCS  = (void*)pCallerEbp[3];
+    void* hClass   = (void*)pCallerEbp[4];
+    LogLine("[SLOT-PROBE]   args: hParent=%p pOCS=%p hClass=%p\n", hParent, argPOCS, hClass);
+    if (argPOCS && !IsBadReadPtr(argPOCS, 48)) {
+        uint32_t* dw = (uint32_t*)argPOCS;
+        LogLine("[SLOT-PROBE]   pOCS dw[0..6]: %08X %08X %08X | %08X %08X %08X %08X\n",
+                dw[0], dw[1], dw[2], dw[3], dw[4], dw[5], dw[6]);
+        float* fv = (float*)argPOCS;
+        LogLine("[SLOT-PROBE]   pOCS as float[1..7]: %.2f %.2f %.2f | %.2f %.2f %.2f %.2f\n",
+                fv[1], fv[2], fv[3], fv[4], fv[5], fv[6], fv[7]);
+    }
+
+    // Second pass: log full chain until GameServer.dll frame, then analyse the call site
+    ebp = pCallerEbp;
+    for (int i = 0; i < 20 && ebp; i++) {
+        if ((uint32_t)ebp < 0x10000 || (uint32_t)ebp > 0x7FFF0000) break;
+        uint32_t retAddr = ebp[1];
+        const char* mod = "unknown";
+        uint32_t rva = retAddr;
+        bool inGS = false;
+        if (gsBase && retAddr >= (uint32_t)gsBase && retAddr < (uint32_t)gsBase + 0x1A0000) {
+            mod = "GameServer.dll"; rva = retAddr - (uint32_t)gsBase; inGS = true;
+        } else if (eBase && retAddr >= (uint32_t)eBase && retAddr < (uint32_t)eBase + 0x150000) {
+            mod = "Engine_Server.dll"; rva = retAddr - (uint32_t)eBase;
+        }
+        LogLine("  frame[%d]: 0x%08X (%s RVA 0x%05X)\n", i, retAddr, mod, rva);
+        if (inGS) {
+            AnalyzeGSCallSite((uint8_t*)retAddr, gsBase);
+            break;
+        }
+        uint32_t next = ebp[0];
+        if (next <= (uint32_t)ebp) break;
+        ebp = (uint32_t*)next;
+    }
+}
+
+// Naked thunk — receives control via 5-byte JMP patched over Engine_Server.dll 0x1006c2d6.
+// Calling convention: __thiscall (ecx = CServerMgr*, first stack arg = objType @ [ESP+0] = ret).
+// After `push ebp; mov ebp, esp`: [EBP+4]=retAddr_to_caller, [EBP+8]=objType (first stack arg).
+__declspec(naked) static void CreateObjProbeThunk() {
+    __asm {
+        push    ebp
+        mov     ebp, esp
+        push    ecx                             // save 'this' (thiscall)
+        movzx   eax, word ptr [ebp + 8]         // arg1 = objType (first stack arg)
+        cmp     ax, 0xFFFF
+        je      probe_skip
+        push    ebp                             // arg2: our EBP (chain: [0]=old_EBP, [1]=retAddr)
+        push    eax                             // arg1: objType
+        call    RecordCreateObjProbe
+        add     esp, 8
+    probe_skip:
+        pop     ecx                             // restore 'this'
+        pop     ebp
+        jmp     dword ptr [g_COWTrampoline]     // execute original prologue bytes, continue at fn+10
+    }
+}
+
+// OCS wrapper matches GameServer.dll SpawnObject stack layout (RVA 0xD3FBD):
+// pOCS = wrapper_base + 0x08; pos at pOCS+0x04..+0x0C; rot quat at pOCS+0x14..+0x20
+struct D187_OCS_Wrapper {
+    uint8_t  prePad[8];  // 8-byte prefix before pOCS (zeroed)
+    uint32_t hdr;        // pOCS+0x00: zeroed header
+    float    pos[3];     // pOCS+0x04..+0x0C: x, y, z
+    uint32_t flags;      // pOCS+0x10: zeroed
+    float    rot[4];     // pOCS+0x14..+0x20: qx, qy, qz, qw (identity = 0,0,0,1.0)
+    uint8_t  tail[64];   // extra zeroed tail for any unseen fields
+};
+typedef void* (__cdecl* D187_FindClassFn)(int, const char*);
+typedef void* (__cdecl* D187_CreateObjFn)(void* hParent, void* pOCS, void* hClass);
+
+static void SpawnBots(HMODULE hGS) {
+    if (!hGS || g_BotSpawnDone || g_BotCount <= 0) return;
+    g_BotSpawnDone = true;
+
+    uint8_t* gsBase = (uint8_t*)hGS;
+
+    void* pLTServer = *(void**)(gsBase + 0x1E5AA8);
+    if (!pLTServer) { LogLine("[BOT] pLTServer NULL — aborting\n"); return; }
+
+    D187_CreateObjFn pCreateObj = (D187_CreateObjFn)(((void**)pLTServer)[0xDC / 4]);
+
+    // FindClass IAT thunk at GS .rdata RVA 0x18C290 (patched at runtime by OS loader)
+    D187_FindClassFn pFindClass = *(D187_FindClassFn*)(gsBase + 0x18C290);
+    void* hClass = nullptr;
+    if (pFindClass && !IsBadCodePtr((FARPROC)pFindClass)) {
+        __try { hClass = pFindClass(0, "CPlayerObj"); }
+        __except (EXCEPTION_EXECUTE_HANDLER) { hClass = nullptr; }
+    }
+    LogLine("[BOT] FindClass(\"CPlayerObj\") -> hClass=%p\n", hClass);
+
+    // Spawn positions near Arrival Gangster spawn cluster (player observed at -2885,165,-970)
+    static const float kBotPos[][3] = {
+        { -2820.0f, 165.0f, -920.0f },
+        { -2760.0f, 165.0f, -870.0f },
+        { -2700.0f, 165.0f, -820.0f },
+        { -2640.0f, 165.0f, -770.0f },
+        { -2580.0f, 165.0f, -720.0f },
+        { -2520.0f, 165.0f, -670.0f },
+        { -2460.0f, 165.0f, -620.0f },
+        { -2400.0f, 165.0f, -570.0f },
+    };
+    int actualBots = g_BotCount < 8 ? g_BotCount : 8;
+    int spawned = 0;
+    for (int i = 0; i < actualBots; i++) {
+        D187_OCS_Wrapper ocs; memset(&ocs, 0, sizeof(ocs));
+        ocs.pos[0] = kBotPos[i][0];
+        ocs.pos[1] = kBotPos[i][1];
+        ocs.pos[2] = kBotPos[i][2];
+        ocs.rot[3] = 1.0f; // identity quaternion w=1
+        void* pOCS = &ocs.hdr; // 8 bytes into wrapper
+        void* hBot = nullptr;
+        __try { hBot = pCreateObj(nullptr, pOCS, hClass); }
+        __except (EXCEPTION_EXECUTE_HANDLER) {
+            LogLine("[BOT] bot%d: CreateObject exception\n", i);
+            continue;
+        }
+        if (hBot) {
+            LogLine("[BOT] bot%d spawned: hObj=%p pos=(%.1f,%.1f,%.1f)\n",
+                    i, hBot, kBotPos[i][0], kBotPos[i][1], kBotPos[i][2]);
+            spawned++;
+        } else {
+            LogLine("[BOT] bot%d: CreateObject returned NULL\n", i);
+        }
+    }
+    LogLine("[BOT] SpawnBots done: %d/%d spawned\n", spawned, actualBots);
+}
+
+static void InstallCreateObjProbe(HMODULE hEngine, HMODULE hGS) {
+    if (!hEngine || !hGS) return;
+
+    // Engine_Server.dll RVA 0x6C2D6 = CreateObject wrapper (VA 0x1006c2d6)
+    uint8_t* target = (uint8_t*)hEngine + 0x6C2D6;
+
+    // Log the first 10 bytes so we can verify even if the hook fails
+    LogLine("[PROBE] Engine_Server.dll+0x6C2D6 first 10 bytes:");
+    for (int i = 0; i < 10; i++) LogLine(" %02X", target[i]);
+    LogLine("\n");
+
+    // Determine minimum instruction-aligned patch size (must be >= 5 for a rel32 JMP).
+    // We walk the common x86 prologue instruction lengths until we cover at least 5 bytes.
+    // Verified against 0x1006c2d6 first 10 bytes: 55 8B EC 56 8B 75 08 B8 FF FF
+    //   55       push ebp        (1)
+    //   8B EC    mov ebp, esp    (2)  → 3 bytes, need more
+    //   56       push esi        (1)  → 4 bytes, need more
+    //   8B 75 08 mov esi,[ebp+8] (3)  → 7 bytes, >= 5 ✓
+    // patchLen = 7 for this function; computed at runtime for resilience.
+    static const auto instrLen = [](const uint8_t* p) -> int {
+        uint8_t op = p[0], rm = (p[1] >> 0) & 7, mod = (p[1] >> 6);
+        if ((op >= 0x50 && op <= 0x5F) || op == 0x90 || op == 0xC3 || op == 0xC9) return 1;
+        if (op == 0x68) return 5;
+        if (op == 0x6A) return 2;
+        if (op >= 0xB8 && op <= 0xBF) return 5;
+        if (op == 0x81) return 6;
+        if (op == 0x83) return 3;
+        if (op == 0x8B || op == 0x89) {
+            if (mod == 3) return 2;
+            int base = (rm == 4) ? 1 : 0; // SIB byte
+            if (mod == 0) return (rm == 5) ? 6 : 2 + base;
+            if (mod == 1) return 3 + base;
+            if (mod == 2) return 6 + base;
+        }
+        return 1; // safe fallback
+    };
+    int patchLen = 0;
+    while (patchLen < 5) patchLen += instrLen(target + patchLen);
+    LogLine("[PROBE] Computed patchLen=%d for Engine_Server.dll+0x6C2D6\n", patchLen);
+
+    // Safety: byte 0 must look like a function prologue
+    static const uint8_t kOk[] = { 0x55, 0x53, 0x56, 0x57, 0x81, 0x83, 0x8B, 0x6A };
+    bool valid = false;
+    for (uint8_t b : kOk) if (target[0] == b) { valid = true; break; }
+    if (!valid) {
+        LogLine("[PROBE] Unexpected start byte 0x%02X — hook skipped\n", target[0]);
+        return;
+    }
+
+    // Trampoline: copy original patchLen bytes, then JMP back to target+patchLen
+    g_COWTrampoline = (uint8_t*)VirtualAlloc(nullptr, 32,
+                          MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!g_COWTrampoline) { LogLine("[PROBE] VirtualAlloc failed\n"); return; }
+
+    memcpy(g_COWTrampoline, target, patchLen);
+    g_COWTrampoline[patchLen] = 0xE9;
+    int32_t backRel = (int32_t)((target + patchLen) - (g_COWTrampoline + patchLen + 5));
+    memcpy(g_COWTrampoline + patchLen + 1, &backRel, 4);
+
+    // Patch target: 5-byte JMP to thunk + NOPs to fill patchLen
+    DWORD oldProt = 0;
+    if (!VirtualProtect(target, patchLen, PAGE_EXECUTE_READWRITE, &oldProt)) {
+        LogLine("[PROBE] VirtualProtect failed for target %p\n", (void*)target);
+        VirtualFree(g_COWTrampoline, 0, MEM_RELEASE);
+        g_COWTrampoline = nullptr;
+        return;
+    }
+    target[0] = 0xE9;
+    int32_t fwdRel = (int32_t)((uint8_t*)&CreateObjProbeThunk - (target + 5));
+    memcpy(target + 1, &fwdRel, 4);
+    memset(target + 5, 0x90, patchLen - 5);
+    VirtualProtect(target, patchLen, oldProt, &oldProt);
+    FlushInstructionCache(GetCurrentProcess(), target, patchLen);
+
+    g_COWProbeInstalled = true;
+    LogLine("[PROBE] CreateObject wrapper hooked @ Engine_Server.dll+0x6C2D6 (%p)\n",
+            (void*)target);
 }
 
 static void InstallGameServerLogHook(HMODULE hGS) {
@@ -710,6 +1078,10 @@ static void InstallGameServerLogHook(HMODULE hGS) {
                        &g_GetNetClientDataTrampoline, "CClientData::GetNetClientData (RVA 0x4CFD0)")) {
         g_OrigGetNetClientData = (GetNetClientDataFn)g_GetNetClientDataTrampoline;
     }
+    // Probe: find ILTServer::CreateObject slot (logs slot# on first player spawn)
+    InstallCreateObjProbe(g_hEngine, hGS);
+    // Secondary probe: hook slot 55 fn-ptr directly to log ObjectCreateStruct* args
+    InstallSlot55ArgProbe(hGS);
 }
 
 // ServerAppHandler callback interface (LithTech Jupiter EX - no virtual destructor in slot 0!)
@@ -725,7 +1097,72 @@ public:
         return 0;
     }
     virtual LTRESULT ConsoleOutputFn(const char* pMsg) {
-        if (pMsg) LogLine("[Engine] %s\n", pMsg);
+        if (!pMsg) return 0;
+        // ---------------------------------------------------------------------
+        // Filter "LoadObjects - Server is missing class <name>" messages.
+        //
+        // RE finding (see notes/d187-missing-classes-gearitem-ctfflag-controlpoint.md):
+        //   GameServer.dll (ObjectDLLSetup @ RVA 0x5B9C0) registers exactly
+        //   133 server-side object classes via a static linked list anchored
+        //   at 0x101F056C. The following 5 class symbols appear inside shipped
+        //   .World00p files but were NEVER compiled into this D187/S2 Rebirth
+        //   build of GameServer.dll (they live in ClientFx.dll / GameClient.dll
+        //   only, or were stripped entirely):
+        //     - Controller    (singleton DEdit director; present in all 22 worlds)
+        //     - GearItem      (DeadWood1 only - 16 refs)
+        //     - CTFFlag       (DeadWood1 only -  4 refs)
+        //     - CTFFlagBase   (DeadWood1 only -  4 refs)
+        //     - ControlPoint  (DeadWood1 only - 10 refs)
+        //
+        //   Engine_Server.dll CServerMgr::LoadObjects (@ 0x1006027E) treats a
+        //   NULL ClassDef as a WARNING, not a fatal error: the object is simply
+        //   skipped. We support TDM/BOMB/ELIMINATION only; none of these modes
+        //   consume CTF/DOM/Gear classes, so the ONLY runtime effect is:
+        //     - DeadWood1 loses its CTF/DOM gameplay props (safe for TDM).
+        //     - Controller orphan entity never spawns (no observed impact).
+        //
+        // Policy:
+        //   - Downgrade the 5 known-absent classes to [EXPECTED] (one-shot per class).
+        //   - Any OTHER missing-class name is a real bug and stays as [WARN].
+        // ---------------------------------------------------------------------
+        const char* pNeedle = strstr(pMsg, "is missing class");
+        if (pNeedle) {
+            // Extract the class name (last whitespace-separated token, strip quotes)
+            const char* pName = pNeedle + strlen("is missing class");
+            while (*pName == ' ' || *pName == '\t' || *pName == '\'') ++pName;
+            char cls[64] = {0};
+            size_t i = 0;
+            while (*pName && *pName != '\'' && *pName != '\n' && *pName != '\r' && i < sizeof(cls) - 1) {
+                cls[i++] = *pName++;
+            }
+            // Trim trailing spaces/punct
+            while (i > 0 && (cls[i-1] == ' ' || cls[i-1] == '\t')) cls[--i] = 0;
+
+            static const char* kExpected[] = {
+                "Controller", "GearItem", "CTFFlag", "CTFFlagBase", "ControlPoint"
+            };
+            bool expected = false;
+            for (const char* e : kExpected) {
+                if (strcmp(cls, e) == 0) { expected = true; break; }
+            }
+            // One-shot per class to keep the log clean during world load
+            static char s_seen[16][64] = {{0}};
+            static int  s_nSeen = 0;
+            bool firstTime = true;
+            for (int k = 0; k < s_nSeen; ++k) {
+                if (strcmp(s_seen[k], cls) == 0) { firstTime = false; break; }
+            }
+            if (firstTime && s_nSeen < 16) {
+                strncpy(s_seen[s_nSeen++], cls, sizeof(s_seen[0]) - 1);
+            }
+            if (firstTime) {
+                LogLine("[Engine][%s] %s (class='%s' not registered by GameServer.dll ObjectDLLSetup)\n",
+                        expected ? "EXPECTED" : "WARN", pMsg, cls);
+            }
+            // Silently drop subsequent duplicates of the same class
+            return 0;
+        }
+        LogLine("[Engine] %s\n", pMsg);
         return 0;
     }
     virtual LTRESULT OutOfMemory() {
@@ -816,6 +1253,9 @@ int main(int argc, char** argv) {
                 gameMode = MODE_TDM; // default for unrecognised values
         } else if (strcmp(argv[i], "--timeout") == 0 && i + 1 < argc) {
             maxSeconds = atoi(argv[++i]);
+        } else if (strcmp(argv[i], "--bots") == 0 && i + 1 < argc) {
+            int n = atoi(argv[++i]);
+            g_BotCount = (n >= 0 && n <= 8) ? n : 0;
         }
     }
 
@@ -1196,6 +1636,10 @@ int main(int argc, char** argv) {
                 pPlr[0x934] = 1; // m_bClientLoaded = true
                 pPlr[0x935] = 1; // m_bReadyToRespawn = true
                 LogLine("[+] Triggered SetMissionState(4 [IN_PLAY]) + native CPlayerObj::Respawn() on %p\n", g_LastPlayerObj);
+
+                // 5. Spawn PvE bots after real player is in-world
+                if (g_BotCount > 0 && !g_BotSpawnDone)
+                    SpawnBots(hGS);
             }
         }
         if (g_LastPlayerObj && g_RespawnDelayTicks == 0 && ticks % 300 == 0 && hGS) {

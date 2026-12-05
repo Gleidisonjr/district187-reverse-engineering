@@ -1,0 +1,62 @@
+# Pre-commit hooks for District 187 Reverse Engineering
+# Install locally with:
+#   pip install pre-commit && pre-commit install
+# Run manually:
+#   pre-commit run --all-files
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+        exclude: '(?x)^(
+            targets/.*/data/.*\.db
+            | targets/.*/extracted/.*
+            | targets/.*/client-rebirth/.*
+          )$'
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.3.0
+    hooks:
+      - id: codespell
+        args:
+          - --ignore-words-list=crate,fo,hist,nd,ot,te,thead,ba,hel,wer
+          - --skip=*.db,*.bin,*.ResDt,*.Res00,*.World00p,*.fev,*.fsb,*.pcap,*.pcapng,*.svg,*.html,.git,extracted,client-rebirth
+        exclude: '(?x)^(
+            targets/.*/data/.*\.json
+            | targets/.*/extracted/.*
+            | targets/.*/client-rebirth/.*
+            | .*\.min\.js
+          )$'
+
+  # Optional: mypy is kept commented because the codebase has a lot of RE scripts
+  # that intentionally use dynamic types. Uncomment and tune when ready.
+  #
+  # - repo: https://github.com/pre-commit/mirrors-mypy
+  #   rev: v1.11.2
+  #   hooks:
+  #     - id: mypy
+  #       additional_dependencies: []
+  #       args: ["--ignore-missing-imports", "--python-version=3.11"]
+  #       files: ^scripts/.*\.py$
+
+default_language_version:
+  python: python3.11
+
+ci:
+  autofix_prs: false
+  autoupdate_schedule: monthly

@@ -66,3 +66,25 @@ craft-anything/
 targets/*/extracted/*.Gamdb00p
 targets/*/extracted/*.Strdb00p
 targets/*/extracted/mod_bundle_*/
+
+# Abandoned DLL overlay approach (replaced by SWF patch)
+targets/*/overlay_hook/
+# Temp localization staging
+_tmp_loc/
+# FFDec export caches
+targets/*/swf_work/menu_as2/
+targets/*/swf_work/*_dump/
+
+# Network capture dumps (large, regenerable)
+targets/*/live_capture/
+# Rebuilt SWF artifact (regenerable from swf_work/menu_as2_patch_only/)
+targets/*/swf_work/Menu_patched.gfx
+
+# QA / test tooling caches (Agent A - Foundation)
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+.mypy_cache/
+.ruff_cache/
+coverage.xml
