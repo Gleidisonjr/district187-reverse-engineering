@@ -131,8 +131,14 @@ Process.setExceptionHandler((details) => {
 
     let advanced = null;
     let instBytes = null;
-    // Break hot-loop: advance PC past the faulting instruction on AV.
-    if (details.type === 'access-violation' && details.context) {
+    // Break hot-loop: advance PC past the faulting instruction on AV,
+    // BUT only after we've seen this exact (type, module!rva) signature
+    // repeat many times. On startup there are legitimate AVs the OS
+    // fast-fixes (e.g., first-chance from DEP or copy-on-write); blindly
+    // advancing the PC on the very first occurrence can corrupt state
+    // (observed: all UI threads wedged after startup when pc_advance=1).
+    // Threshold 16 = "confirmed hot loop", not a one-off benign fault.
+    if (details.type === 'access-violation' && details.context && now >= 16) {
         try {
             const pc = details.context.pc;
             const inst = Instruction.parse(pc);
@@ -141,7 +147,6 @@ Process.setExceptionHandler((details) => {
             details.context.pc = pc.add(inst.size);
             advanced = inst.size;
         } catch (e) {
-            // Could not decode; fall back to +1 so we still break the loop
             try {
                 details.context.pc = details.context.pc.add(1);
                 advanced = 1;
