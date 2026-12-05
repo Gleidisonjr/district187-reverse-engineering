@@ -131,26 +131,47 @@ Process.setExceptionHandler((details) => {
 
     let advanced = null;
     let instBytes = null;
-    // Break hot-loop: advance PC past the faulting instruction on AV,
-    // BUT only after we've seen this exact (type, module!rva) signature
-    // repeat many times. On startup there are legitimate AVs the OS
-    // fast-fixes (e.g., first-chance from DEP or copy-on-write); blindly
-    // advancing the PC on the very first occurrence can corrupt state
-    // (observed: all UI threads wedged after startup when pc_advance=1).
-    // Threshold 16 = "confirmed hot loop", not a one-off benign fault.
-    if (details.type === 'access-violation' && details.context && now >= 16) {
-        try {
-            const pc = details.context.pc;
-            const inst = Instruction.parse(pc);
-            instBytes = Array.from(new Uint8Array(pc.readByteArray(inst.size)))
-                .map(b => ('0' + b.toString(16)).slice(-2)).join(' ');
-            details.context.pc = pc.add(inst.size);
-            advanced = inst.size;
-        } catch (e) {
+    // KNOWN_HOT_LOOPS: addresses where we know the faulting instruction is
+    // safe to skip (confirmed via static analysis + reproducible AV + known
+    // byte sequence). Each entry: module!rva -> {skip_bytes, reason}.
+    // These advance PC on the VERY FIRST hit (bypass dedupe threshold).
+    // Add new entries only after confirming via static disasm that skipping
+    // doesn't leave unbalanced stack / missing memory write.
+    const KNOWN_HOT_LOOPS = {
+        'GameClient.dll!0xd796e': {
+            skip: 3,
+            // bytes 80 3b 46 = `cmp byte ptr [ebx], 0x46` with ebx=0 (NULL
+            // deref from a dangling ApexGuard hook or Scaleform callback
+            // reached via indirect call post-TAMAM click). Skipping discards
+            // only an EFLAGS compare result; register state and stack are
+            // preserved. Observed 2026-12-04: without skip, loop until the
+            // game self-terminates in ~25s after login click.
+            reason: 'NULL deref cmp byte [ebx],0x46 — dangling callback',
+        },
+    };
+    if (details.type === 'access-violation' && details.context) {
+        const knownKey = sig.module + '!' + sig.rva;
+        const known = KNOWN_HOT_LOOPS[knownKey];
+        const shouldAdvance = known || now >= 16;
+        if (shouldAdvance) {
             try {
-                details.context.pc = details.context.pc.add(1);
-                advanced = 1;
-            } catch (e2) { /* give up */ }
+                const pc = details.context.pc;
+                const skipBytes = known ? known.skip : null;
+                let size = skipBytes;
+                if (!size) {
+                    const inst = Instruction.parse(pc);
+                    size = inst.size;
+                }
+                instBytes = Array.from(new Uint8Array(pc.readByteArray(size)))
+                    .map(b => ('0' + b.toString(16)).slice(-2)).join(' ');
+                details.context.pc = pc.add(size);
+                advanced = size;
+            } catch (e) {
+                try {
+                    details.context.pc = details.context.pc.add(1);
+                    advanced = 1;
+                } catch (e2) { /* give up */ }
+            }
         }
     }
 
