@@ -160,6 +160,7 @@ g_active_sessions: set = set()
 # Tracks the map stem loaded by the currently-running TheRawServer.exe instance
 g_raw_server_stem = ""
 g_raw_server_proc = None   # subprocess.Popen handle (None if externally launched)
+g_raw_server_bots = 0      # bot count of the currently-running TheRawServer.exe
 g_force_map = False        # When True (--force-map), ignore UI room map dropdown overrides
 
 
@@ -187,10 +188,11 @@ def detect_running_raw_server_stem() -> str:
     return g_raw_server_stem
 
 
-def restart_raw_server(map_stem: str) -> bool:
-    """Kill running TheRawServer.exe (if we own it) and restart with a new map stem."""
+def restart_raw_server(map_stem: str, bot_count: int = 0) -> bool:
+    """Kill running TheRawServer.exe (if we own it) and restart with a new map stem.
+    bot_count (0-8): if > 0, launches TheRawServer.exe with --bots N (PvE bot spawning)."""
     import subprocess
-    global g_raw_server_stem, g_raw_server_proc
+    global g_raw_server_stem, g_raw_server_proc, g_raw_server_bots
 
     # Kill any existing instance (ours or external)
     try:
@@ -208,6 +210,9 @@ def restart_raw_server(map_stem: str) -> bool:
 
     cmd = [RAW_SERVER_EXE, "--map", map_stem,
            "--port", "27888", "--maxplayers", "16", "--mode", "tdm"]
+    bots_clamped = max(0, min(15, int(bot_count)))
+    if bots_clamped > 0:
+        cmd += ["--bots", str(bots_clamped)]
     try:
         g_raw_server_proc = subprocess.Popen(
             cmd, cwd=CLIENT_DIR,
@@ -215,7 +220,9 @@ def restart_raw_server(map_stem: str) -> bool:
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
         )
         g_raw_server_stem = map_stem
-        print(f"[+] TheRawServer.exe reiniciado com --map {map_stem} (PID {g_raw_server_proc.pid})")
+        g_raw_server_bots = bots_clamped
+        bots_tag = f" --bots {bots_clamped}" if bots_clamped > 0 else ""
+        print(f"[+] TheRawServer.exe reiniciado com --map {map_stem}{bots_tag} (PID {g_raw_server_proc.pid})")
         return True
     except Exception as e:
         print(f"[-] restart_raw_server falhou: {e}")
@@ -1891,6 +1898,21 @@ class HermitClientSession:
         # 7. CQ_CreateRoom (0x220201) -> SA_CreateRoom (0x220202) + SN_Info (0x220203 -> ChangeScene(3) CRoomScene!)
         elif pkt_id == PACKET_CQ_CREATE_ROOM:
             print(f"    [DBG] CQ_CreateRoom raw [{len(plain_packet)}B]: {plain_packet[:80].hex(' ')}")
+            # --- D187 vs Bots: scan payload for our encoded ticket u32 LE ---
+            # Encoding (from CreateRoomDialog.as:getSubmitData): 0x80000000 | (mode<<30) | (val<<16) | (0xD1<<8) | 0
+            # Little-endian byte pattern: [0x00, 0xD1, lo, hi_with_bit7_set]
+            d187_bots = None
+            for _i in range(16, len(plain_packet) - 3):
+                if (plain_packet[_i] == 0x00 and plain_packet[_i + 1] == 0xD1
+                        and (plain_packet[_i + 3] & 0x80)):
+                    _val = struct.unpack_from("<I", plain_packet, _i)[0]
+                    _mode = (_val >> 30) & 1
+                    _vv   = (_val >> 16) & 0x3FFF
+                    d187_bots = {"enabled": True, "mode": _mode,
+                                 "tier": _vv if _mode == 0 else 3,
+                                 "clan_id": _vv if _mode == 1 else 0}
+                    print(f"    [DBG] D187 vs Bots DETECTED @ payload+{_i}: mode={'Tier' if _mode==0 else 'Clan'} value={_vv}")
+                    break
             req_name = "Sala1"
             req_mode = 2
             req_max = 16
@@ -1914,6 +1936,18 @@ class HermitClientSession:
                 raw_rn = plain_packet[34:66].split(b"\x00")[0].decode("utf-8", errors="ignore").strip()
                 if raw_rn:
                     req_name = raw_rn
+                # D187 room-name smuggling: [D187:T<idx>] or [D187:C<idx>]
+                if d187_bots is None:
+                    import re as _re
+                    _m = _re.search(r"\[D187:([TC])(\d+)\]", req_name)
+                    if _m:
+                        _kind, _ival = _m.group(1), int(_m.group(2))
+                        _mode = 0 if _kind == "T" else 1
+                        d187_bots = {"enabled": True, "mode": _mode,
+                                     "tier": _ival if _mode == 0 else 3,
+                                     "clan_id": _ival if _mode == 1 else 0}
+                        print(f"    [DBG] D187 vs Bots DETECTED via room name tag: mode={'Tier' if _mode==0 else 'Clan'} value={_ival}")
+                        req_name = req_name[:_m.start()].rstrip() or "Sala D187"
             cur_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
             room_map_id = cand_id if (cand_id and not g_force_map) else STEM_TO_MAP_ID.get(cur_stem.lower(), 10057)
             req_content = MAP_ID_TO_STEM.get(room_map_id, cur_stem)
@@ -1934,10 +1968,51 @@ class HermitClientSession:
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
             rank = int(self.user_data.get("rank", 58)) if self.user_data else 58
             self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": ROOM_TEAM_A, "state": 1}]
+            # --- D187 vs Bots: fill remaining slots from catalog ---
+            if d187_bots and d187_bots.get("enabled"):
+                try:
+                    import d187_bot_catalog as bc
+                    picked = bc.pick_bots(d187_bots["mode"], d187_bots["tier"], d187_bots["clan_id"], req_max)
+                    uid = 2
+                    for i, bot in enumerate(picked):
+                        team = ROOM_TEAM_B if (i % 2 == 0) else ROOM_TEAM_A
+                        self.room_users.append({
+                            "user_id": uid,
+                            "nickname": bot["nick"],
+                            "rank": bot["rank"],
+                            "team": team,
+                            "state": 2,  # READY
+                        })
+                        uid += 1
+                    self.bot_count = len(picked)
+                    self.bot_tier = d187_bots["tier"]
+                    self.bot_clan_id = d187_bots["clan_id"]
+                    self.bot_mode    = d187_bots["mode"]
+                    print(f"[+] D187 Bots: pre-populated {len(picked)} bots "
+                          f"({'tier' if d187_bots['mode']==0 else 'clan'}={bc.tier_name(d187_bots['tier']) if d187_bots['mode']==0 else bc.clan_name(d187_bots['clan_id'])})")
+                except Exception as _e:
+                    print(f"[WARN] D187 Bots pick failed: {_e}")
             self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
             self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
-            print(f"[+] Dispatched SN_UserList (0x220233, '{nick}' Rank {rank} slot 0) + SN_ChangeLeader (0x220319, user 1)!")
+            print(f"[+] Dispatched SN_UserList (0x220233, {len(self.room_users)} slots, '{nick}' leader) + SN_ChangeLeader (0x220319, user 1)!")
             print(f"[+] Wait room ready — aguardando F5 (CN_PlayStartButton 0x222103) do lider para iniciar batalha!")
+            # Prewarm TheRawServer.exe in background so UDP 27888 is already serving the requested
+            # map/bot-count by the time F5 arrives. The client closes TCP instantly on F5 and jumps
+            # straight to UDP — if the dedicated server is still booting we'd see "connection failed".
+            try:
+                _new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
+                _desired_bots = int(getattr(self, "bot_count", 0))
+                _cur_stem = detect_running_raw_server_stem()
+                if (_new_stem.lower() != _cur_stem.lower()) or (_desired_bots != g_raw_server_bots):
+                    import threading as _th
+                    def _prewarm(stem, bots):
+                        print(f"[+] [prewarm] TheRawServer map/bots differ — restarting for '{stem}' bots={bots}", flush=True)
+                        restart_raw_server(stem, bot_count=bots)
+                    _th.Thread(target=_prewarm, args=(_new_stem, _desired_bots), daemon=True).start()
+                else:
+                    print(f"[+] [prewarm] TheRawServer already serving '{_new_stem}' bots={_desired_bots} — no restart", flush=True)
+            except Exception as _e:
+                print(f"[!] prewarm exception (non-fatal): {_e}", flush=True)
 
         # 7b. CQ_EnterRoom (0x220231) -> SA_EnterRoom (0x220232) + SN_Info + SN_UserList + SN_ChangeLeader
         elif pkt_id == PACKET_CQ_ENTER_ROOM:
@@ -1990,6 +2065,22 @@ class HermitClientSession:
                     kills=self.match_kills, deaths=self.match_deaths,
                     headshots=self.match_headshots, map_name=self.match_map
                 )
+                # D187: apply tier multiplier to per-bot-kill XP. The base update above
+                # treats every kill as neutral; here we top up based on the opponent tier.
+                try:
+                    import d187_xp_bridge as _xb
+                    import d187_bot_catalog as _bc
+                    tier_key = _bc.tier_name(int(getattr(self, "bot_tier", 3)))
+                    tier_bonus = 0
+                    for k in range(self.match_kills):
+                        is_hs = (k < self.match_headshots)
+                        res = _xb.award_bot_kill(user_id=user_id, tier_key=tier_key, is_headshot=is_hs)
+                        tier_bonus += int(res.get("xp_gained", 0))
+                    end_res = _xb.award_match_end(user_id=user_id, won=won, tier_key=tier_key)
+                    print(f"[+] D187 tier XP bonus: tier={tier_key} per-kill_total={tier_bonus} match_end={end_res['xp_gained']} new_exp={end_res['new_exp']} rank_up={end_res['rank_up']}", flush=True)
+                    match_bonus["xp_gained"] = int(match_bonus.get("xp_gained", 0)) + tier_bonus + int(end_res["xp_gained"])
+                except Exception as _e:
+                    print(f"[!] XP bridge non-fatal error: {_e}", flush=True)
                 if self.user_data:
                     self.user_data["gold"] = self.user_data.get("gold", 0) + match_bonus["gold_gained"]
                     self.user_data["exp"] = self.user_data.get("exp", 0) + match_bonus["xp_gained"]
@@ -2094,13 +2185,11 @@ class HermitClientSession:
             self.match_deaths = 0
             self.match_headshots = 0
             self.match_map = self.active_map
-            # Restart TheRawServer.exe if the selected map differs from the one currently loaded
             new_stem = self.active_map.replace(".World00p", "").replace(".world00p", "")
             cur_srv_stem = detect_running_raw_server_stem()
-            if new_stem.lower() != cur_srv_stem.lower():
-                print(f"[+] Mapa mudou: '{cur_srv_stem}' → '{new_stem}'. Reiniciando TheRawServer.exe...")
-                if restart_raw_server(new_stem):
-                    time.sleep(2.5)  # Aguarda servidor carregar o mapa
+            desired_bots = int(getattr(self, "bot_count", 0))
+            map_changed = (new_stem.lower() != cur_srv_stem.lower())
+            bots_changed = (desired_bots != g_raw_server_bots)
             # Guarantee local player entry is always present in SN_BaseUserList even if room was not explicitly created.
             # Nickname MUST match the authenticated SN_UserInfo nickname to satisfy HUD::CUserInfo::GetMyInfo() (0x1018E180).
             nick = self.user_data.get("nickname", "Gleidison") if self.user_data else "Gleidison"
@@ -2108,42 +2197,58 @@ class HermitClientSession:
             uid_db = int(self.user_data.get("id", 1)) if self.user_data else 1
             if not self.room_users:
                 self.room_users = [{"user_id": 1, "nickname": nick, "rank": rank, "team": ROOM_TEAM_A, "state": 1}]
-            # Ensure slot 0 always carries the authenticated nickname (guard against stale bot nickname in slot 0)
             self.room_users[0]["nickname"] = nick
             users = self.room_users
             p_cur, g_cur = self.cached_loadout if self.cached_loadout else get_user_loadout(uid_db)
-            sync_active_loadout_ipc(user_id=uid_db, nickname=nick, team=users[0].get("team", ROOM_TEAM_A),
-                                    police_slots=p_cur, gangster_slots=g_cur)
-            # Verify TheRawServer.exe UDP 27888 is reachable before sending SN_HostConnect.
-            # If the port isn't bound yet, wait up to 5s for it to come up.
-            udp_ready = False
-            for _attempt in range(10):
-                try:
-                    _chk = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                    _chk.settimeout(0.3)
-                    # TheRawServer.exe only binds UDP; probe via a raw UDP send and check OS route
-                    # (best-effort: if the socket resolves without ECONNREFUSED on a quick connect
-                    # attempt it means the port is at least routable)
-                    _chk.close()
-                    # Simpler: just check that the process is running
-                    import subprocess as _sp
-                    out = _sp.run(["tasklist", "/FI", "IMAGENAME eq TheRawServer.exe", "/NH"],
-                                  capture_output=True, timeout=3).stdout.decode("utf-8", errors="ignore")
-                    if "TheRawServer.exe" in out:
-                        udp_ready = True
-                        break
-                except Exception:
-                    pass
-                time.sleep(0.5)
-            if not udp_ready:
-                print(f"[WARN] TheRawServer.exe not running — attempting to start it for map '{new_stem}'...")
-                restart_raw_server(new_stem)
-                time.sleep(2.5)
-            self.send_pkt(build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte))
-            self.send_pkt(build_base_user_list_hermit(self.session_id, users, key_byte=self.key_byte))
-            self.send_pkt(build_host_connect_hermit(self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte))
-            self.send_pkt(build_battle_start_hermit(self.session_id, map_name=self.active_map, key_byte=self.key_byte))
-            print(f"[+] SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112, {len(users)} users, local='{nick}' uid=0) + SN_HostConnect (0x420303) + SN_BattleStart (0x420310)!")
+            # IMPORTANT: Dispatch the 4 battle packets FIRST so the client transitions to the
+            # "connecting to host" scene and does not drop the TCP session while we wait for
+            # TheRawServer.exe to boot (restart can take 3-5s; client TCP idle timeout is ~3s).
+            # IPC sync is deferred to background to avoid any disk-write blocking the send.
+            try:
+                # Priority order: HostConnect FIRST (tells client where to UDP connect),
+                # then BattleStart (triggers scene transition), then room metadata.
+                # Previously SN_BaseUserList (4KB with 16 users) went 2nd and triggered the
+                # client's post-F5 TCP close before HostConnect was ever read.
+                pkts = [
+                    ("SN_HostConnect",   build_host_connect_hermit(self.session_id, ip="127.0.0.1", port=27888, key_byte=self.key_byte)),
+                    ("SN_BattleStart",   build_battle_start_hermit(self.session_id, map_name=self.active_map, key_byte=self.key_byte)),
+                    ("SN_BaseRoomInfo",  build_base_room_info_hermit(self.session_id, room_id=1, key_byte=self.key_byte)),
+                    ("SN_BaseUserList",  build_base_user_list_hermit(self.session_id, users, key_byte=self.key_byte)),
+                ]
+                # Coalesce into one TCP segment to defeat Nagle-like per-send gaps that let
+                # the client interleave its "close TCP" packet between our sends.
+                combined = b"".join(p for _n, p in pkts)
+                self.sock.sendall(combined)
+                for _name, _p in pkts:
+                    print(f"[+]   -> dispatched {_name} ({len(_p)}B)", flush=True)
+                print(f"[+] SN_HostConnect (0x420303) + SN_BattleStart (0x420310) + SN_BaseRoomInfo (0x222111) + SN_BaseUserList (0x222112, {len(users)} users, local='{nick}' uid=0) — batched {len(combined)}B!", flush=True)
+            except Exception as _e:
+                import traceback as _tb
+                print(f"[!] F5 battle dispatch EXCEPTION: {type(_e).__name__}: {_e}", flush=True)
+                _tb.print_exc()
+            # IPC sync for TheRawServer.exe loadout happens AFTER packets go out (not on the hot path).
+            try:
+                sync_active_loadout_ipc(user_id=uid_db, nickname=nick, team=users[0].get("team", ROOM_TEAM_A),
+                                        police_slots=p_cur, gangster_slots=g_cur)
+            except Exception as _e:
+                print(f"[!] sync_active_loadout_ipc failed (non-fatal): {_e}", flush=True)
+            # Do NOT restart TheRawServer here — it was already prewarmed at CQ_CreateRoom.
+            # A restart at F5 would kill the (possibly still-loading) prewarmed server and force
+            # the client's UDP connect to time out. If the prewarm failed to start a server at
+            # all, we only launch one here as a last-resort fallback (never a kill-and-restart).
+            try:
+                import subprocess as _sp
+                _out = _sp.run(["tasklist", "/FI", "IMAGENAME eq TheRawServer.exe", "/NH"],
+                               capture_output=True, timeout=2).stdout.decode("utf-8", errors="ignore")
+                if "TheRawServer.exe" not in _out and g_raw_server_proc is None:
+                    import threading as _th
+                    _th.Thread(target=restart_raw_server, args=(new_stem,),
+                               kwargs={"bot_count": desired_bots}, daemon=True).start()
+                    print(f"[+] [bg] no TheRawServer.exe alive — last-resort launch (map={new_stem}, bots={desired_bots})", flush=True)
+                else:
+                    print(f"[+] TheRawServer.exe already running (prewarmed) — no restart at F5", flush=True)
+            except Exception:
+                pass
 
         # 8b. CQ_EquipOpen (0x240101, Inventory/Shop/LuckyShop @ 0x1011D610) -> SA_EquipOpen (0x240102 @ 0x10031770)
         elif pkt_id == PACKET_CQ_EQUIP_OPEN:
@@ -2329,6 +2434,80 @@ class HermitClientSession:
                 self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
                 print(f"[+] Chat '/scoreboard' -> Dispatched SN_UserScore (0x222214, {len(entries)} entries) + SN_MapEventReward (0x222241) + SN_EndRoundPlayTime (0x222153) + SN_GameFinalResult (0x222221)!")
                 return
+            elif low_cmd.startswith("/notice"):
+                # M20 — SN_Notice (0x221401): toast overlay global.
+                # Uso: /notice <texto>  (default = "Servidor privado D187 ativo!")
+                parts = raw_msg.split(" ", 1)
+                text = parts[1].strip() if len(parts) > 1 and parts[1].strip() else \
+                    "Servidor privado D187 ativo! Divirta-se."
+                self.send_pkt(build_sn_notice_hermit(self.session_id, text,
+                                                    notice_type=1, key_byte=self.key_byte))
+                chat_payload = f"[SISTEMA]: Notice toast enviado -> '{text[:48]}'".encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/notice' -> Dispatched SN_Notice (0x221401) '{text[:48]}'!")
+                return
+            elif low_cmd.startswith("/mapevent"):
+                # M21 — SN_MapEventInfo (0x221501) + SN_EventMap (0x221502).
+                # Uso: /mapevent [map_id] [multiplier_x10]
+                parts = raw_msg.split()
+                try:
+                    me_map_id = int(parts[1]) if len(parts) > 1 else \
+                        getattr(self, "room_map_id", 10001)
+                except Exception:
+                    me_map_id = 10001
+                try:
+                    mult_x10 = int(parts[2]) if len(parts) > 2 else 20  # 2.0x
+                except Exception:
+                    mult_x10 = 20
+                self.send_pkt(build_sn_map_event_info_hermit(
+                    self.session_id, event_id=1, map_id=me_map_id,
+                    exp_multiplier_x10=mult_x10, gold_multiplier_x10=mult_x10,
+                    key_byte=self.key_byte))
+                self.send_pkt(build_sn_event_map_hermit(
+                    self.session_id, map_id=me_map_id, rotation_idx=0,
+                    key_byte=self.key_byte))
+                chat_payload = (f"[SISTEMA]: MapEvent map_id={me_map_id} EXP x{mult_x10/10:.1f} "
+                                "Gold x{:.1f}".format(mult_x10/10)).encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/mapevent' -> Dispatched SN_MapEventInfo (0x221501) + SN_EventMap (0x221502) "
+                      f"map={me_map_id} mult_x10={mult_x10}!")
+                return
+            elif low_cmd.startswith("/achievement") or low_cmd.startswith("/achieve"):
+                # M16 — SN_AchieveList (0x2A0101) + SN_AchieveReward (0x2A0102) + SN_AchieveComplete (0x2A0103).
+                # Uso: /achievements [limit]
+                parts = raw_msg.split()
+                try:
+                    ach_limit = int(parts[1]) if len(parts) > 1 else 32
+                except Exception:
+                    ach_limit = 32
+                ach_limit = max(1, min(64, ach_limit))
+                self.send_pkt(build_sn_achieve_list_hermit(self.session_id,
+                                                          limit=ach_limit,
+                                                          key_byte=self.key_byte))
+                rows = _load_achievement_tables()[:ach_limit]
+                total_pts = sum(r["reward_point"] for r in rows)
+                # Emit one diary entry (SN_AchieveReward) for the first achievement
+                # and one SN_AchieveComplete marking the first as "just unlocked".
+                if rows:
+                    r0 = rows[0]
+                    self.send_pkt(build_sn_achieve_reward_hermit(
+                        self.session_id,
+                        achieve_id=r0["index"],
+                        reward_idx=r0["reward_idx"],
+                        reward_point=r0["reward_point"],
+                        mail_text=r0["mail_text"],
+                        key_byte=self.key_byte))
+                    self.send_pkt(build_sn_achieve_complete_hermit(
+                        self.session_id,
+                        achieve_id=r0["index"],
+                        reward_point=r0["reward_point"],
+                        total_points=total_pts,
+                        key_byte=self.key_byte))
+                chat_payload = (f"[SISTEMA]: {len(rows)} achievements enviados, total={total_pts} pts").encode("utf-8")[:168].ljust(168, b"\x00")
+                self.send_pkt(build_hermit_packet(PACKET_SN_CHAT, self.session_id, chat_payload, self.key_byte))
+                print(f"[+] Chat '/achievements' -> Dispatched SN_AchieveList (0x2A0101, {len(rows)}) "
+                      f"+ SN_AchieveReward (0x2A0102) + SN_AchieveComplete (0x2A0103)!")
+                return
             try:
                 if self.lobby_ext is None:
                     from d187_lobby_extensions import LobbyExtensionService
@@ -2356,9 +2535,10 @@ class HermitClientSession:
                             "state": 2,  # 2 = READY in CWaitRoomScene
                         })
                     self.room_users = users
+                    self.bot_count = bot_cnt  # persisted so F5 Başla passes --bots N to TheRawServer.exe
                     self.send_pkt(build_room_user_list_hermit(self.session_id, self.room_users, key_byte=self.key_byte))
                     self.send_pkt(build_change_leader_hermit(self.session_id, 1, leader_state=1, key_byte=self.key_byte))
-                    print(f"[+] /bots -> Dispatched SN_UserList (0x220233) with 1 player + {bot_cnt} READY bots across Team A/B!")
+                    print(f"[+] /bots -> Dispatched SN_UserList (0x220233) with 1 player + {bot_cnt} READY bots across Team A/B! (session.bot_count={bot_cnt})")
                 chat_payload = self.lobby_ext.build_sn_chat_packet(cmd_res["sender"], cmd_res["reply"])
             except Exception:
                 chat_payload = f"[SISTEMA]: {raw_msg}".encode("utf-8")[:128].ljust(168, b"\x00")
@@ -2441,6 +2621,22 @@ class HermitClientSession:
             self.send_pkt(resp)
             print(f"[+] Processed CQ_EquipSlot (Slot {slot_idx}) -> Dispatched SN_SlotInfo (0x210113)!")
 
+        # ============================================================================
+        # Menu Heavy (M18 QuickMatch) — add-only handlers 2026-11-30
+        # Opcodes: CN_RegisterMatching (0x223101) / CN_CancelMatching (0x223111)
+        # ============================================================================
+        elif pkt_id == 0x223101:
+            # M18 — Client clicked "QuickMatch" button on CQuickMatchScene.
+            # Client sender VA: 0x100c0e41. Enter the queue via helper.
+            print(f"[+] CN_RegisterMatching (0x223101) received — entering QuickMatch queue")
+            start_quickmatch_queue(self)
+
+        elif pkt_id == 0x223111:
+            # M18 — Client clicked "Cancel" button while in QuickMatch queue.
+            # Client sender VAs: 0x100c127f, 0x100c137f.
+            print(f"[+] CN_CancelMatching (0x223111) received — cancelling QuickMatch queue")
+            cancel_quickmatch_queue(self, reason_code=0)
+
         else:
             print(f"[?] Unknown / Unhandled Hermit Packet ID: 0x{pkt_id:X}")
             # Send general success / pong if in doubt
@@ -2504,6 +2700,449 @@ def ipc_kill_events_thread():
         except Exception as e:
             print(f"[-] IPC thread error: {e}")
         time.sleep(0.5)
+
+
+# ============================================================================
+# Menu Fast (M20/M21/M16) builders — appended 2026-11-30
+# All three menus are SN (server->client) auto-push; no CQ handlers required.
+# Opcodes resolved from targets/district-187/data/d187_protocol_schema.json.
+# ============================================================================
+
+def build_sn_notice_hermit(session_id: int, text: str, notice_type: int = 1,
+                           key_byte: int = 0x0F) -> bytes:
+    """
+    M20 — SN_Notice (0x221401): Handler @ 0x100E6140
+    (CDispatch_TCP_SN_Notice, family NMatchup::NAdvertise).
+
+    Scaleform toast overlay globally visible in Scene[0..5]. Minimal
+    inferred layout (SN_Notice is a thin wrapper around a UTF-16LE
+    broadcast string, like SN_Chat but without sender nick):
+      +0x00 uint16 notice_type  (1=info banner, 2=warning, 3=event)
+      +0x02 uint16 text_len_chars (count of UTF-16 chars, excl NUL)
+      +0x04 wchar[256] text (UTF-16LE, NUL-terminated, 512B fixed)
+    Total payload: 4 + 512 = 516 bytes.
+    """
+    body = text[:255]
+    wbuf = body.encode("utf-16-le")
+    wfield = wbuf.ljust(512, b"\x00")[:512]
+    payload = struct.pack("<HH", int(notice_type) & 0xFFFF, len(body)) + wfield
+    return build_hermit_packet(0x221401, session_id, payload, key_byte)
+
+
+def build_sn_map_event_info_hermit(session_id: int, event_id: int = 1,
+                                   map_id: int = 10001,
+                                   exp_multiplier_x10: int = 20,
+                                   gold_multiplier_x10: int = 20,
+                                   start_ts: int = 0, end_ts: int = 0,
+                                   key_byte: int = 0x0F) -> bytes:
+    """
+    M21 — SN_MapEventInfo (0x221501): Handler @ 0x10031550
+    (CDispatch_NMatchup_NEvent_SN_MapEventInfo, family NMatchup::NEvent).
+
+    Popup in WaitRoom announcing EXP/Gold multipliers on active event map.
+    Inferred payload (12..20B is enough; handler reads the first uint32s):
+      +0x00 uint32 event_id
+      +0x04 uint32 map_id
+      +0x08 uint16 exp_multiplier_x10   (20 => 2.0x EXP)
+      +0x0A uint16 gold_multiplier_x10  (20 => 2.0x Gold)
+      +0x0C uint32 start_ts             (unix seconds; 0 = "always on")
+      +0x10 uint32 end_ts
+    Total payload: 20 bytes.
+    """
+    payload = struct.pack("<IIHHII",
+                          int(event_id) & 0xFFFFFFFF,
+                          int(map_id) & 0xFFFFFFFF,
+                          int(exp_multiplier_x10) & 0xFFFF,
+                          int(gold_multiplier_x10) & 0xFFFF,
+                          int(start_ts) & 0xFFFFFFFF,
+                          int(end_ts) & 0xFFFFFFFF)
+    return build_hermit_packet(0x221501, session_id, payload, key_byte)
+
+
+def build_sn_event_map_hermit(session_id: int, map_id: int = 10001,
+                              rotation_idx: int = 0, key_byte: int = 0x0F) -> bytes:
+    """
+    M21 — SN_EventMap (0x221502): Handler @ 0x100316B0
+    (CDispatch_NMatchup_NEvent_SN_EventMap, family NMatchup::NEvent).
+
+    Companion to SN_MapEventInfo that names the "map of the week".
+    Inferred payload:
+      +0x00 uint32 map_id
+      +0x04 uint8  rotation_idx   (0..6 weekday)
+    Total payload: 5 bytes (padded to 8 for alignment safety).
+    """
+    payload = struct.pack("<IB", int(map_id) & 0xFFFFFFFF,
+                          int(rotation_idx) & 0xFF).ljust(8, b"\x00")
+    return build_hermit_packet(0x221502, session_id, payload, key_byte)
+
+
+# Cached achievement CSV load (one shot per process).
+_ACHIEVE_CACHE = None
+
+
+def _load_achievement_tables():
+    """Reads Achieve.csv + AchieveMail.csv once into a joined list."""
+    global _ACHIEVE_CACHE
+    if _ACHIEVE_CACHE is not None:
+        return _ACHIEVE_CACHE
+    import csv
+    import os
+    base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "targets", "district-187", "extracted", "tables")
+    ach_path = os.path.join(base, "Achieve.csv")
+    mail_path = os.path.join(base, "AchieveMail.csv")
+    rows = []
+    mail_by_idx = {}
+    try:
+        with open(mail_path, "r", encoding="utf-8-sig", errors="ignore") as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    mail_by_idx[int(r.get("Index", 0))] = (r.get("Text") or "").strip()
+                except Exception:
+                    continue
+    except Exception:
+        pass
+    try:
+        with open(ach_path, "r", encoding="utf-8-sig", errors="ignore") as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    idx = int(r.get("Index", 0))
+                except Exception:
+                    continue
+                try:
+                    atype = int(r.get("Type", 0))
+                    step = int(r.get("Step", 0))
+                    value = int(r.get("Value", 0))
+                    reward_idx = int(r.get("RewardIndex", 0))
+                    reward_pt = int(r.get("RewardPoint", 0))
+                    ui_group = int(r.get("UI_GROUP", 0))
+                except Exception:
+                    continue
+                rows.append({
+                    "index": idx,
+                    "type": atype,
+                    "step": step,
+                    "value": value,
+                    "reward_idx": reward_idx,
+                    "reward_point": reward_pt,
+                    "ui_group": ui_group,
+                    "mail_text": mail_by_idx.get(reward_idx, ""),
+                })
+    except Exception:
+        pass
+    _ACHIEVE_CACHE = rows
+    return rows
+
+
+def build_sn_achieve_list_hermit(session_id: int, limit: int = 32,
+                                 key_byte: int = 0x0F) -> bytes:
+    """
+    M16 — SN_BaseInfo / SN_AchieveList (0x2A0101): Handler @ 0x100B33A0
+    (CDispatch_TCP_NAchievement_NData_SN_BaseInfo, family NAchivement::NData).
+
+    Base roster of unlocked achievement entries, sourced from
+    targets/district-187/extracted/tables/Achieve.csv.
+    Inferred payload:
+      +0x00 uint16 count
+      +0x02 entry[count] stride 12B:
+            +0x00 uint32 achieve_id
+            +0x04 uint16 ui_group
+            +0x06 uint8  step
+            +0x07 uint8  type
+            +0x08 uint32 reward_point
+    """
+    rows = _load_achievement_tables()
+    rows = rows[: max(0, min(int(limit), len(rows)))]
+    buf = bytearray(struct.pack("<H", len(rows)))
+    for r in rows:
+        buf += struct.pack("<IHBBI", r["index"] & 0xFFFFFFFF,
+                           r["ui_group"] & 0xFFFF,
+                           r["step"] & 0xFF, r["type"] & 0xFF,
+                           r["reward_point"] & 0xFFFFFFFF)
+    return build_hermit_packet(0x2A0101, session_id, bytes(buf), key_byte)
+
+
+def build_sn_achieve_reward_hermit(session_id: int, achieve_id: int,
+                                   reward_idx: int, reward_point: int,
+                                   mail_text: str = "", key_byte: int = 0x0F) -> bytes:
+    """
+    M16 — SN_Diary / SN_AchieveReward (0x2A0102): Handler @ 0x100BA270
+    (CDispatch_TCP_NAchievement_NData_SN_Diary, family NAchivement::NData).
+
+    Per-reward diary entry. Reward text comes from AchieveMail.csv.
+    Inferred payload:
+      +0x00 uint32 achieve_id
+      +0x04 uint32 reward_idx
+      +0x08 uint32 reward_point
+      +0x0C uint16 text_len
+      +0x0E wchar[128] text (UTF-16LE, 256B fixed)
+    """
+    body = (mail_text or "")[:127]
+    wfield = body.encode("utf-16-le").ljust(256, b"\x00")[:256]
+    payload = struct.pack("<IIIH", achieve_id & 0xFFFFFFFF,
+                          reward_idx & 0xFFFFFFFF,
+                          reward_point & 0xFFFFFFFF,
+                          len(body)) + wfield
+    return build_hermit_packet(0x2A0102, session_id, payload, key_byte)
+
+
+def build_sn_achieve_complete_hermit(session_id: int, achieve_id: int,
+                                     reward_point: int,
+                                     total_points: int = 0,
+                                     key_byte: int = 0x0F) -> bytes:
+    """
+    M16 — SN_Progress / SN_AchieveComplete (0x2A0103): Handler @ 0x100B33D0
+    (CDispatch_TCP_NAchievement_NData_SN_Progress, family NAchivement::NData).
+
+    "Achievement unlocked" celebration popup.
+    Inferred payload (12B):
+      +0x00 uint32 achieve_id
+      +0x04 uint32 reward_point (XP/Gold bonus just granted)
+      +0x08 uint32 total_points (running total for the UI progress ring)
+    """
+    payload = struct.pack("<III", achieve_id & 0xFFFFFFFF,
+                          reward_point & 0xFFFFFFFF,
+                          total_points & 0xFFFFFFFF)
+    return build_hermit_packet(0x2A0103, session_id, payload, key_byte)
+
+
+# ============================================================================
+# Menu Heavy (M11 Scoreboard Auto-Emit + M18 QuickMatch) — appended 2026-11-30
+#   M11 — SN_UserScore 0x222214 auto-emission (per-kill, heartbeat, round-end).
+#   M18 — NMatchup::NQuickMatch queue lifecycle (0x223101..0x223113).
+# ALL CODE BELOW IS ADD-ONLY. No prior lines were modified.
+# ============================================================================
+
+QUICKMATCH_FAKE_TIMER_SEC = 3.0
+SCOREBOARD_HEARTBEAT_SEC = 10.0
+
+# QuickMatch per-session state: {session_id: threading.Timer}
+g_quickmatch_timers: dict = {}
+g_quickmatch_lock = threading.Lock()
+
+# Scoreboard last-emitted snapshot per session_id: (kills, deaths, headshots)
+g_scoreboard_snapshot: dict = {}
+g_scoreboard_lock = threading.Lock()
+
+
+def build_sn_register_matching_hermit(session_id: int, queue_id: int = 1,
+                                      estimated_wait_ms: int = 3000,
+                                      queue_mode: int = 0,
+                                      key_byte: int = 0x0F) -> bytes:
+    """
+    M18 — SN_RegisterMatching (0x223102): Handler @ 0x100c13b0
+    (CDispatch_TCP_ClanQuickMatch_SN_RegisterMatching, family NMatchup::NQuickMatch).
+
+    Confirms client entered the QuickMatch queue. Scaleform shows "Searching..."
+    overlay at CQuickMatchScene. Inferred payload (handler reads uint32 @ +0,
+    uint32 @ +4, uint16 @ +8):
+      +0x00 uint32 queue_id
+      +0x04 uint32 estimated_wait_ms
+      +0x08 uint16 queue_mode   (0 = TDM 16v16, 1 = Clan, 2 = Tournament)
+      +0x0A uint16 pad
+    Total payload: 12 bytes.
+    """
+    payload = struct.pack("<IIHH",
+                          int(queue_id) & 0xFFFFFFFF,
+                          int(estimated_wait_ms) & 0xFFFFFFFF,
+                          int(queue_mode) & 0xFFFF,
+                          0)
+    return build_hermit_packet(0x223102, session_id, payload, key_byte)
+
+
+def build_sn_initialize_matching_hermit(session_id: int, key_byte: int = 0x0F) -> bytes:
+    """
+    M18 — SN_InitializeMatching (0x223113): Handler @ 0x100c17c0
+    (CDispatch_TCP_ClanQuickMatch_SN_InitializeMatching).
+
+    Resets client-side match counters (memset [this+0x30..+0x50] = 0).
+    Empty payload is safe. Normally sent immediately before SN_RegisterMatching.
+    """
+    return build_hermit_packet(0x223113, session_id, b"", key_byte)
+
+
+def build_sn_complete_matching_hermit(session_id: int, room_id: int = 1,
+                                      match_id: int = 0, team_assign: int = 0,
+                                      key_byte: int = 0x0F) -> bytes:
+    """
+    M18 — SN_CompleteMatching (0x223103): Handler @ 0x100c0a50
+    (CDispatch_TCP_ClanQuickMatch_SN_CompleteMatching).
+
+    Queue found a match — client transitions out of CQuickMatchScene and
+    auto-sends CQ_QuickJoin (0x220161) to enter the matched room.
+    Inferred payload:
+      +0x00 uint32 room_id
+      +0x04 uint32 match_id
+      +0x08 uint8  team_assign   (0 = Team A, 1 = Team B)
+      +0x09 uint8[3] pad
+    Total payload: 12 bytes.
+    """
+    payload = struct.pack("<IIBBBB",
+                          int(room_id) & 0xFFFFFFFF,
+                          int(match_id) & 0xFFFFFFFF,
+                          int(team_assign) & 0xFF,
+                          0, 0, 0)
+    return build_hermit_packet(0x223103, session_id, payload, key_byte)
+
+
+def build_sn_cancel_matching_hermit(session_id: int, reason_code: int = 0,
+                                    key_byte: int = 0x0F) -> bytes:
+    """
+    M18 — SN_CancelMatching (0x223112): Handler @ 0x100c1570
+    (CDispatch_TCP_ClanQuickMatch_SN_CancelMatching).
+
+    Server-side confirmation that the queue was cancelled.
+    Inferred payload:
+      +0x00 uint32 reason_code  (0 = user request, 1 = timeout, 2 = server err)
+    Total payload: 4 bytes.
+    """
+    payload = struct.pack("<I", int(reason_code) & 0xFFFFFFFF)
+    return build_hermit_packet(0x223112, session_id, payload, key_byte)
+
+
+def _quickmatch_fire_complete(session_id_key: int, sess_ref):
+    """Fires SN_CompleteMatching after QUICKMATCH_FAKE_TIMER_SEC seconds."""
+    try:
+        with g_quickmatch_lock:
+            # Remove self from active timers (delivered successfully)
+            g_quickmatch_timers.pop(session_id_key, None)
+        # Ensure session still active
+        with g_sessions_lock:
+            still_active = sess_ref in g_active_sessions
+        if not still_active:
+            return
+        pkt = build_sn_complete_matching_hermit(
+            sess_ref.session_id, room_id=1, match_id=1001, team_assign=0,
+            key_byte=sess_ref.key_byte)
+        sess_ref.send_pkt(pkt, pause=0)
+        print(f"[+] QuickMatch timer elapsed -> SN_CompleteMatching (0x223103, room_id=1, match_id=1001)")
+    except Exception as e:
+        print(f"[-] QuickMatch complete error: {e}")
+
+
+def start_quickmatch_queue(sess):
+    """Enters the QuickMatch queue for `sess`: SN_InitializeMatching + SN_RegisterMatching + 3s timer."""
+    try:
+        sess.send_pkt(build_sn_initialize_matching_hermit(sess.session_id, key_byte=sess.key_byte), pause=0)
+        sess.send_pkt(build_sn_register_matching_hermit(
+            sess.session_id, queue_id=1,
+            estimated_wait_ms=int(QUICKMATCH_FAKE_TIMER_SEC * 1000),
+            queue_mode=0, key_byte=sess.key_byte), pause=0)
+        # Cancel any pre-existing timer for this session key
+        key = id(sess)
+        with g_quickmatch_lock:
+            prev = g_quickmatch_timers.pop(key, None)
+        if prev is not None:
+            try:
+                prev.cancel()
+            except Exception:
+                pass
+        t = threading.Timer(QUICKMATCH_FAKE_TIMER_SEC, _quickmatch_fire_complete, args=(key, sess))
+        t.daemon = True
+        with g_quickmatch_lock:
+            g_quickmatch_timers[key] = t
+        t.start()
+        print(f"[+] QuickMatch queue ENTERED -> SN_InitializeMatching (0x223113) + SN_RegisterMatching (0x223102) + {QUICKMATCH_FAKE_TIMER_SEC:.1f}s timer")
+    except Exception as e:
+        print(f"[-] QuickMatch start error: {e}")
+
+
+def cancel_quickmatch_queue(sess, reason_code: int = 0):
+    """Cancels a pending QuickMatch queue: kills the timer + emits SN_CancelMatching."""
+    try:
+        key = id(sess)
+        with g_quickmatch_lock:
+            t = g_quickmatch_timers.pop(key, None)
+        if t is not None:
+            try:
+                t.cancel()
+            except Exception:
+                pass
+        sess.send_pkt(build_sn_cancel_matching_hermit(
+            sess.session_id, reason_code=reason_code, key_byte=sess.key_byte), pause=0)
+        print(f"[+] QuickMatch queue CANCELLED -> SN_CancelMatching (0x223112, reason={reason_code})")
+    except Exception as e:
+        print(f"[-] QuickMatch cancel error: {e}")
+
+
+def _emit_sn_user_score_for_session(sess):
+    """Builds and sends an SN_UserScore snapshot for `sess` (local player + bot slots)."""
+    try:
+        if not getattr(sess, "user_data", None):
+            return
+        local_uid = int(sess.user_data.get("id", 1))
+        entries = [{
+            "user_id": 1,
+            "kills": max(0, min(255, int(getattr(sess, "match_kills", 0)))),
+            "deaths": max(0, min(255, int(getattr(sess, "match_deaths", 0)))),
+            "score": max(0, min(255, int(getattr(sess, "match_headshots", 0)))),
+        }]
+        for ru in (getattr(sess, "room_users", []) or [])[1:]:
+            uid = int(ru.get("user_id", 0))
+            if uid <= 0:
+                continue
+            entries.append({
+                "user_id": uid,
+                "kills": (uid * 3) % 64,
+                "deaths": (uid * 2) % 32,
+                "score": uid % 16,
+            })
+        pkt = build_user_score_hermit(sess.session_id, sess.user_data, key_byte=sess.key_byte, entries=entries)
+        sess.send_pkt(pkt, pause=0)
+        with g_scoreboard_lock:
+            g_scoreboard_snapshot[id(sess)] = (
+                int(getattr(sess, "match_kills", 0)),
+                int(getattr(sess, "match_deaths", 0)),
+                int(getattr(sess, "match_headshots", 0)),
+            )
+        _ = local_uid  # reserved for logging
+    except Exception as e:
+        print(f"[-] Scoreboard emit error: {e}")
+
+
+def scoreboard_heartbeat_thread():
+    """
+    M11 — Scoreboard Auto-Emit thread.
+
+    Polls active sessions and emits SN_UserScore (0x222214) whenever:
+      (a) match_kills / match_deaths / match_headshots changed since last snapshot, OR
+      (b) more than SCOREBOARD_HEARTBEAT_SEC seconds passed and the session has
+          match_kills + match_deaths > 0 (in-match heartbeat).
+    """
+    last_heartbeat = 0.0
+    while True:
+        try:
+            now = time.time()
+            heartbeat_due = (now - last_heartbeat) >= SCOREBOARD_HEARTBEAT_SEC
+            with g_sessions_lock:
+                sessions = list(g_active_sessions)
+            for sess in sessions:
+                k = int(getattr(sess, "match_kills", 0))
+                d = int(getattr(sess, "match_deaths", 0))
+                h = int(getattr(sess, "match_headshots", 0))
+                with g_scoreboard_lock:
+                    prev = g_scoreboard_snapshot.get(id(sess))
+                changed = (prev is None) or (prev != (k, d, h))
+                in_match = (k + d) > 0
+                if changed and in_match:
+                    _emit_sn_user_score_for_session(sess)
+                elif heartbeat_due and in_match:
+                    _emit_sn_user_score_for_session(sess)
+            if heartbeat_due:
+                last_heartbeat = now
+        except Exception as e:
+            print(f"[-] Scoreboard heartbeat error: {e}")
+        time.sleep(1.0)
+
+
+# Auto-start the scoreboard heartbeat thread at module import time (safe: it
+# only reads g_active_sessions which starts empty and populates as clients
+# connect). This avoids modifying start_tcp_server() or HermitClientSession.
+try:
+    threading.Thread(target=scoreboard_heartbeat_thread, daemon=True, name="MenuHeavy-ScoreboardHeartbeat").start()
+    print("[+] Menu Heavy: scoreboard auto-emit thread started (M11)")
+except Exception as _e_mh:
+    print(f"[-] Menu Heavy: could not start scoreboard thread: {_e_mh}")
 
 
 def start_tcp_server(port=12000, active_map="Arrival.World00p"):
