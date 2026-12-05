@@ -695,8 +695,12 @@ def cmd_e2e(a):
     steps = [
         ("sleep 12",),
         ("shot 01_login",),
-        ("click 644 588",), ("sleep 0.5",), ("type 1234",), ("sleep 0.5",),
-        ("click 614 626",), ("sleep 5",),
+        # Updated 2026-12-05: Menu.gfx foi restaurado ao original (fix UI),
+        # mudando o layout do login. Botao TAMAM amarelo agora em ~(554, 660)
+        # (antes era (614, 626) com Menu.gfx corrupto da Fase 18+).
+        # Campo password tambem moveu de (644, 588) para ~(554, 630).
+        ("click 554 630",), ("sleep 0.5",), ("type 1234",), ("sleep 0.5",),
+        ("click 554 660",), ("sleep 5",),
         ("shot 02_notice",),
         ("click 643 600",), ("sleep 2",),
         ("shot 03_server_list",),
