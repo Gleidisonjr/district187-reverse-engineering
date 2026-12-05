@@ -211,14 +211,16 @@ function patchKnownBrokenSites() {
             const before = Array.from(new Uint8Array(target.readByteArray(3)))
                 .map(b => ('0' + b.toString(16)).slice(-2)).join(' ');
             Memory.patchCode(target, 3, function(code) {
-                // Frida X86Writer uses putU8 (not writeU8) and
-                // supports putBytes([...]) for bulk write.
+                // Replace `cmp byte [ebx], 0x46` (3 bytes, NULL deref) with
+                // three NOPs. Pure no-op — preserves EFLAGS from the previous
+                // instruction (unlike xor eax,eax which sets ZF=1). This avoids
+                // breaking downstream branch logic that depended on EFLAGS from
+                // some caller function. Session 2026-12-05 00:40 showed that
+                // xor eax,eax froze render loop; NOPs are the minimal safe skip.
                 try {
-                    code.putBytes([0x31, 0xc0, 0x90]);
+                    code.putBytes([0x90, 0x90, 0x90]);
                 } catch (e1) {
-                    // Older Frida: write directly via the pointer passed
-                    // (code arg is sometimes a NativePointer, not Writer).
-                    code.writeByteArray([0x31, 0xc0, 0x90]);
+                    code.writeByteArray([0x90, 0x90, 0x90]);
                 }
             });
             const after = Array.from(new Uint8Array(target.readByteArray(3)))
@@ -234,23 +236,23 @@ function patchKnownBrokenSites() {
     }
 }
 
-// MEM PATCH DISABLED: 2026-12-05 00:40 test showed that replacing 0xd796e
-// with xor eax,eax; nop froze the render loop entirely (15/15 screenshots
-// md5-identical). Hot-loop skip via pc_advance threshold=16 is kept.
-// To re-enable, uncomment the block below.
-// try {
-//     if (Process.findModuleByName('GameClient.dll')) patchKnownBrokenSites();
-//     else {
-//         const timer = setInterval(() => {
-//             if (Process.findModuleByName('GameClient.dll')) {
-//                 clearInterval(timer); patchKnownBrokenSites();
-//             }
-//         }, 50);
-//         setTimeout(() => clearInterval(timer), 15000);
-//     }
-// } catch (e) { send({ evt: 'patch_err', err: 'init: ' + e.message }); }
+// MEM PATCH RE-ENABLED 2026-12-05 02:15: user reported click TAMAM makes
+// app hang ("não respondendo") - handler is called but spins. Previous
+// mem_patch with xor eax,eax (sets ZF=1) froze render; new attempt with
+// pure NOPs (0x90 0x90 0x90) preserves EFLAGS from caller, safer skip.
+try {
+    if (Process.findModuleByName('GameClient.dll')) patchKnownBrokenSites();
+    else {
+        const timer = setInterval(() => {
+            if (Process.findModuleByName('GameClient.dll')) {
+                clearInterval(timer); patchKnownBrokenSites();
+            }
+        }, 50);
+        setTimeout(() => clearInterval(timer), 15000);
+    }
+} catch (e) { send({ evt: 'patch_err', err: 'init: ' + e.message }); }
 
-send({ evt: 'shield_ready', dedupe: true, pc_advance: true, mem_patch: false });
+send({ evt: 'shield_ready', dedupe: true, pc_advance: true, mem_patch: true });
 """
 
 
