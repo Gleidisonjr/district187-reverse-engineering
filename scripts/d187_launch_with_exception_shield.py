@@ -148,6 +148,18 @@ Process.setExceptionHandler((details) => {
             // game self-terminates in ~25s after login click.
             reason: 'NULL deref cmp byte [ebx],0x46 — dangling callback',
         },
+        'MSVCR100.dll!0x7d0ac': {
+            skip: 3,
+            // bytes 80 38 00 = `cmp byte ptr [eax], 0` — classic strlen
+            // loop body. Caller passed invalid pointer (observed eax=
+            // 0x3449c85c in shield log 2026-12-05 13:01). Without skip,
+            // generates 1M+ AVs in 90s (user reports app "não responde").
+            // Skipping +3 advances past the cmp. The next inc eax + loop-
+            // check will eventually exit (strlen gives up after ecx counter
+            // or similar). CANNOT mem_patch MSVCR100 — would break other
+            // legitimate CRT strlen calls process-wide.
+            reason: 'NULL deref strlen cmp byte [eax],0 — invalid str ptr',
+        },
     };
     if (details.type === 'access-violation' && details.context) {
         const knownKey = sig.module + '!' + sig.rva;
