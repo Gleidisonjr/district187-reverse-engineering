@@ -234,27 +234,23 @@ function patchKnownBrokenSites() {
     }
 }
 
-// Patch immediately if GameClient.dll is already loaded; otherwise wait for
-// its load event (LoadLibrary) and patch then.
-try {
-    if (Process.findModuleByName('GameClient.dll')) {
-        patchKnownBrokenSites();
-    } else {
-        // GameClient loads early in TheRaw startup (~1s after main). Retry.
-        const timer = setInterval(() => {
-            if (Process.findModuleByName('GameClient.dll')) {
-                clearInterval(timer);
-                patchKnownBrokenSites();
-            }
-        }, 50);
-        // Give up after 15s
-        setTimeout(() => clearInterval(timer), 15000);
-    }
-} catch (e) {
-    send({ evt: 'patch_err', err: 'init: ' + e.message });
-}
+// MEM PATCH DISABLED: 2026-12-05 00:40 test showed that replacing 0xd796e
+// with xor eax,eax; nop froze the render loop entirely (15/15 screenshots
+// md5-identical). Hot-loop skip via pc_advance threshold=16 is kept.
+// To re-enable, uncomment the block below.
+// try {
+//     if (Process.findModuleByName('GameClient.dll')) patchKnownBrokenSites();
+//     else {
+//         const timer = setInterval(() => {
+//             if (Process.findModuleByName('GameClient.dll')) {
+//                 clearInterval(timer); patchKnownBrokenSites();
+//             }
+//         }, 50);
+//         setTimeout(() => clearInterval(timer), 15000);
+//     }
+// } catch (e) { send({ evt: 'patch_err', err: 'init: ' + e.message }); }
 
-send({ evt: 'shield_ready', dedupe: true, pc_advance: true, mem_patch: true });
+send({ evt: 'shield_ready', dedupe: true, pc_advance: true, mem_patch: false });
 """
 
 
