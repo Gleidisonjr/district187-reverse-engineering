@@ -26,6 +26,20 @@ if %errorlevel% neq 0 (
     echo [+] Servidor Hermit ja esta ativo na porta 12000.
 )
 
+
+:: 2.2 ApexGuard stub (anti-cheat shared memory emulator)
+tasklist /FI "IMAGENAME eq python.exe" /FO CSV /NH 2>nul | findstr /I "apexguard" >nul
+if %errorlevel% neq 0 tasklist /FI "IMAGENAME eq python3.13.exe" /FO CSV /NH 2>nul | findstr /I "apexguard" >nul
+if %errorlevel% neq 0 (
+    echo [*] Subindo ApexGuard stub...
+    start "D187 ApexGuard" /min python -u "%~dp0scripts\apexguard_stub.py"
+    timeout /t 1 /nobreak >nul
+)
+
+:: 2.3 Fix GameClient.dll URLs + restore Menu.gfx (idempotent)
+python "%~dp0scripts\d187_fix_gameclient_urls.py" >nul 2>&1
+python "%~dp0scripts\d187_restore_menu_gfx.py" >nul 2>&1
+
 :: 2.5 Check / Start Native LithTech Dedicated Server Host (UDP 27888)
 :: Note: executable MUST be named TheRawServer.exe AND live inside client-rebirth\ (GameServer.dll @ 0x10034B92..0x10034C2C hashes <exeDir>\Game\GameClient.dll)
 set "CLIENT_DIR=%~dp0targets\district-187\client-rebirth"
@@ -63,7 +77,7 @@ taskkill /f /im TheRaw.exe >nul 2>&1
 
 echo [*] Inicializando TheRaw.exe em modo Ultra HD...
 cd /d "%CLIENT_DIR%"
-start "" "TheRaw.exe" -arch game -archcfg Default.archcfg -windowtitle "District 187: Sin Streets" +gs_ip 127.0.0.1 +gs_port 12000 +windowed 1 +ScreenWidth 1920 +ScreenHeight 1080 +FlashDevMode 1
+start "D187 Game (Shield)" /D "%~dp0" /min python -u "%~dp0scripts\d187_launch_with_exception_shield.py"
 
 echo [+] Jogo disparado com sucesso!
 echo =====================================================================

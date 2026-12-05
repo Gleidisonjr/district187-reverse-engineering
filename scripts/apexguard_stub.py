@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 District 187: Sin Streets - ApexGuard Anti-Cheat Shared Memory Emulator Stub
 Simulates the local kernel driver IPC ring buffer and heartbeat:
