@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="heroBg" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0" stop-color="#3a1a05"/>
+      <stop offset="1" stop-color="#0d0502"/>
+    </radialGradient>
+    <linearGradient id="heroHelm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd088"/>
+      <stop offset="0.4" stop-color="#FF6B35"/>
+      <stop offset="1" stop-color="#5a2008"/>
+    </linearGradient>
+    <linearGradient id="heroCrest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcc00"/>
+      <stop offset="0.5" stop-color="#FF6B35"/>
+      <stop offset="1" stop-color="#8a1a00"/>
+    </linearGradient>
+    <linearGradient id="heroWing" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFD700"/>
+      <stop offset="1" stop-color="#FF6B35"/>
+    </linearGradient>
+    <filter id="heroGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <circle cx="128" cy="128" r="118" fill="url(#heroBg)" stroke="#FF6B35" stroke-width="3"/>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="#FFD700" stroke-width="1" opacity="0.6"/>
+  <!-- Aura -->
+  <circle cx="128" cy="128" r="90" fill="#FF6B35" opacity="0.28" filter="url(#heroGlow)"/>
+  <circle cx="128" cy="128" r="60" fill="#FFD700" opacity="0.2" filter="url(#heroGlow)"/>
+  <!-- Wings (left) -->
+  <path d="M 70 110 Q 30 100 20 130 Q 50 125 50 150 Q 70 135 80 150 Q 85 130 70 110 Z"
+        fill="url(#heroWing)" stroke="#5a2008" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 50 125 Q 40 140 48 155" stroke="#5a2008" stroke-width="1.5" fill="none"/>
+  <path d="M 65 120 Q 60 140 72 152" stroke="#5a2008" stroke-width="1.5" fill="none"/>
+  <!-- Wings (right) -->
+  <path d="M 186 110 Q 226 100 236 130 Q 206 125 206 150 Q 186 135 176 150 Q 171 130 186 110 Z"
+        fill="url(#heroWing)" stroke="#5a2008" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 206 125 Q 216 140 208 155" stroke="#5a2008" stroke-width="1.5" fill="none"/>
+  <path d="M 191 120 Q 196 140 184 152" stroke="#5a2008" stroke-width="1.5" fill="none"/>
+  <!-- Spartan helmet base -->
+  <path d="M 80 165 Q 80 90 128 80 Q 176 90 176 165 Q 176 180 170 185 L 86 185 Q 80 180 80 165 Z"
+        fill="url(#heroHelm)" stroke="#2a1000" stroke-width="3"/>
+  <!-- Face opening (T-shape) -->
+  <path d="M 112 125 L 144 125 L 144 140 L 138 140 L 138 170 L 118 170 L 118 140 L 112 140 Z"
+        fill="#0d0502" stroke="#2a1000" stroke-width="2"/>
+  <!-- Cheek guard line -->
+  <path d="M 88 155 Q 95 170 108 175" stroke="#2a1000" stroke-width="2" fill="none"/>
+  <path d="M 168 155 Q 161 170 148 175" stroke="#2a1000" stroke-width="2" fill="none"/>
+  <!-- Crest (mohawk plume) -->
+  <path d="M 120 80 Q 125 55 128 45 Q 131 55 136 80 Q 158 70 158 50 Q 150 65 142 72 Q 150 40 140 30 Q 138 55 128 72 Q 118 55 116 30 Q 106 40 114 72 Q 106 65 98 50 Q 98 70 120 80 Z"
+        fill="url(#heroCrest)" stroke="#5a2008" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Helmet highlight -->
+  <path d="M 92 100 Q 128 85 164 100" stroke="#ffd088" stroke-width="2" fill="none" opacity="0.6"/>
+  <text x="128" y="235" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="18" font-weight="900" fill="#FF6B35" letter-spacing="4">HEROI</text>
+</svg>

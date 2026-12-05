@@ -1,0 +1,3297 @@
+{
+  "generated_at": "2026-11-30T23:15:02",
+  "schema_path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\targets\\district-187\\data\\d187_protocol_schema.json",
+  "mock_server_path": "C:\\Users\\dopamine\\Desktop\\Projetos\\Reverse Engineering\\scripts\\d187-mock-server.py",
+  "totals": {
+    "opcodes": 326,
+    "handled": 28,
+    "emitted": 0,
+    "touched": 28,
+    "untouched": 298,
+    "coverage_pct": 8.59,
+    "handler_only_pct": 8.59
+  },
+  "by_family": [
+    {
+      "family": "NMatchup",
+      "total": 118,
+      "handled": 16,
+      "emitted": 0,
+      "touched": 16,
+      "gap": 102,
+      "coverage_pct": 13.56
+    },
+    {
+      "family": "NGuild",
+      "total": 66,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 66,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NHangar",
+      "total": 43,
+      "handled": 6,
+      "emitted": 0,
+      "touched": 6,
+      "gap": 37,
+      "coverage_pct": 13.95
+    },
+    {
+      "family": "NMessanger",
+      "total": 23,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 23,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NMailBox",
+      "total": 17,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 17,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NTournament",
+      "total": 15,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 15,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NLaunch",
+      "total": 12,
+      "handled": 1,
+      "emitted": 0,
+      "touched": 1,
+      "gap": 11,
+      "coverage_pct": 8.33
+    },
+    {
+      "family": "NAccount",
+      "total": 11,
+      "handled": 3,
+      "emitted": 0,
+      "touched": 3,
+      "gap": 8,
+      "coverage_pct": 27.27
+    },
+    {
+      "family": "NHosting",
+      "total": 7,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 7,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NBattle",
+      "total": 6,
+      "handled": 1,
+      "emitted": 0,
+      "touched": 1,
+      "gap": 5,
+      "coverage_pct": 16.67
+    },
+    {
+      "family": "NAchivement",
+      "total": 3,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 3,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "Hanger",
+      "total": 3,
+      "handled": 1,
+      "emitted": 0,
+      "touched": 1,
+      "gap": 2,
+      "coverage_pct": 33.33
+    },
+    {
+      "family": "NInsperctor",
+      "total": 2,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 2,
+      "coverage_pct": 0.0
+    }
+  ],
+  "by_direction": [
+    {
+      "direction": "CN",
+      "total": 19,
+      "handled": 5,
+      "coverage_pct": 26.32
+    },
+    {
+      "direction": "CQ",
+      "total": 69,
+      "handled": 21,
+      "coverage_pct": 30.43
+    },
+    {
+      "direction": "CanHostSyn",
+      "total": 1,
+      "handled": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "direction": "ChangeNickName",
+      "total": 2,
+      "handled": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "direction": "CheckNickName",
+      "total": 2,
+      "handled": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "direction": "NN",
+      "total": 7,
+      "handled": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "direction": "SA",
+      "total": 68,
+      "handled": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "direction": "SN",
+      "total": 158,
+      "handled": 2,
+      "coverage_pct": 1.27
+    }
+  ],
+  "handled_opcodes": [
+    131200,
+    131202,
+    131204,
+    131216,
+    1114385,
+    1114401,
+    1114404,
+    2162964,
+    2163025,
+    2228483,
+    2228497,
+    2228500,
+    2228529,
+    2228577,
+    2228737,
+    2228753,
+    2228757,
+    2228760,
+    2228769,
+    2228785,
+    2228788,
+    2229012,
+    2229015,
+    2236673,
+    2236721,
+    2236947,
+    2240769,
+    2240785,
+    2294052,
+    2359553,
+    2359555,
+    2359559,
+    2359589,
+    2359649,
+    2359809,
+    2359811,
+    5898497
+  ],
+  "emitted_opcodes": [],
+  "missing_opcodes": [
+    {
+      "opcode": 1114369,
+      "opcode_hex": "0x110101",
+      "name": "tPacket_NAccount_NIdentity_CQ_Login",
+      "family": "NAccount",
+      "direction": "CQ",
+      "action": "Login",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 1114370,
+      "opcode_hex": "0x110102",
+      "name": "tPacket_NAccount_NIdentity_SA_Login",
+      "family": "NAccount",
+      "direction": "SA",
+      "action": "Login",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 1114386,
+      "opcode_hex": "0x110112",
+      "name": "tPacket_NAccount_NIdentity_SA_JoyGameLogin",
+      "family": "NAccount",
+      "direction": "SA",
+      "action": "JoyGameLogin",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 1114402,
+      "opcode_hex": "0x110122",
+      "name": "tPacket_NAccount_NIdentity_CN_NetmarbleLoginPCInfo",
+      "family": "NAccount",
+      "direction": "CN",
+      "action": "NetmarbleLoginPCInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 1114403,
+      "opcode_hex": "0x110123",
+      "name": "tPacket_NAccount_NIdentity_SA_NetmarbleLogin",
+      "family": "NAccount",
+      "direction": "SA",
+      "action": "NetmarbleLogin",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 1114405,
+      "opcode_hex": "0x110125",
+      "name": "tPacket_NAccount_NIdentity_SA_Join",
+      "family": "NAccount",
+      "direction": "SA",
+      "action": "Join",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 1114449,
+      "opcode_hex": "0x110151",
+      "name": "tPacket_NAccount_NIdentity_CQ_MenaLogin",
+      "family": "NAccount",
+      "direction": "CQ",
+      "action": "MenaLogin",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 1114450,
+      "opcode_hex": "0x110152",
+      "name": "tPacket_NAccount_NIdentity_SA_MenaLogin",
+      "family": "NAccount",
+      "direction": "SA",
+      "action": "MenaLogin",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2162945,
+      "opcode_hex": "0x210101",
+      "name": "tPacket_NLaunch_NLock_SN_UserInfo",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "UserInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2162947,
+      "opcode_hex": "0x210103",
+      "name": "tPacket_NLaunch_NLock_SN_Record",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "Record",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2162949,
+      "opcode_hex": "0x210105",
+      "name": "tPacket_NLaunch_NLock_SN_RankingInfo",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "RankingInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2162961,
+      "opcode_hex": "0x210111",
+      "name": "tPacket_NLaunch_NLock_SN_ItemList",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "ItemList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2162963,
+      "opcode_hex": "0x210113",
+      "name": "tPacket_NLaunch_NLock_SN_SlotInfo",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "SlotInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2162977,
+      "opcode_hex": "0x210121",
+      "name": "tPacket_NLaunch_NLock_SN_LockEnd",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "LockEnd",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2162979,
+      "opcode_hex": "0x210123",
+      "name": "tPacket_NLaunch_NLock_SN_RecordMapList",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "RecordMapList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2162993,
+      "opcode_hex": "0x210131",
+      "name": "tPacket_NLaunch_NLock_SN_ShotdownToYouth",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "ShotdownToYouth",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2163009,
+      "opcode_hex": "0x210141",
+      "name": "tPacket_NLaunch_NLock_SN_NetCafeInfo",
+      "family": "NLaunch",
+      "direction": "SN",
+      "action": "NetCafeInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2163026,
+      "opcode_hex": "0x210152",
+      "name": "tPacket_NMatchup_NUser_SN_ChangeNickNameColor",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeNickNameColor",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2163201,
+      "opcode_hex": "0x210201",
+      "name": "tPacket_NLaunch_NFactory_CQ_CreateUser",
+      "family": "NLaunch",
+      "direction": "CQ",
+      "action": "CreateUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2163202,
+      "opcode_hex": "0x210202",
+      "name": "tPacket_NLaunch_NFactory_SA_CreateUser",
+      "family": "NLaunch",
+      "direction": "SA",
+      "action": "CreateUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228481,
+      "opcode_hex": "0x220101",
+      "name": "tPacket_NMatchup_NChannel_SN_ServerInfo",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ServerInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228482,
+      "opcode_hex": "0x220102",
+      "name": "tPacket_NMatchup_NChannel_SN_ChannelList",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChannelList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228487,
+      "opcode_hex": "0x220107",
+      "name": "tPacket_NMatchup_NChannel_SN_GroupList",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "GroupList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228488,
+      "opcode_hex": "0x220108",
+      "name": "tPacket_NMatchup_NChannel_SN_ServerList",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ServerList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228498,
+      "opcode_hex": "0x220112",
+      "name": "tPacket_NMatchup_NChannel_SA_EnterUser",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "EnterUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228499,
+      "opcode_hex": "0x220113",
+      "name": "tPacket_NMatchup_NChannel_SN_UserList",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "UserList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228501,
+      "opcode_hex": "0x220115",
+      "name": "tPacket_NMatchup_NChannel_SA_LeaveUser",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "LeaveUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228502,
+      "opcode_hex": "0x220116",
+      "name": "tPacket_NMatchup_NChannel_SN_LeaveUser",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "LeaveUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228513,
+      "opcode_hex": "0x220121",
+      "name": "tPacket_NMatchup_NChannel_CQ_SearchUser",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "SearchUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228514,
+      "opcode_hex": "0x220122",
+      "name": "tPacket_NMatchup_NChannel_SA_SearchUser",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "SearchUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228530,
+      "opcode_hex": "0x220132",
+      "name": "tPacket_NMatchup_NChannel_SA_AwayUser",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "AwayUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228561,
+      "opcode_hex": "0x220151",
+      "name": "tPacket_NMatchup_NChannel_CQ_ViewDetailInfo",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "ViewDetailInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228562,
+      "opcode_hex": "0x220152",
+      "name": "tPacket_NMatchup_NChannel_SA_ViewDetailInfo",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "ViewDetailInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228563,
+      "opcode_hex": "0x220153",
+      "name": "tPacket_NMatchup_NChannel_SN_ViewDetailInfo_Diary",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ViewDetailInfo_Diary",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228564,
+      "opcode_hex": "0x220154",
+      "name": "tPacket_NMatchup_NChannel_SN_ViewDetailInfo_Progress",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ViewDetailInfo_Progress",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228578,
+      "opcode_hex": "0x220162",
+      "name": "tPacket_NMatchup_NChannel_SA_QuickJoin",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "QuickJoin",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228738,
+      "opcode_hex": "0x220202",
+      "name": "tPacket_NMatchup_NRoom_SA_Create",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "Create",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228739,
+      "opcode_hex": "0x220203",
+      "name": "tPacket_NMatchup_NRoom_SN_Info",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "Info",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228740,
+      "opcode_hex": "0x220204",
+      "name": "tPacket_NMatchup_NRoom_SN_UpdateInfoToChannelUser",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "UpdateInfoToChannelUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228754,
+      "opcode_hex": "0x220212",
+      "name": "tPacket_NMatchup_NRoom_SA_ChangeBoundary",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "ChangeBoundary",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228755,
+      "opcode_hex": "0x220213",
+      "name": "tPacket_NMatchup_NRoom_SN_ChangeBoundary",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeBoundary",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228758,
+      "opcode_hex": "0x220216",
+      "name": "tPacket_NMatchup_NRoom_SA_ChangeOption",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "ChangeOption",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228759,
+      "opcode_hex": "0x220217",
+      "name": "tPacket_NMatchup_NRoom_SN_ChangeOption",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeOption",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228761,
+      "opcode_hex": "0x220219",
+      "name": "tPacket_NMatchup_NRoom_SA_ChangeName",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "ChangeName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228762,
+      "opcode_hex": "0x22021A",
+      "name": "tPacket_NMatchup_NRoom_SN_ChangeName",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228763,
+      "opcode_hex": "0x22021B",
+      "name": "tPacket_NMatchup_NRoom_CQ_ChangePassword",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "ChangePassword",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228764,
+      "opcode_hex": "0x22021C",
+      "name": "tPacket_NMatchup_NRoom_SA_ChangePassword",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "ChangePassword",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228770,
+      "opcode_hex": "0x220222",
+      "name": "tPacket_NMatchup_NRoom_SA_ChangeMapInfo",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "ChangeMapInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228771,
+      "opcode_hex": "0x220223",
+      "name": "tPacket_NMatchup_NRoom_SN_ChangeMapInfo",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeMapInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228786,
+      "opcode_hex": "0x220232",
+      "name": "tPacket_NMatchup_NRoom_SA_EnterUser",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "EnterUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228787,
+      "opcode_hex": "0x220233",
+      "name": "tPacket_NMatchup_NRoom_SN_UserList",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "UserList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228789,
+      "opcode_hex": "0x220235",
+      "name": "tPacket_NMatchup_NRoom_SA_LeaveUser",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "LeaveUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228790,
+      "opcode_hex": "0x220236",
+      "name": "tPacket_NMatchup_NRoom_SN_LeaveUser",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "LeaveUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228791,
+      "opcode_hex": "0x220237",
+      "name": "tPacket_NMatchup_NRoom_CQ_CompulsionAway",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "CompulsionAway",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228792,
+      "opcode_hex": "0x220238",
+      "name": "tPacket_NMatchup_NRoom_SA_CompulsionAway",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "CompulsionAway",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2228793,
+      "opcode_hex": "0x220239",
+      "name": "tPacket_NMatchup_NRoom_SN_UserColorNickInfo",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "UserColorNickInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229009,
+      "opcode_hex": "0x220311",
+      "name": "tPacket_NMatchup_NTeam_CQ_Change",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "Change",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229010,
+      "opcode_hex": "0x220312",
+      "name": "tPacket_NMatchup_NTeam_SA_Change",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "Change",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229011,
+      "opcode_hex": "0x220313",
+      "name": "tPacket_NMatchup_NTeam_SN_Change",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "Change",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229017,
+      "opcode_hex": "0x220319",
+      "name": "tPacket_NMatchup_NTeam_SN_ChangeLeader",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeLeader",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229018,
+      "opcode_hex": "0x22031A",
+      "name": "tPacket_NMatchup_NTeam_SN_ChangeTeamLeader",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeTeamLeader",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229249,
+      "opcode_hex": "0x220401",
+      "name": "tPacket_NMatchup_NUser_SN_State",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "State",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229265,
+      "opcode_hex": "0x220411",
+      "name": "tPacket_NMatchup_NUser_SN_UserLevel",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "UserLevel",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229266,
+      "opcode_hex": "0x220412",
+      "name": "tPacket_NMatchup_NUser_SN_Record",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "Record",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229281,
+      "opcode_hex": "0x220421",
+      "name": "tPacket_NMatchup_NUser_SN_ChangeNickName",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeNickName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229297,
+      "opcode_hex": "0x220431",
+      "name": "tPacket_NMatchup_NUser_SN_ChangeTitle",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeTitle",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229505,
+      "opcode_hex": "0x220501",
+      "name": "tPacket_NMatchup_NChat_NN_WaitRoom",
+      "family": "NMatchup",
+      "direction": "NN",
+      "action": "WaitRoom",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229506,
+      "opcode_hex": "0x220502",
+      "name": "tPacket_NMatchup_NChat_NN_ChattingFail",
+      "family": "NMatchup",
+      "direction": "NN",
+      "action": "ChattingFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229507,
+      "opcode_hex": "0x220503",
+      "name": "tPacket_NMatchup_NChat_NN_NotBattleTeam",
+      "family": "NMatchup",
+      "direction": "NN",
+      "action": "NotBattleTeam",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229509,
+      "opcode_hex": "0x220505",
+      "name": "tPacket_NMatchup_NChat_NN_NotBattleAll",
+      "family": "NMatchup",
+      "direction": "NN",
+      "action": "NotBattleAll",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229511,
+      "opcode_hex": "0x220507",
+      "name": "tPacket_NMatchup_NChat_NN_BattleTeam",
+      "family": "NMatchup",
+      "direction": "NN",
+      "action": "BattleTeam",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229513,
+      "opcode_hex": "0x220509",
+      "name": "tPacket_NMatchup_NChat_NN_BattleAll",
+      "family": "NMatchup",
+      "direction": "NN",
+      "action": "BattleAll",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229520,
+      "opcode_hex": "0x220510",
+      "name": "tPacket_NMatchup_NChat_NN_BattleTeamRadio",
+      "family": "NMatchup",
+      "direction": "NN",
+      "action": "BattleTeamRadio",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229521,
+      "opcode_hex": "0x220511",
+      "name": "tPacket_NMatchup_NChat_CQ_Whisper",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "Whisper",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229523,
+      "opcode_hex": "0x220513",
+      "name": "tPacket_NMatchup_NChat_SN_Whisper",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "Whisper",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229538,
+      "opcode_hex": "0x220522",
+      "name": "tPacket_NMatchup_NChat_CN_DevCommand",
+      "family": "NMatchup",
+      "direction": "CN",
+      "action": "DevCommand",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229539,
+      "opcode_hex": "0x220523",
+      "name": "tPacket_NMatchup_NChat_SN_DevCommandFail",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "DevCommandFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2229553,
+      "opcode_hex": "0x220531",
+      "name": "tPacket_NMatchup_NChat_SN_ChatPunish",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChatPunish",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2232578,
+      "opcode_hex": "0x221102",
+      "name": "tPacket_NMatchup_NInvite_SA_UserList",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "UserList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2232579,
+      "opcode_hex": "0x221103",
+      "name": "tPacket_NMatchup_NInvite_SN_UserList",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "UserList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2232581,
+      "opcode_hex": "0x221105",
+      "name": "tPacket_NMatchup_NInvite_SN_Invite",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "Invite",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2232583,
+      "opcode_hex": "0x221107",
+      "name": "tPacket_NMatchup_NInvite_SN_Reject",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "Reject",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2232593,
+      "opcode_hex": "0x221111",
+      "name": "tPacket_NMatchup_NInvite_CQ_Together",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "Together",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2232594,
+      "opcode_hex": "0x221112",
+      "name": "tPacket_NMatchup_NInvite_SA_Together",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "Together",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2233345,
+      "opcode_hex": "0x221401",
+      "name": "tPacket_NMatchup_NAdvertise_SN_Notice",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "Notice",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2233601,
+      "opcode_hex": "0x221501",
+      "name": "tPacket_NMatchup_NEvent_SN_MapEventInfo",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "MapEventInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2233602,
+      "opcode_hex": "0x221502",
+      "name": "tPacket_NMatchup_NEvent_SN_EventMap",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "EventMap",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236674,
+      "opcode_hex": "0x222102",
+      "name": "tPacket_NMatchup_NPlay_SN_ReadyButtonFail",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ReadyButtonFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236675,
+      "opcode_hex": "0x222103",
+      "name": "tPacket_NMatchup_NPlay_CN_StartButton",
+      "family": "NMatchup",
+      "direction": "CN",
+      "action": "StartButton",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236676,
+      "opcode_hex": "0x222104",
+      "name": "tPacket_NMatchup_NPlay_SN_StartButtonFail",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "StartButtonFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236689,
+      "opcode_hex": "0x222111",
+      "name": "tPacket_NMatchup_NPlay_SN_BaseRoomInfo",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "BaseRoomInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236690,
+      "opcode_hex": "0x222112",
+      "name": "tPacket_NMatchup_NPlay_SN_BaseUserList",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "BaseUserList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236692,
+      "opcode_hex": "0x222114",
+      "name": "tPacket_NMatchup_NPlay_SN_BattleInfo",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "BattleInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236705,
+      "opcode_hex": "0x222121",
+      "name": "tPacket_NMatchup_NPlay_SN_ExchangeTeam",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ExchangeTeam",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236706,
+      "opcode_hex": "0x222122",
+      "name": "tPacket_NMatchup_NPlay_SN_ExchangeRule",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ExchangeRule",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236722,
+      "opcode_hex": "0x222132",
+      "name": "tPacket_NMatchup_NPlay_SN_ExitButton",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ExitButton",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236737,
+      "opcode_hex": "0x222141",
+      "name": "tPacket_NMatchup_NPlay_CQ_ChangeWeapon",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "ChangeWeapon",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236738,
+      "opcode_hex": "0x222142",
+      "name": "tPacket_NMatchup_NPlay_SA_ChangeWeapon",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "ChangeWeapon",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236739,
+      "opcode_hex": "0x222143",
+      "name": "tPacket_NMatchup_NPlay_SN_ChangeWeapon",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ChangeWeapon",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236753,
+      "opcode_hex": "0x222151",
+      "name": "tPacket_NMatchup_NPlay_CQ_ItemUse",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "ItemUse",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236754,
+      "opcode_hex": "0x222152",
+      "name": "tPacket_NMatchup_NPlay_SA_ItemUse",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "ItemUse",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236755,
+      "opcode_hex": "0x222153",
+      "name": "tPacket_NMatchup_NPlay_SN_EndRoundPlayTime",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "EndRoundPlayTime",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236948,
+      "opcode_hex": "0x222214",
+      "name": "tPacket_NMatchup_NResult_SN_UserScore",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "UserScore",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236961,
+      "opcode_hex": "0x222221",
+      "name": "tPacket_NMatchup_NResult_SN_GameFinalResult",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "GameFinalResult",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2236993,
+      "opcode_hex": "0x222241",
+      "name": "tPacket_NMatchup_NResult_SN_MapEventReward",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "MapEventReward",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237009,
+      "opcode_hex": "0x222251",
+      "name": "tPacket_NMatchup_NResult_SN_PCRoomMileage",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "PCRoomMileage",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237441,
+      "opcode_hex": "0x222401",
+      "name": "tPacket_NTournament_NGame_CQ_JoinTournamentList",
+      "family": "NTournament",
+      "direction": "CQ",
+      "action": "JoinTournamentList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237442,
+      "opcode_hex": "0x222402",
+      "name": "tPacket_NTournament_NGame_SA_JoinTournamentList",
+      "family": "NTournament",
+      "direction": "SA",
+      "action": "JoinTournamentList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237443,
+      "opcode_hex": "0x222403",
+      "name": "tPacket_NTournament_NGame_SN_JoinTournamentList",
+      "family": "NTournament",
+      "direction": "SN",
+      "action": "JoinTournamentList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237444,
+      "opcode_hex": "0x222404",
+      "name": "tPacket_NTournament_NGame_SN_JoinClannerList",
+      "family": "NTournament",
+      "direction": "SN",
+      "action": "JoinClannerList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237445,
+      "opcode_hex": "0x222405",
+      "name": "tPacket_NTournament_NGame_CQ_TournamentUpdate",
+      "family": "NTournament",
+      "direction": "CQ",
+      "action": "TournamentUpdate",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237446,
+      "opcode_hex": "0x222406",
+      "name": "tPacket_NTournament_NGame_SA_TournamentUpdate",
+      "family": "NTournament",
+      "direction": "SA",
+      "action": "TournamentUpdate",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237457,
+      "opcode_hex": "0x222411",
+      "name": "tPacket_NTournament_NGame_CQ_ProgressTournamentList",
+      "family": "NTournament",
+      "direction": "CQ",
+      "action": "ProgressTournamentList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237458,
+      "opcode_hex": "0x222412",
+      "name": "tPacket_NTournament_NGame_SA_ProgressTournamentList",
+      "family": "NTournament",
+      "direction": "SA",
+      "action": "ProgressTournamentList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237459,
+      "opcode_hex": "0x222413",
+      "name": "tPacket_NTournament_NGame_SN_ProgressTournamentList",
+      "family": "NTournament",
+      "direction": "SN",
+      "action": "ProgressTournamentList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237460,
+      "opcode_hex": "0x222414",
+      "name": "tPacket_NTournament_NGame_CQ_ProgressTournament",
+      "family": "NTournament",
+      "direction": "CQ",
+      "action": "ProgressTournament",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237461,
+      "opcode_hex": "0x222415",
+      "name": "tPacket_NTournament_NGame_SA_ProgressTournament",
+      "family": "NTournament",
+      "direction": "SA",
+      "action": "ProgressTournament",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237462,
+      "opcode_hex": "0x222416",
+      "name": "tPacket_NTournament_NGame_SN_ProgressTournament",
+      "family": "NTournament",
+      "direction": "SN",
+      "action": "ProgressTournament",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237473,
+      "opcode_hex": "0x222421",
+      "name": "tPacket_NTournament_NGame_SN_ExecuteRoomFail",
+      "family": "NTournament",
+      "direction": "SN",
+      "action": "ExecuteRoomFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237474,
+      "opcode_hex": "0x222422",
+      "name": "tPacket_NTournament_NGame_SN_NoticeList",
+      "family": "NTournament",
+      "direction": "SN",
+      "action": "NoticeList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2237475,
+      "opcode_hex": "0x222423",
+      "name": "tPacket_NTournament_NGame_SN_RewardList",
+      "family": "NTournament",
+      "direction": "SN",
+      "action": "RewardList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240770,
+      "opcode_hex": "0x223102",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_RegisterMatching",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "RegisterMatching",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240771,
+      "opcode_hex": "0x223103",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_CompleteMatching",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "CompleteMatching",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240772,
+      "opcode_hex": "0x223104",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_MatchingConditionList",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "MatchingConditionList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240786,
+      "opcode_hex": "0x223112",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_CancelMatching",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "CancelMatching",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240787,
+      "opcode_hex": "0x223113",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_InitializeMatching",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "InitializeMatching",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240788,
+      "opcode_hex": "0x223114",
+      "name": "tPacket_NMatchup_NQuickMatch_CN_BreakArenaRoom",
+      "family": "NMatchup",
+      "direction": "CN",
+      "action": "BreakArenaRoom",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240789,
+      "opcode_hex": "0x223115",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_BreakArenaRoom",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "BreakArenaRoom",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240790,
+      "opcode_hex": "0x223116",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_InitializeArenaRoom",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "InitializeArenaRoom",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240801,
+      "opcode_hex": "0x223121",
+      "name": "tPacket_NMatchup_NQuickMatch_CQ_DetailView",
+      "family": "NMatchup",
+      "direction": "CQ",
+      "action": "DetailView",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240802,
+      "opcode_hex": "0x223122",
+      "name": "tPacket_NMatchup_NQuickMatch_SA_DetailView",
+      "family": "NMatchup",
+      "direction": "SA",
+      "action": "DetailView",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240817,
+      "opcode_hex": "0x223131",
+      "name": "tPacket_NMatchup_NQuickMatch_CN_ManualMatching",
+      "family": "NMatchup",
+      "direction": "CN",
+      "action": "ManualMatching",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240818,
+      "opcode_hex": "0x223132",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_ManualMatching",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ManualMatching",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240819,
+      "opcode_hex": "0x223133",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_ManualMatchingRequest",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ManualMatchingRequest",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240820,
+      "opcode_hex": "0x223134",
+      "name": "tPacket_NMatchup_NQuickMatch_CN_ManualMatchingResponse",
+      "family": "NMatchup",
+      "direction": "CN",
+      "action": "ManualMatchingResponse",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2240821,
+      "opcode_hex": "0x223135",
+      "name": "tPacket_NMatchup_NQuickMatch_SN_ManualMatchingResponseFail",
+      "family": "NMatchup",
+      "direction": "SN",
+      "action": "ManualMatchingResponseFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2294020,
+      "opcode_hex": "0x230104",
+      "name": "tPacket_NBattle_NGame_SN_Revive",
+      "family": "NBattle",
+      "direction": "SN",
+      "action": "Revive",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2294070,
+      "opcode_hex": "0x230136",
+      "name": "tPacket_NBattle_NGame_SN_Bomb",
+      "family": "NBattle",
+      "direction": "SN",
+      "action": "Bomb",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2294082,
+      "opcode_hex": "0x230142",
+      "name": "tPacket_NBattle_NGame_SN_FlexibleCapture",
+      "family": "NBattle",
+      "direction": "SN",
+      "action": "FlexibleCapture",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2294097,
+      "opcode_hex": "0x230151",
+      "name": "tPacket_NBattle_NGame_SN_Captin",
+      "family": "NBattle",
+      "direction": "SN",
+      "action": "Captin",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2294114,
+      "opcode_hex": "0x230162",
+      "name": "tPacket_NBattle_NGame_SN_Escape",
+      "family": "NBattle",
+      "direction": "SN",
+      "action": "Escape",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359554,
+      "opcode_hex": "0x240102",
+      "name": "tPacket_NHangar_NEquipment_SA_Open",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "Open",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359556,
+      "opcode_hex": "0x240104",
+      "name": "tPacket_NHangar_NEquipment_SA_Close",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "Close",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359560,
+      "opcode_hex": "0x240108",
+      "name": "tPacket_NHangar_NEquipment_SA_ChangePart",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "ChangePart",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359585,
+      "opcode_hex": "0x240121",
+      "name": "tPacket_NHangar_NEquipment_CQ_ActiveItem",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "ActiveItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359586,
+      "opcode_hex": "0x240122",
+      "name": "tPacket_NHangar_NEquipment_SA_ActiveItem",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "ActiveItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359587,
+      "opcode_hex": "0x240123",
+      "name": "tPacket_NHangar_NEquipment_CQ_DeleteItem",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "DeleteItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359588,
+      "opcode_hex": "0x240124",
+      "name": "tPacket_NHangar_NEquipment_SA_DeleteItem",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "DeleteItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359590,
+      "opcode_hex": "0x240126",
+      "name": "tPacket_Hanger_NEquiment_SA_UseItem",
+      "family": "Hanger",
+      "direction": "SA",
+      "action": "UseItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359601,
+      "opcode_hex": "0x240131",
+      "name": "tPacket_Hanger_NEquiment_SN_PackageItem",
+      "family": "Hanger",
+      "direction": "SN",
+      "action": "PackageItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359650,
+      "opcode_hex": "0x240162",
+      "name": "tPacket_NHangar_NEquipment_SA_Unequip",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "Unequip",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359810,
+      "opcode_hex": "0x240202",
+      "name": "tPacket_NHangar_NPurchase_SA_Buy",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "Buy",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2359812,
+      "opcode_hex": "0x240204",
+      "name": "tPacket_NHangar_NPurchase_SA_CashBuy",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "CashBuy",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2360065,
+      "opcode_hex": "0x240301",
+      "name": "tPacket_NHangar_NDestroy_SN_LimitItemDestory",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "LimitItemDestory",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2360593,
+      "opcode_hex": "0x240511",
+      "name": "tPacket_NHangar_NGift_CQ_Send",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "Send",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2360594,
+      "opcode_hex": "0x240512",
+      "name": "tPacket_NHangar_NGift_SA_Send",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "Send",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2360595,
+      "opcode_hex": "0x240513",
+      "name": "tPacket_NHangar_NGift_SN_Send",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "Send",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2360833,
+      "opcode_hex": "0x240601",
+      "name": "tPacket_NHangar_CQ_ChangeNickName",
+      "family": "NHangar",
+      "direction": "ChangeNickName",
+      "action": "tPacket_NHangar_CQ_ChangeNickName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2360834,
+      "opcode_hex": "0x240602",
+      "name": "tPacket_NHangar_SA_ChangeNickName",
+      "family": "NHangar",
+      "direction": "ChangeNickName",
+      "action": "tPacket_NHangar_SA_ChangeNickName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2360835,
+      "opcode_hex": "0x240603",
+      "name": "tPacket_NHangar_CQ_CheckNickName",
+      "family": "NHangar",
+      "direction": "CheckNickName",
+      "action": "tPacket_NHangar_CQ_CheckNickName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2360836,
+      "opcode_hex": "0x240604",
+      "name": "tPacket_NHangar_SA_CheckNickName",
+      "family": "NHangar",
+      "direction": "CheckNickName",
+      "action": "tPacket_NHangar_SA_CheckNickName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361089,
+      "opcode_hex": "0x240701",
+      "name": "tPacket_NHangar_NRandomBox_CQ_RewardList",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "RewardList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361090,
+      "opcode_hex": "0x240702",
+      "name": "tPacket_NHangar_NRandomBox_SA_RewardList",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "RewardList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361091,
+      "opcode_hex": "0x240703",
+      "name": "tPacket_NHangar_NRandomBox_SN_RewardItem",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "RewardItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361345,
+      "opcode_hex": "0x240801",
+      "name": "tPacket_NHangar_NConvert_CQ_MainSkinUse",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "MainSkinUse",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361346,
+      "opcode_hex": "0x240802",
+      "name": "tPacket_NHangar_NConvert_SA_MainSkinUse",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "MainSkinUse",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361601,
+      "opcode_hex": "0x240901",
+      "name": "tPacket_NHangar_NMarble_CQ_WinnerList",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "WinnerList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361602,
+      "opcode_hex": "0x240902",
+      "name": "tPacket_NHangar_NMarble_SA_WinnerList",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "WinnerList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361603,
+      "opcode_hex": "0x240903",
+      "name": "tPacket_NHangar_NMarble_SN_WinnerList",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "WinnerList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361604,
+      "opcode_hex": "0x240904",
+      "name": "tPacket_NHangar_NMarble_SN_RewardItem",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "RewardItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361605,
+      "opcode_hex": "0x240905",
+      "name": "tPacket_NHangar_NMarble_SN_Winner",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "Winner",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361606,
+      "opcode_hex": "0x240906",
+      "name": "tPacket_NHangar_NMarble_CQ_SelectGamble",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "SelectGamble",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361607,
+      "opcode_hex": "0x240907",
+      "name": "tPacket_NHangar_NMarble_SA_SelectGamble",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "SelectGamble",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361608,
+      "opcode_hex": "0x240908",
+      "name": "tPacket_NHangar_NMarble_CQ_UsePointLuckyShop",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "UsePointLuckyShop",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361609,
+      "opcode_hex": "0x240909",
+      "name": "tPacket_NHangar_NMarble_SA_UsePointLuckyShop",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "UsePointLuckyShop",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361616,
+      "opcode_hex": "0x240910",
+      "name": "tPacket_NHangar_NMarble_CQ_UseCashLuckyShop",
+      "family": "NHangar",
+      "direction": "CQ",
+      "action": "UseCashLuckyShop",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361617,
+      "opcode_hex": "0x240911",
+      "name": "tPacket_NHangar_NMarble_SA_UseCashLuckyShop",
+      "family": "NHangar",
+      "direction": "SA",
+      "action": "UseCashLuckyShop",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361618,
+      "opcode_hex": "0x240912",
+      "name": "tPacket_NHangar_NMarble_SN_LuckyRewardItem",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "LuckyRewardItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361619,
+      "opcode_hex": "0x240913",
+      "name": "tPacket_NHangar_NMarble_SN_LuckyWinnerList",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "LuckyWinnerList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2361620,
+      "opcode_hex": "0x240914",
+      "name": "tPacket_NHangar_NMarble_SN_LuckyWInner",
+      "family": "NHangar",
+      "direction": "SN",
+      "action": "LuckyWInner",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2752769,
+      "opcode_hex": "0x2A0101",
+      "name": "tPacket_NAchivement_NData_SN_BaseInfo",
+      "family": "NAchivement",
+      "direction": "SN",
+      "action": "BaseInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2752770,
+      "opcode_hex": "0x2A0102",
+      "name": "tPacket_NAchivement_NData_SN_Diary",
+      "family": "NAchivement",
+      "direction": "SN",
+      "action": "Diary",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 2752771,
+      "opcode_hex": "0x2A0103",
+      "name": "tPacket_NAchivement_NData_SN_Progress",
+      "family": "NAchivement",
+      "direction": "SN",
+      "action": "Progress",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211777,
+      "opcode_hex": "0x310201",
+      "name": "tPacket_NMailBox_NMail_SN_Info",
+      "family": "NMailBox",
+      "direction": "SN",
+      "action": "Info",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211778,
+      "opcode_hex": "0x310202",
+      "name": "tPacket_NMailBox_NMail_SN_Mail",
+      "family": "NMailBox",
+      "direction": "SN",
+      "action": "Mail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211793,
+      "opcode_hex": "0x310211",
+      "name": "tPacket_NMailBox_NMail_CQ_Send",
+      "family": "NMailBox",
+      "direction": "CQ",
+      "action": "Send",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211794,
+      "opcode_hex": "0x310212",
+      "name": "tPacket_NMailBox_NMail_SA_Send",
+      "family": "NMailBox",
+      "direction": "SA",
+      "action": "Send",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211795,
+      "opcode_hex": "0x310213",
+      "name": "tPacket_NMailBox_NMail_SN_Send",
+      "family": "NMailBox",
+      "direction": "SN",
+      "action": "Send",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211796,
+      "opcode_hex": "0x310214",
+      "name": "tPacket_NMailBox_NMail_CQ_ReadTag",
+      "family": "NMailBox",
+      "direction": "CQ",
+      "action": "ReadTag",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211797,
+      "opcode_hex": "0x310215",
+      "name": "tPacket_NMailBox_NMail_SA_ReadTag",
+      "family": "NMailBox",
+      "direction": "SA",
+      "action": "ReadTag",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211798,
+      "opcode_hex": "0x310216",
+      "name": "tPacket_NMailBox_NMail_CQ_Refresh",
+      "family": "NMailBox",
+      "direction": "CQ",
+      "action": "Refresh",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211800,
+      "opcode_hex": "0x310218",
+      "name": "tPacket_NMailBox_NMail_CQ_Delete",
+      "family": "NMailBox",
+      "direction": "CQ",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3211801,
+      "opcode_hex": "0x310219",
+      "name": "tPacket_NMailBox_NMail_SA_Delete",
+      "family": "NMailBox",
+      "direction": "SA",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3212033,
+      "opcode_hex": "0x310301",
+      "name": "tPacket_NMailBox_NGift_SN_Info",
+      "family": "NMailBox",
+      "direction": "SN",
+      "action": "Info",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3212034,
+      "opcode_hex": "0x310302",
+      "name": "tPacket_NMailBox_NGift_SN_Gift",
+      "family": "NMailBox",
+      "direction": "SN",
+      "action": "Gift",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3212054,
+      "opcode_hex": "0x310316",
+      "name": "tPacket_NMailBox_NGift_CQ_ReceiveItem",
+      "family": "NMailBox",
+      "direction": "CQ",
+      "action": "ReceiveItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3212055,
+      "opcode_hex": "0x310317",
+      "name": "tPacket_NMailBox_NGift_SA_ReceiveItem",
+      "family": "NMailBox",
+      "direction": "SA",
+      "action": "ReceiveItem",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3212056,
+      "opcode_hex": "0x310318",
+      "name": "tPacket_NMailBox_NGift_CQ_Refresh",
+      "family": "NMailBox",
+      "direction": "CQ",
+      "action": "Refresh",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3212058,
+      "opcode_hex": "0x31031A",
+      "name": "tPacket_NMailBox_NGift_CQ_Delete",
+      "family": "NMailBox",
+      "direction": "CQ",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3212059,
+      "opcode_hex": "0x31031B",
+      "name": "tPacket_NMailBox_NGift_SA_Delete",
+      "family": "NMailBox",
+      "direction": "SA",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277057,
+      "opcode_hex": "0x320101",
+      "name": "tPacket_NMessanger_NData_SN_FriendList",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "FriendList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277058,
+      "opcode_hex": "0x320102",
+      "name": "tPacket_NMessanger_NData_SN_NotHaveFriend",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "NotHaveFriend",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277059,
+      "opcode_hex": "0x320103",
+      "name": "tPacket_NMessanger_NData_SN_NotLoad",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "NotLoad",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277060,
+      "opcode_hex": "0x320104",
+      "name": "tPacket_NMessanger_NData_CN_Load",
+      "family": "NMessanger",
+      "direction": "CN",
+      "action": "Load",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277313,
+      "opcode_hex": "0x320201",
+      "name": "tPacket_NMessanger_NFriend_CN_Add",
+      "family": "NMessanger",
+      "direction": "CN",
+      "action": "Add",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277314,
+      "opcode_hex": "0x320202",
+      "name": "tPacket_NMessanger_NFriend_SN_AddResult",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "AddResult",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277315,
+      "opcode_hex": "0x320203",
+      "name": "tPacket_NMessanger_NFriend_SN_AddRequestToTarget",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "AddRequestToTarget",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277316,
+      "opcode_hex": "0x320204",
+      "name": "tPacket_NMessanger_NFriend_CN_AddResponseFromTarget",
+      "family": "NMessanger",
+      "direction": "CN",
+      "action": "AddResponseFromTarget",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277317,
+      "opcode_hex": "0x320205",
+      "name": "tPacket_NMessanger_NFriend_SN_AddResponseToTarget",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "AddResponseToTarget",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277318,
+      "opcode_hex": "0x320206",
+      "name": "tPacket_NMessanger_NFriend_SN_AddNotifyToRequester",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "AddNotifyToRequester",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277320,
+      "opcode_hex": "0x320208",
+      "name": "tPacket_NMessanger_NFriend_CQ_Delete",
+      "family": "NMessanger",
+      "direction": "CQ",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277321,
+      "opcode_hex": "0x320209",
+      "name": "tPacket_NMessanger_NFriend_SA_Delete",
+      "family": "NMessanger",
+      "direction": "SA",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277328,
+      "opcode_hex": "0x320210",
+      "name": "tPacket_NMessanger_NFriend_SN_DeleteNotify",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "DeleteNotify",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277329,
+      "opcode_hex": "0x320211",
+      "name": "tPacket_NMessanger_NFriend_CN_Chat",
+      "family": "NMessanger",
+      "direction": "CN",
+      "action": "Chat",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277330,
+      "opcode_hex": "0x320212",
+      "name": "tPacket_NMessanger_NFriend_SN_Chat",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "Chat",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277331,
+      "opcode_hex": "0x320213",
+      "name": "tPacket_NMessanger_NFriend_SN_Online",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "Online",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277332,
+      "opcode_hex": "0x320214",
+      "name": "tPacket_NMessanger_NFriend_SN_Offline",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "Offline",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277345,
+      "opcode_hex": "0x320221",
+      "name": "tPacket_NMessanger_NFriend_SN_ChangeClanInfo",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "ChangeClanInfo",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277361,
+      "opcode_hex": "0x320231",
+      "name": "tPacket_NMessanger_NFriend_SN_ChangeNickName",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "ChangeNickName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277362,
+      "opcode_hex": "0x320232",
+      "name": "tPacket_NMessanger_NFriend_SN_ChangeLevel",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "ChangeLevel",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277363,
+      "opcode_hex": "0x320233",
+      "name": "tPacket_NMessanger_NFriend_SN_ChangeColor",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "ChangeColor",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277569,
+      "opcode_hex": "0x320301",
+      "name": "tPacket_NMessanger_NGame_CN_Together",
+      "family": "NMessanger",
+      "direction": "CN",
+      "action": "Together",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3277570,
+      "opcode_hex": "0x320302",
+      "name": "tPacket_NMessanger_NGame_SN_Together",
+      "family": "NMessanger",
+      "direction": "SN",
+      "action": "Together",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539202,
+      "opcode_hex": "0x360102",
+      "name": "tPacket_NGuild_NInit_SN_LoadFail",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "LoadFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539203,
+      "opcode_hex": "0x360103",
+      "name": "tPacket_NGuild_NInit_SN_NotClanner",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "NotClanner",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539205,
+      "opcode_hex": "0x360105",
+      "name": "tPacket_NGuild_NInit_SN_ClanServerDisconnect",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ClanServerDisconnect",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539217,
+      "opcode_hex": "0x360111",
+      "name": "tPacket_NGuild_NInit_CQ_Open",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "Open",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539218,
+      "opcode_hex": "0x360112",
+      "name": "tPacket_NGuild_NInit_SA_Open",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Open",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539233,
+      "opcode_hex": "0x360121",
+      "name": "tPacket_NGuild_NInit_CQ_Close",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "Close",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539234,
+      "opcode_hex": "0x360122",
+      "name": "tPacket_NGuild_NInit_SA_Close",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Close",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539457,
+      "opcode_hex": "0x360201",
+      "name": "tPacket_NGuild_NFactory_CQ_Search",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "Search",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539458,
+      "opcode_hex": "0x360202",
+      "name": "tPacket_NGuild_NFactory_SA_Search",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Search",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539473,
+      "opcode_hex": "0x360211",
+      "name": "tPacket_NGuild_NFactory_CQ_CheckName",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "CheckName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539474,
+      "opcode_hex": "0x360212",
+      "name": "tPacket_NGuild_NFactory_SA_CheckName",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "CheckName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539521,
+      "opcode_hex": "0x360241",
+      "name": "tPacket_NGuild_NFactory_CQ_SignupList",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "SignupList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539522,
+      "opcode_hex": "0x360242",
+      "name": "tPacket_NGuild_NFactory_SA_SignupList",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "SignupList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539537,
+      "opcode_hex": "0x360251",
+      "name": "tPacket_NGuild_NFactory_CQ_Signup",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "Signup",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539538,
+      "opcode_hex": "0x360252",
+      "name": "tPacket_NGuild_NFactory_SA_Signup",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Signup",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539539,
+      "opcode_hex": "0x360253",
+      "name": "tPacket_NGuild_NFactory_SN_Signup",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Signup",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539553,
+      "opcode_hex": "0x360261",
+      "name": "tPacket_NGuild_NFactory_CQ_Accept",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "Accept",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539554,
+      "opcode_hex": "0x360262",
+      "name": "tPacket_NGuild_NFactory_SA_Accept",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Accept",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539555,
+      "opcode_hex": "0x360263",
+      "name": "tPacket_NGuild_NFactory_SN_Accept",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Accept",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539556,
+      "opcode_hex": "0x360264",
+      "name": "tPacket_NGuild_NFactory_SN_SignerAccept",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "SignerAccept",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539569,
+      "opcode_hex": "0x360271",
+      "name": "tPacket_NGuild_NFactory_CQ_Delete",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539570,
+      "opcode_hex": "0x360272",
+      "name": "tPacket_NGuild_NFactory_SA_Delete",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539571,
+      "opcode_hex": "0x360273",
+      "name": "tPacket_NGuild_NFactory_SN_Delete",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539572,
+      "opcode_hex": "0x360274",
+      "name": "tPacket_NGuild_NFactory_SN_Reject",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Reject",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539573,
+      "opcode_hex": "0x360275",
+      "name": "tPacket_NGuild_NFactory_SN_SignerReject",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "SignerReject",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539714,
+      "opcode_hex": "0x360302",
+      "name": "tPacket_NGuild_NData_SN_ClannerList",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ClannerList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539715,
+      "opcode_hex": "0x360303",
+      "name": "tPacket_NGuild_NData_SN_SignupList",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "SignupList",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539969,
+      "opcode_hex": "0x360401",
+      "name": "tPacket_NGuild_Nclanner_SN_Online",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Online",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539970,
+      "opcode_hex": "0x360402",
+      "name": "tPacket_NGuild_NClanner_SN_Offline",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Offline",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539988,
+      "opcode_hex": "0x360414",
+      "name": "tPacket_NGuild_NClanner_SN_AddClanner",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "AddClanner",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539990,
+      "opcode_hex": "0x360416",
+      "name": "tPacket_NGuild_NClanner_SN_ChangeTitle",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ChangeTitle",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3539991,
+      "opcode_hex": "0x360417",
+      "name": "tPacket_NGuild_NClanner_SN_ChangeColor",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ChangeColor",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540001,
+      "opcode_hex": "0x360421",
+      "name": "tPacket_NGuild_NClanner_CQ_Delete",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540002,
+      "opcode_hex": "0x360422",
+      "name": "tPacket_NGuild_NClanner_SA_Delete",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Delete",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540003,
+      "opcode_hex": "0x360423",
+      "name": "tPacket_NGuild_NClanner_SN_Secede",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Secede",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540004,
+      "opcode_hex": "0x360424",
+      "name": "tPacket_NGuild_NClanner_SN_Kick",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Kick",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540065,
+      "opcode_hex": "0x360461",
+      "name": "tPacket_NGuild_NClanner_SN_ClannerListInChannel",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ClannerListInChannel",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540066,
+      "opcode_hex": "0x360462",
+      "name": "tPacket_NGuild_NClanner_SN_ClannerListInRoom",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ClannerListInRoom",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540067,
+      "opcode_hex": "0x360463",
+      "name": "tPacket_NGuild_NClanner_SN_DeleteClannerInfoInChannel",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "DeleteClannerInfoInChannel",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540068,
+      "opcode_hex": "0x360464",
+      "name": "tPacket_NGuild_NClanner_SN_DeleteClannerInfoInRoom",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "DeleteClannerInfoInRoom",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540257,
+      "opcode_hex": "0x360521",
+      "name": "tPacket_NGuild_NUpdate_CQ_ChangeClanMarkPreCheck",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "ChangeClanMarkPreCheck",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540258,
+      "opcode_hex": "0x360522",
+      "name": "tPacket_NGuild_NUpdate_SA_ChangeClanMarkPreCheck",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "ChangeClanMarkPreCheck",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540259,
+      "opcode_hex": "0x360523",
+      "name": "tPacket_NGuild_NUpdate_CQ_ChangeClanMark",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "ChangeClanMark",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540260,
+      "opcode_hex": "0x360524",
+      "name": "tPacket_NGuild_NUpdate_SA_ChangeClanMark",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "ChangeClanMark",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540261,
+      "opcode_hex": "0x360525",
+      "name": "tPacket_NGuild_NUpdate_SN_ChangeClanMark",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ChangeClanMark",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540273,
+      "opcode_hex": "0x360531",
+      "name": "tPacket_NGuild_NUpdate_CQ_ChangeClanNamePreCheck",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "ChangeClanNamePreCheck",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540274,
+      "opcode_hex": "0x360532",
+      "name": "tPacket_NGuild_NUpdate_SA_ChangeClanNamePreCheck",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "ChangeClanNamePreCheck",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540275,
+      "opcode_hex": "0x360533",
+      "name": "tPacket_NGuild_NUpdate_CQ_ChangeClanName",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "ChangeClanName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540276,
+      "opcode_hex": "0x360534",
+      "name": "tPacket_NGuild_NUpdate_SA_ChangeClanName",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "ChangeClanName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540277,
+      "opcode_hex": "0x360535",
+      "name": "tPacket_NGuild_NUpdate_SN_ChangeClanName",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ChangeClanName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540305,
+      "opcode_hex": "0x360551",
+      "name": "tPacket_NGuild_NUpdate_SN_ChangeNickName",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ChangeNickName",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540337,
+      "opcode_hex": "0x360571",
+      "name": "tPacket_NGuild_NUpdate_SN_UpdateClanLevel",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "UpdateClanLevel",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540338,
+      "opcode_hex": "0x360572",
+      "name": "tPacket_NGuild_NUpdate_SN_ResetClanRecord",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ResetClanRecord",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540754,
+      "opcode_hex": "0x360712",
+      "name": "tPacket_NGuild_NInvite_SA_Invite",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Invite",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540755,
+      "opcode_hex": "0x360713",
+      "name": "tPacket_NGuild_NInvite_SN_InviteToUser",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "InviteToUser",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540756,
+      "opcode_hex": "0x360714",
+      "name": "tPacket_NGuild_NInvite_CN_InviteReject",
+      "family": "NGuild",
+      "direction": "CN",
+      "action": "InviteReject",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540757,
+      "opcode_hex": "0x360715",
+      "name": "tPacket_NGuild_NInvite_SN_InviteReject",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "InviteReject",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540993,
+      "opcode_hex": "0x360801",
+      "name": "tPacket_NGuild_NBattle_SN_ClanRecordNotify",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ClanRecordNotify",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3540994,
+      "opcode_hex": "0x360802",
+      "name": "tPacket_NGuild_NBattle_SN_ClannerRecordNotify",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "ClannerRecordNotify",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3541249,
+      "opcode_hex": "0x360901",
+      "name": "tPacket_NGuild_NGame_CN_Invite",
+      "family": "NGuild",
+      "direction": "CN",
+      "action": "Invite",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3541250,
+      "opcode_hex": "0x360902",
+      "name": "tPacket_NGuild_NGame_SN_Invite",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Invite",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3541251,
+      "opcode_hex": "0x360903",
+      "name": "tPacket_NGuild_NGame_SN_InviteFail",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "InviteFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3541265,
+      "opcode_hex": "0x360911",
+      "name": "tPacket_NGuild_NGame_CN_Reject",
+      "family": "NGuild",
+      "direction": "CN",
+      "action": "Reject",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3541266,
+      "opcode_hex": "0x360912",
+      "name": "tPacket_NGuild_NGame_SN_Reject",
+      "family": "NGuild",
+      "direction": "SN",
+      "action": "Reject",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3541281,
+      "opcode_hex": "0x360921",
+      "name": "tPacket_NGuild_NGame_CQ_Together",
+      "family": "NGuild",
+      "direction": "CQ",
+      "action": "Together",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 3541282,
+      "opcode_hex": "0x360922",
+      "name": "tPacket_NGuild_NGame_SA_Together",
+      "family": "NGuild",
+      "direction": "SA",
+      "action": "Together",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 4325889,
+      "opcode_hex": "0x420201",
+      "name": "tPacket_NHosting_NHost_CanHostSyn",
+      "family": "NHosting",
+      "direction": "CanHostSyn",
+      "action": "tPacket_NHosting_NHost_CanHostSyn",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 4326145,
+      "opcode_hex": "0x420301",
+      "name": "tPacket_NHosting_NGuest_SN_Waiting",
+      "family": "NHosting",
+      "direction": "SN",
+      "action": "Waiting",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 4326146,
+      "opcode_hex": "0x420302",
+      "name": "tPacket_NHosting_NGuest_SN_HostingFail",
+      "family": "NHosting",
+      "direction": "SN",
+      "action": "HostingFail",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 4326147,
+      "opcode_hex": "0x420303",
+      "name": "tPacket_NHosting_NGuest_SN_HostConnect",
+      "family": "NHosting",
+      "direction": "SN",
+      "action": "HostConnect",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 4326160,
+      "opcode_hex": "0x420310",
+      "name": "tPacket_NHosting_NGuest_SN_BattleStart",
+      "family": "NHosting",
+      "direction": "SN",
+      "action": "BattleStart",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 4326176,
+      "opcode_hex": "0x420320",
+      "name": "tPacket_NHosting_NGuest_SN_UserExit",
+      "family": "NHosting",
+      "direction": "SN",
+      "action": "UserExit",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 4326177,
+      "opcode_hex": "0x420321",
+      "name": "tPacket_NHosting_NGuest_SN_HostDisConnect",
+      "family": "NHosting",
+      "direction": "SN",
+      "action": "HostDisConnect",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 5308673,
+      "opcode_hex": "0x510101",
+      "name": "tPacket_NInsperctor_NInit_SN_Login",
+      "family": "NInsperctor",
+      "direction": "SN",
+      "action": "Login",
+      "handled": false,
+      "emitted": false
+    },
+    {
+      "opcode": 5308931,
+      "opcode_hex": "0x510203",
+      "name": "tPacket_NInsperctor_NChannel_SN_AllNotify",
+      "family": "NInsperctor",
+      "direction": "SN",
+      "action": "AllNotify",
+      "handled": false,
+      "emitted": false
+    }
+  ],
+  "top_gap_families": [
+    {
+      "family": "NMatchup",
+      "total": 118,
+      "handled": 16,
+      "emitted": 0,
+      "touched": 16,
+      "gap": 102,
+      "coverage_pct": 13.56
+    },
+    {
+      "family": "NGuild",
+      "total": 66,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 66,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NHangar",
+      "total": 43,
+      "handled": 6,
+      "emitted": 0,
+      "touched": 6,
+      "gap": 37,
+      "coverage_pct": 13.95
+    },
+    {
+      "family": "NMessanger",
+      "total": 23,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 23,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NMailBox",
+      "total": 17,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 17,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NTournament",
+      "total": 15,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 15,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NLaunch",
+      "total": 12,
+      "handled": 1,
+      "emitted": 0,
+      "touched": 1,
+      "gap": 11,
+      "coverage_pct": 8.33
+    },
+    {
+      "family": "NAccount",
+      "total": 11,
+      "handled": 3,
+      "emitted": 0,
+      "touched": 3,
+      "gap": 8,
+      "coverage_pct": 27.27
+    },
+    {
+      "family": "NHosting",
+      "total": 7,
+      "handled": 0,
+      "emitted": 0,
+      "touched": 0,
+      "gap": 7,
+      "coverage_pct": 0.0
+    },
+    {
+      "family": "NBattle",
+      "total": 6,
+      "handled": 1,
+      "emitted": 0,
+      "touched": 1,
+      "gap": 5,
+      "coverage_pct": 16.67
+    }
+  ]
+}

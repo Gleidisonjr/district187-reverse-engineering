@@ -1,0 +1,773 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at": "2026-11-30",
+  "generator": "bot_names_tierlist_v2.json (manual curation + WebSearch 2026 rosters)",
+  "notes": "Catalogo 2D (Tier x Cla) de bots PvE para o District 187. Nomes REAIS, sem leetspeak e sem conteudo ofensivo. Clas refletem afiliacao REAL em 2026 (STF, FURIA, Vitality, Falcons, etc.). Jogador pode escolher dificuldade por tier OU enfrentar um cla especifico (8vs8).",
+  "ethics": "Nenhum bot representa ataque pessoal, difamacao ou conteudo satirico ofensivo. Politicos sao representados apenas por nome oficial e cargo publico. Pros sao representados pelo nick usado publicamente em competicao.",
+  "total_tiers": 9,
+  "total_clans": 45,
+  "total_bots": 276,
+  "tiers": {
+    "ferro": {
+      "order": 1,
+      "pt": "Ferro",
+      "en": "Iron",
+      "mmr_range": [0, 300],
+      "reaction_time_ms": 800,
+      "accuracy_pct": 10,
+      "headshot_pct": 2,
+      "weapons_preferred": ["Pistol", "SMG"],
+      "aim_cone_deg": 15.0,
+      "movement_skill": "static",
+      "grenade_use": "never"
+    },
+    "bronze": {
+      "order": 2,
+      "pt": "Bronze",
+      "en": "Bronze",
+      "mmr_range": [301, 700],
+      "reaction_time_ms": 600,
+      "accuracy_pct": 20,
+      "headshot_pct": 5,
+      "weapons_preferred": ["SMG", "Shotgun"],
+      "aim_cone_deg": 10.0,
+      "movement_skill": "basic",
+      "grenade_use": "rare"
+    },
+    "prata": {
+      "order": 3,
+      "pt": "Prata",
+      "en": "Silver",
+      "mmr_range": [701, 1100],
+      "reaction_time_ms": 450,
+      "accuracy_pct": 35,
+      "headshot_pct": 10,
+      "weapons_preferred": ["SMG", "AR"],
+      "aim_cone_deg": 6.0,
+      "movement_skill": "basic",
+      "grenade_use": "occasional"
+    },
+    "ouro": {
+      "order": 4,
+      "pt": "Ouro",
+      "en": "Gold",
+      "mmr_range": [1101, 1500],
+      "reaction_time_ms": 350,
+      "accuracy_pct": 50,
+      "headshot_pct": 18,
+      "weapons_preferred": ["AR", "DMR"],
+      "aim_cone_deg": 4.0,
+      "movement_skill": "intermediate",
+      "grenade_use": "regular"
+    },
+    "platina": {
+      "order": 5,
+      "pt": "Platina",
+      "en": "Platinum",
+      "mmr_range": [1501, 1900],
+      "reaction_time_ms": 280,
+      "accuracy_pct": 62,
+      "headshot_pct": 28,
+      "weapons_preferred": ["AR", "AWP"],
+      "aim_cone_deg": 3.0,
+      "movement_skill": "intermediate",
+      "grenade_use": "coordinated"
+    },
+    "diamante": {
+      "order": 6,
+      "pt": "Diamante",
+      "en": "Diamond",
+      "mmr_range": [1901, 2300],
+      "reaction_time_ms": 220,
+      "accuracy_pct": 72,
+      "headshot_pct": 38,
+      "weapons_preferred": ["AR", "AWP"],
+      "aim_cone_deg": 2.0,
+      "movement_skill": "advanced",
+      "grenade_use": "lineup"
+    },
+    "mestre": {
+      "order": 7,
+      "pt": "Mestre",
+      "en": "Master",
+      "mmr_range": [2301, 2700],
+      "reaction_time_ms": 180,
+      "accuracy_pct": 80,
+      "headshot_pct": 48,
+      "weapons_preferred": ["AR", "AWP"],
+      "aim_cone_deg": 1.5,
+      "movement_skill": "advanced",
+      "grenade_use": "lineup"
+    },
+    "heroi": {
+      "order": 8,
+      "pt": "Heroi",
+      "en": "Hero",
+      "mmr_range": [2701, 3200],
+      "reaction_time_ms": 150,
+      "accuracy_pct": 86,
+      "headshot_pct": 58,
+      "weapons_preferred": ["AR", "AWP"],
+      "aim_cone_deg": 1.0,
+      "movement_skill": "pro",
+      "grenade_use": "lineup"
+    },
+    "fenix": {
+      "order": 9,
+      "pt": "Fenix",
+      "en": "Phoenix",
+      "mmr_range": [3201, 9999],
+      "reaction_time_ms": 120,
+      "accuracy_pct": 92,
+      "headshot_pct": 70,
+      "weapons_preferred": ["AWP", "AR"],
+      "aim_cone_deg": 0.6,
+      "movement_skill": "pro",
+      "grenade_use": "lineup"
+    }
+  },
+  "clans": {
+    "STF": {
+      "full_name_pt": "Supremo Tribunal Federal",
+      "full_name_en": "Brazilian Supreme Court",
+      "theme": "politicians_br",
+      "color_hex": "#1E3A8A",
+      "icon_hint": "scales of justice"
+    },
+    "GovFed": {
+      "full_name_pt": "Governo Federal",
+      "full_name_en": "Brazilian Federal Government",
+      "theme": "politicians_br",
+      "color_hex": "#B91C1C",
+      "icon_hint": "palacio do planalto"
+    },
+    "PL": {
+      "full_name_pt": "Partido Liberal",
+      "full_name_en": "Liberal Party (Brazil)",
+      "theme": "politicians_br",
+      "color_hex": "#166534",
+      "icon_hint": "green shield"
+    },
+    "PSOL": {
+      "full_name_pt": "Partido Socialismo e Liberdade",
+      "full_name_en": "Socialism and Liberty Party",
+      "theme": "politicians_br",
+      "color_hex": "#EA580C",
+      "icon_hint": "red star outline"
+    },
+    "PSDB": {
+      "full_name_pt": "PSDB / Terceira Via",
+      "full_name_en": "Brazilian Social Democracy Party",
+      "theme": "politicians_br",
+      "color_hex": "#2563EB",
+      "icon_hint": "blue toucan"
+    },
+    "Senado": {
+      "full_name_pt": "Senado Federal",
+      "full_name_en": "Federal Senate of Brazil",
+      "theme": "politicians_br",
+      "color_hex": "#374151",
+      "icon_hint": "senate columns"
+    },
+    "Camara": {
+      "full_name_pt": "Camara dos Deputados",
+      "full_name_en": "Chamber of Deputies of Brazil",
+      "theme": "politicians_br",
+      "color_hex": "#4B5563",
+      "icon_hint": "capitol dome"
+    },
+    "Jornalistas": {
+      "full_name_pt": "Jornalistas e Analistas",
+      "full_name_en": "Journalists and Analysts",
+      "theme": "media_br",
+      "color_hex": "#0E7490",
+      "icon_hint": "microphone"
+    },
+    "Globo": {
+      "full_name_pt": "Rede Globo",
+      "full_name_en": "Rede Globo",
+      "theme": "media_br",
+      "color_hex": "#1E40AF",
+      "icon_hint": "globe logo"
+    },
+    "SBT": {
+      "full_name_pt": "Sistema Brasileiro de Televisao",
+      "full_name_en": "SBT Network",
+      "theme": "media_br",
+      "color_hex": "#DC2626",
+      "icon_hint": "red cursive S"
+    },
+    "Trapalhoes": {
+      "full_name_pt": "Os Trapalhoes",
+      "full_name_en": "Os Trapalhoes (comedy legends)",
+      "theme": "comedy_legacy_br",
+      "color_hex": "#F59E0B",
+      "icon_hint": "four friends silhouette"
+    },
+    "ChavesCrew": {
+      "full_name_pt": "Turma do Chaves",
+      "full_name_en": "El Chavo del Ocho crew",
+      "theme": "comedy_legacy_latam",
+      "color_hex": "#F97316",
+      "icon_hint": "wooden barrel"
+    },
+    "ChacrinhaCrew": {
+      "full_name_pt": "Memes BR Classicos",
+      "full_name_en": "Classic Brazilian Meme Culture",
+      "theme": "memes_br",
+      "color_hex": "#DB2777",
+      "icon_hint": "velha-guarda microphone"
+    },
+    "Streamers": {
+      "full_name_pt": "Streamers BR",
+      "full_name_en": "Brazilian Streamers",
+      "theme": "streamers_br",
+      "color_hex": "#7C3AED",
+      "icon_hint": "twitch-style camera"
+    },
+    "Selecao": {
+      "full_name_pt": "Selecao Brasileira 2026",
+      "full_name_en": "Brazilian National Football Team 2026",
+      "theme": "football_br",
+      "color_hex": "#FACC15",
+      "icon_hint": "yellow jersey with green"
+    },
+    "PSG": {
+      "full_name_pt": "Paris Saint-Germain",
+      "full_name_en": "Paris Saint-Germain FC",
+      "theme": "football_eu",
+      "color_hex": "#0A1D56",
+      "icon_hint": "tour eiffel"
+    },
+    "NBA": {
+      "full_name_pt": "Estrelas da NBA",
+      "full_name_en": "NBA All-Stars",
+      "theme": "basketball_us",
+      "color_hex": "#C8102E",
+      "icon_hint": "basketball silhouette"
+    },
+    "MMA": {
+      "full_name_pt": "Lutadores MMA",
+      "full_name_en": "MMA Fighters",
+      "theme": "mma",
+      "color_hex": "#991B1B",
+      "icon_hint": "crossed gloves"
+    },
+    "Vitality": {
+      "full_name_pt": "Team Vitality",
+      "full_name_en": "Team Vitality",
+      "theme": "cs2_pro",
+      "color_hex": "#FFF200",
+      "icon_hint": "yellow bee"
+    },
+    "FURIA_CS": {
+      "full_name_pt": "FURIA Esports (CS2)",
+      "full_name_en": "FURIA Esports (CS2)",
+      "theme": "cs2_pro",
+      "color_hex": "#000000",
+      "icon_hint": "black panther"
+    },
+    "MOUZ": {
+      "full_name_pt": "MOUZ",
+      "full_name_en": "MOUZ",
+      "theme": "cs2_pro",
+      "color_hex": "#ED1C24",
+      "icon_hint": "red diamond"
+    },
+    "Spirit": {
+      "full_name_pt": "Team Spirit",
+      "full_name_en": "Team Spirit",
+      "theme": "cs2_pro",
+      "color_hex": "#FDE047",
+      "icon_hint": "yellow phoenix"
+    },
+    "NaVi": {
+      "full_name_pt": "Natus Vincere",
+      "full_name_en": "Natus Vincere",
+      "theme": "cs2_pro",
+      "color_hex": "#FFD700",
+      "icon_hint": "golden letter N"
+    },
+    "G2": {
+      "full_name_pt": "G2 Esports (CS2)",
+      "full_name_en": "G2 Esports (CS2)",
+      "theme": "cs2_pro",
+      "color_hex": "#000000",
+      "icon_hint": "black samurai G2"
+    },
+    "FaZe": {
+      "full_name_pt": "FaZe Clan",
+      "full_name_en": "FaZe Clan",
+      "theme": "cs2_pro",
+      "color_hex": "#E8252A",
+      "icon_hint": "red F"
+    },
+    "Astralis": {
+      "full_name_pt": "Astralis",
+      "full_name_en": "Astralis",
+      "theme": "cs2_pro",
+      "color_hex": "#E30613",
+      "icon_hint": "red star"
+    },
+    "Falcons": {
+      "full_name_pt": "Team Falcons",
+      "full_name_en": "Team Falcons",
+      "theme": "cs2_pro",
+      "color_hex": "#0A2540",
+      "icon_hint": "green falcon"
+    },
+    "paiN_CS": {
+      "full_name_pt": "paiN Gaming (CS2)",
+      "full_name_en": "paiN Gaming (CS2)",
+      "theme": "cs2_pro",
+      "color_hex": "#B91C1C",
+      "icon_hint": "red P skull"
+    },
+    "MIBR": {
+      "full_name_pt": "Made in Brazil",
+      "full_name_en": "Made in Brazil",
+      "theme": "cs2_pro",
+      "color_hex": "#F59E0B",
+      "icon_hint": "yellow mibr"
+    },
+    "Imperial": {
+      "full_name_pt": "Imperial Esports",
+      "full_name_en": "Imperial Esports",
+      "theme": "cs2_pro",
+      "color_hex": "#B45309",
+      "icon_hint": "imperial crown"
+    },
+    "NiP_Legacy": {
+      "full_name_pt": "NiP Era (CS 1.6 Legacy)",
+      "full_name_en": "Ninjas in Pyjamas Legacy",
+      "theme": "cs_legacy",
+      "color_hex": "#0B1B3D",
+      "icon_hint": "ninja silhouette"
+    },
+    "GoldenFive": {
+      "full_name_pt": "Golden Five Polonia (Legacy)",
+      "full_name_en": "Golden Five Poland (Legacy)",
+      "theme": "cs_legacy",
+      "color_hex": "#DC2626",
+      "icon_hint": "polish eagle"
+    },
+    "Fnatic09": {
+      "full_name_pt": "Fnatic 2009 (CS 1.6 Legacy)",
+      "full_name_en": "Fnatic 2009 Legacy",
+      "theme": "cs_legacy",
+      "color_hex": "#FF5900",
+      "icon_hint": "orange arrow"
+    },
+    "AstralisGolden": {
+      "full_name_pt": "Astralis Golden Era (CS:GO Legacy)",
+      "full_name_en": "Astralis Golden Era (CS:GO Legacy)",
+      "theme": "cs_legacy",
+      "color_hex": "#991B1B",
+      "icon_hint": "golden star"
+    },
+    "SKExSK": {
+      "full_name_pt": "ex-SK Gaming (Legacy BR)",
+      "full_name_en": "ex-SK Gaming Brazilian Legacy",
+      "theme": "cs_legacy",
+      "color_hex": "#EAB308",
+      "icon_hint": "yellow sk"
+    },
+    "Sentinels": {
+      "full_name_pt": "Sentinels",
+      "full_name_en": "Sentinels",
+      "theme": "valorant_pro",
+      "color_hex": "#C8102E",
+      "icon_hint": "red sentinel S"
+    },
+    "LOUD": {
+      "full_name_pt": "LOUD",
+      "full_name_en": "LOUD",
+      "theme": "valorant_pro",
+      "color_hex": "#16A34A",
+      "icon_hint": "green shout"
+    },
+    "FURIA_VAL": {
+      "full_name_pt": "FURIA Esports (Valorant)",
+      "full_name_en": "FURIA Esports (Valorant)",
+      "theme": "valorant_pro",
+      "color_hex": "#111827",
+      "icon_hint": "black panther purple"
+    },
+    "NRG": {
+      "full_name_pt": "NRG Esports",
+      "full_name_en": "NRG Esports",
+      "theme": "valorant_pro",
+      "color_hex": "#000000",
+      "icon_hint": "neon green nrg"
+    },
+    "PaperRex": {
+      "full_name_pt": "Paper Rex",
+      "full_name_en": "Paper Rex",
+      "theme": "valorant_pro",
+      "color_hex": "#F97316",
+      "icon_hint": "orange T-Rex"
+    },
+    "DRX": {
+      "full_name_pt": "DRX",
+      "full_name_en": "DRX",
+      "theme": "valorant_pro",
+      "color_hex": "#00A0E9",
+      "icon_hint": "cyan dragon"
+    },
+    "T1": {
+      "full_name_pt": "T1",
+      "full_name_en": "T1",
+      "theme": "valorant_pro",
+      "color_hex": "#E2012D",
+      "icon_hint": "red T1"
+    },
+    "FnaticVAL": {
+      "full_name_pt": "Fnatic (Valorant)",
+      "full_name_en": "Fnatic (Valorant)",
+      "theme": "valorant_pro",
+      "color_hex": "#FF5900",
+      "icon_hint": "orange arrow"
+    },
+    "ApexPros": {
+      "full_name_pt": "Lendas Apex ALGS",
+      "full_name_en": "Apex Legends ALGS Pros",
+      "theme": "apex_pro",
+      "color_hex": "#B91C1C",
+      "icon_hint": "apex triangle"
+    },
+    "OWLegacy": {
+      "full_name_pt": "Overwatch Legacy",
+      "full_name_en": "Overwatch League Legacy",
+      "theme": "ow_legacy",
+      "color_hex": "#F97316",
+      "icon_hint": "overwatch O"
+    }
+  },
+  "bots": [
+    {"real_name": "Alexandre de Moraes", "clan": "STF", "tier": "ferro", "role": "IGL", "notes": "Ministro do STF em exercicio em 2026"},
+    {"real_name": "Gilmar Mendes", "clan": "STF", "tier": "ferro", "role": "Support", "notes": "Decano do STF"},
+    {"real_name": "Carmen Lucia", "clan": "STF", "tier": "ferro", "role": "Rifler", "notes": "Ministra do STF"},
+    {"real_name": "Dias Toffoli", "clan": "STF", "tier": "ferro", "role": "Support", "notes": "Ministro do STF"},
+    {"real_name": "Edson Fachin", "clan": "STF", "tier": "bronze", "role": "IGL", "notes": "Presidente do STF em 2026"},
+    {"real_name": "Flavio Dino", "clan": "STF", "tier": "ferro", "role": "Rifler", "notes": "Ministro do STF indicado por Lula"},
+    {"real_name": "Cristiano Zanin", "clan": "STF", "tier": "ferro", "role": "Entry", "notes": "Ministro do STF"},
+    {"real_name": "Andre Mendonca", "clan": "STF", "tier": "ferro", "role": "Support", "notes": "Ministro do STF indicado por Bolsonaro"},
+    {"real_name": "Kassio Nunes Marques", "clan": "STF", "tier": "ferro", "role": "Rifler", "notes": "Ministro do STF"},
+    {"real_name": "Luiz Fux", "clan": "STF", "tier": "bronze", "role": "AWPer", "notes": "Ministro do STF"},
+    {"real_name": "Luis Roberto Barroso", "clan": "STF", "tier": "bronze", "role": "Lurker", "notes": "ex-STF, aposentado em 2026"},
+
+    {"real_name": "Luiz Inacio Lula da Silva", "clan": "GovFed", "tier": "bronze", "role": "IGL", "notes": "Presidente da Republica"},
+    {"real_name": "Geraldo Alckmin", "clan": "GovFed", "tier": "ferro", "role": "Support", "notes": "Vice-presidente"},
+    {"real_name": "Fernando Haddad", "clan": "GovFed", "tier": "ferro", "role": "Rifler", "notes": "Ministro da Fazenda"},
+    {"real_name": "Rui Costa", "clan": "GovFed", "tier": "ferro", "role": "Entry", "notes": "Ministro da Casa Civil"},
+    {"real_name": "Gleisi Hoffmann", "clan": "GovFed", "tier": "ferro", "role": "Lurker", "notes": "Ministra das Relacoes Institucionais"},
+    {"real_name": "Dilma Rousseff", "clan": "GovFed", "tier": "bronze", "role": "Support", "notes": "Presidenta do Banco dos BRICS"},
+
+    {"real_name": "Jair Bolsonaro", "clan": "PL", "tier": "bronze", "role": "IGL", "notes": "Ex-presidente, lider do PL"},
+    {"real_name": "Flavio Bolsonaro", "clan": "PL", "tier": "ferro", "role": "Support", "notes": "Senador"},
+    {"real_name": "Carlos Bolsonaro", "clan": "PL", "tier": "ferro", "role": "Rifler", "notes": "Vereador RJ"},
+    {"real_name": "Eduardo Bolsonaro", "clan": "PL", "tier": "ferro", "role": "Rifler", "notes": "Deputado federal"},
+    {"real_name": "Nikolas Ferreira", "clan": "PL", "tier": "bronze", "role": "Entry", "notes": "Deputado federal mais votado 2022"},
+    {"real_name": "Valdemar Costa Neto", "clan": "PL", "tier": "ferro", "role": "Support", "notes": "Presidente do PL"},
+    {"real_name": "Tarcisio de Freitas", "clan": "PL", "tier": "prata", "role": "AWPer", "notes": "Governador de SP"},
+    {"real_name": "Michelle Bolsonaro", "clan": "PL", "tier": "ferro", "role": "Lurker", "notes": "Presidente do PL Mulher"},
+
+    {"real_name": "Erika Hilton", "clan": "PSOL", "tier": "ferro", "role": "IGL", "notes": "Deputada federal PSOL-SP"},
+    {"real_name": "Guilherme Boulos", "clan": "PSOL", "tier": "bronze", "role": "Entry", "notes": "Deputado federal PSOL"},
+    {"real_name": "Samia Bomfim", "clan": "PSOL", "tier": "ferro", "role": "Support", "notes": "Deputada federal PSOL-SP"},
+    {"real_name": "Fernanda Melchionna", "clan": "PSOL", "tier": "ferro", "role": "Rifler", "notes": "Deputada federal PSOL-RS"},
+    {"real_name": "Taliria Petrone", "clan": "PSOL", "tier": "ferro", "role": "Lurker", "notes": "Deputada federal PSOL-RJ"},
+
+    {"real_name": "Aecio Neves", "clan": "PSDB", "tier": "ferro", "role": "IGL", "notes": "Deputado federal PSDB-MG"},
+    {"real_name": "Joao Doria", "clan": "PSDB", "tier": "ferro", "role": "Support", "notes": "Ex-governador de SP"},
+    {"real_name": "Simone Tebet", "clan": "PSDB", "tier": "bronze", "role": "Rifler", "notes": "Ministra do Planejamento (MDB/Terceira Via)"},
+    {"real_name": "Eduardo Leite", "clan": "PSDB", "tier": "ferro", "role": "Entry", "notes": "Governador do RS"},
+
+    {"real_name": "Davi Alcolumbre", "clan": "Senado", "tier": "bronze", "role": "IGL", "notes": "Presidente do Senado Federal em 2026"},
+    {"real_name": "Rodrigo Pacheco", "clan": "Senado", "tier": "ferro", "role": "Support", "notes": "Senador MG, ex-presidente do Senado"},
+    {"real_name": "Renan Calheiros", "clan": "Senado", "tier": "ferro", "role": "Lurker", "notes": "Senador MDB-AL"},
+    {"real_name": "Humberto Costa", "clan": "Senado", "tier": "ferro", "role": "Rifler", "notes": "Senador PT-PE"},
+
+    {"real_name": "Arthur Lira", "clan": "Camara", "tier": "bronze", "role": "IGL", "notes": "Ex-presidente da Camara"},
+    {"real_name": "Marcos Pereira", "clan": "Camara", "tier": "ferro", "role": "Support", "notes": "Deputado federal Republicanos"},
+    {"real_name": "Hugo Motta", "clan": "Camara", "tier": "bronze", "role": "Entry", "notes": "Presidente da Camara dos Deputados 2026"},
+    {"real_name": "Elmar Nascimento", "clan": "Camara", "tier": "ferro", "role": "Rifler", "notes": "Deputado federal Uniao Brasil"},
+
+    {"real_name": "William Bonner", "clan": "Jornalistas", "tier": "bronze", "role": "IGL", "notes": "Jornalista, ancora do JN"},
+    {"real_name": "Renata Vasconcellos", "clan": "Jornalistas", "tier": "ferro", "role": "Support", "notes": "Jornalista, ancora do JN"},
+    {"real_name": "Pedro Bial", "clan": "Jornalistas", "tier": "ferro", "role": "Lurker", "notes": "Jornalista e apresentador"},
+    {"real_name": "Reinaldo Azevedo", "clan": "Jornalistas", "tier": "bronze", "role": "Rifler", "notes": "Jornalista e comentarista"},
+    {"real_name": "Miriam Leitao", "clan": "Jornalistas", "tier": "ferro", "role": "Support", "notes": "Jornalista economica"},
+
+    {"real_name": "Luciano Huck", "clan": "Globo", "tier": "bronze", "role": "IGL", "notes": "Apresentador do Domingao"},
+    {"real_name": "Ana Maria Braga", "clan": "Globo", "tier": "ferro", "role": "Support", "notes": "Apresentadora Mais Voce"},
+    {"real_name": "Fausto Silva", "clan": "Globo", "tier": "bronze", "role": "Entry", "notes": "Faustao, apresentador icone"},
+    {"real_name": "Serginho Groisman", "clan": "Globo", "tier": "ferro", "role": "Lurker", "notes": "Apresentador Altas Horas"},
+    {"real_name": "Patricia Poeta", "clan": "Globo", "tier": "ferro", "role": "Rifler", "notes": "Apresentadora Encontro"},
+    {"real_name": "Tadeu Schmidt", "clan": "Globo", "tier": "ferro", "role": "Support", "notes": "Apresentador Big Brother Brasil"},
+
+    {"real_name": "Silvio Santos", "clan": "SBT", "tier": "ferro", "role": "IGL", "notes": "Fundador do SBT (legado)"},
+    {"real_name": "Celso Portiolli", "clan": "SBT", "tier": "ferro", "role": "Support", "notes": "Apresentador Domingo Legal"},
+    {"real_name": "Patricia Abravanel", "clan": "SBT", "tier": "ferro", "role": "Rifler", "notes": "Apresentadora SBT"},
+    {"real_name": "Ratinho", "clan": "SBT", "tier": "ferro", "role": "Entry", "notes": "Carlos Massa, apresentador"},
+    {"real_name": "Rodrigo Faro", "clan": "SBT", "tier": "ferro", "role": "Lurker", "notes": "Apresentador (Record historico)"},
+
+    {"real_name": "Renato Aragao", "clan": "Trapalhoes", "tier": "ferro", "role": "IGL", "notes": "Didi, lider dos Trapalhoes"},
+    {"real_name": "Dede Santana", "clan": "Trapalhoes", "tier": "ferro", "role": "Support", "notes": "Manfried Santana, Trapalhoes"},
+    {"real_name": "Antonio Carlos Bernardes Gomes", "clan": "Trapalhoes", "tier": "ferro", "role": "Entry", "notes": "Mussum (legado)"},
+    {"real_name": "Mauro Gonsalves", "clan": "Trapalhoes", "tier": "ferro", "role": "Rifler", "notes": "Zacarias (legado)"},
+
+    {"real_name": "Roberto Gomez Bolanos", "clan": "ChavesCrew", "tier": "ferro", "role": "IGL", "notes": "Chaves (legado, Chespirito)"},
+    {"real_name": "Carlos Villagran", "clan": "ChavesCrew", "tier": "ferro", "role": "Entry", "notes": "Quico (El Chavo del Ocho)"},
+    {"real_name": "Ramon Valdes", "clan": "ChavesCrew", "tier": "ferro", "role": "Support", "notes": "Seu Madruga (legado)"},
+    {"real_name": "Maria Antonieta de las Nieves", "clan": "ChavesCrew", "tier": "ferro", "role": "Rifler", "notes": "Chiquinha (El Chavo del Ocho)"},
+    {"real_name": "Edgar Vivar", "clan": "ChavesCrew", "tier": "ferro", "role": "Lurker", "notes": "Seu Barriga / Nhonho"},
+    {"real_name": "Florinda Meza", "clan": "ChavesCrew", "tier": "ferro", "role": "Support", "notes": "Dona Florinda"},
+
+    {"real_name": "Abelardo Barbosa", "clan": "ChacrinhaCrew", "tier": "ferro", "role": "IGL", "notes": "Chacrinha, Velho Guerreiro (legado)"},
+    {"real_name": "Jo Soares", "clan": "ChacrinhaCrew", "tier": "ferro", "role": "Support", "notes": "Apresentador (legado)"},
+    {"real_name": "Hebe Camargo", "clan": "ChacrinhaCrew", "tier": "ferro", "role": "Lurker", "notes": "Rainha da TV (legado)"},
+
+    {"real_name": "Alexandre Borba", "clan": "Streamers", "tier": "ouro", "role": "IGL", "notes": "Gaules, streamer CS2 brasileiro"},
+    {"real_name": "Bruno Goes", "clan": "Streamers", "tier": "platina", "role": "Entry", "notes": "Nobru, pro Free Fire e streamer"},
+    {"real_name": "Alan Ferreira", "clan": "Streamers", "tier": "ouro", "role": "Rifler", "notes": "Alanzoka, maior streamer BR"},
+    {"real_name": "Casimiro Miguel", "clan": "Streamers", "tier": "ouro", "role": "Support", "notes": "Casimito, streamer de futebol"},
+    {"real_name": "Felipe Neto", "clan": "Streamers", "tier": "prata", "role": "Lurker", "notes": "Youtuber e influenciador"},
+    {"real_name": "Rafael Henzel", "clan": "Streamers", "tier": "ouro", "role": "AWPer", "notes": "Cellbit, streamer de RPG"},
+    {"real_name": "Rafinha Bastos", "clan": "Streamers", "tier": "ouro", "role": "Support", "notes": "Comediante, podcaster"},
+    {"real_name": "Rezende Evil", "clan": "Streamers", "tier": "ouro", "role": "Rifler", "notes": "Rezendeevil, youtuber games"},
+
+    {"real_name": "Neymar Junior", "clan": "Selecao", "tier": "ouro", "role": "IGL", "notes": "Craque, camisa 10 historica"},
+    {"real_name": "Vinicius Junior", "clan": "Selecao", "tier": "ouro", "role": "Entry", "notes": "Real Madrid, ponta esquerda"},
+    {"real_name": "Rodrygo Goes", "clan": "Selecao", "tier": "ouro", "role": "Rifler", "notes": "Real Madrid, meia/ponta"},
+    {"real_name": "Raphinha", "clan": "Selecao", "tier": "ouro", "role": "Rifler", "notes": "Barcelona, ponta direita"},
+    {"real_name": "Casemiro", "clan": "Selecao", "tier": "ouro", "role": "Support", "notes": "Volante, Man United"},
+    {"real_name": "Marquinhos", "clan": "Selecao", "tier": "ouro", "role": "Support", "notes": "Zagueiro PSG, capitao"},
+    {"real_name": "Eder Militao", "clan": "Selecao", "tier": "ouro", "role": "Rifler", "notes": "Zagueiro Real Madrid"},
+    {"real_name": "Alisson Becker", "clan": "Selecao", "tier": "ouro", "role": "AWPer", "notes": "Goleiro Liverpool"},
+    {"real_name": "Endrick Felipe", "clan": "Selecao", "tier": "ouro", "role": "Entry", "notes": "Atacante jovem Real Madrid"},
+    {"real_name": "Bruno Guimaraes", "clan": "Selecao", "tier": "ouro", "role": "Lurker", "notes": "Volante Newcastle"},
+
+    {"real_name": "Kylian Mbappe", "clan": "PSG", "tier": "ouro", "role": "Entry", "notes": "Atacante (Real Madrid 2026, historico PSG)"},
+    {"real_name": "Lionel Messi", "clan": "PSG", "tier": "ouro", "role": "IGL", "notes": "Craque argentino (legado PSG)"},
+    {"real_name": "Ousmane Dembele", "clan": "PSG", "tier": "ouro", "role": "Rifler", "notes": "Atacante PSG"},
+    {"real_name": "Achraf Hakimi", "clan": "PSG", "tier": "ouro", "role": "Support", "notes": "Lateral direito PSG"},
+
+    {"real_name": "LeBron James", "clan": "NBA", "tier": "ouro", "role": "IGL", "notes": "Lakers, lenda da NBA"},
+    {"real_name": "Giannis Antetokounmpo", "clan": "NBA", "tier": "ouro", "role": "Entry", "notes": "Milwaukee Bucks, MVP"},
+    {"real_name": "Stephen Curry", "clan": "NBA", "tier": "ouro", "role": "AWPer", "notes": "Warriors, melhor arremessador"},
+    {"real_name": "Kevin Durant", "clan": "NBA", "tier": "ouro", "role": "Rifler", "notes": "Phoenix Suns"},
+    {"real_name": "Nikola Jokic", "clan": "NBA", "tier": "ouro", "role": "Support", "notes": "Nuggets, 3x MVP"},
+
+    {"real_name": "Charles Oliveira", "clan": "MMA", "tier": "ouro", "role": "IGL", "notes": "Charles do Bronx, UFC"},
+    {"real_name": "Jose Aldo", "clan": "MMA", "tier": "ouro", "role": "Entry", "notes": "Lenda UFC"},
+    {"real_name": "Anderson Silva", "clan": "MMA", "tier": "ouro", "role": "Rifler", "notes": "Spider, lenda UFC"},
+    {"real_name": "Vitor Belfort", "clan": "MMA", "tier": "ouro", "role": "Entry", "notes": "The Phenom, UFC legado"},
+    {"real_name": "Jiri Prochazka", "clan": "MMA", "tier": "ouro", "role": "Lurker", "notes": "UFC light heavyweight"},
+    {"real_name": "Alex Pereira", "clan": "MMA", "tier": "ouro", "role": "Entry", "notes": "Poatan, campeao UFC"},
+
+    {"real_name": "Mathieu Herbaut", "nick": "ZywOo", "clan": "Vitality", "tier": "fenix", "role": "AWPer", "notes": "Vitality CS2 - HLTV #1 historico"},
+    {"real_name": "Dan Madesclaire", "nick": "apEX", "clan": "Vitality", "tier": "heroi", "role": "IGL", "notes": "Vitality CS2 - capitao"},
+    {"real_name": "Robin Kool", "nick": "ropz", "clan": "Vitality", "tier": "fenix", "role": "Rifler", "notes": "Vitality CS2 - clutcher"},
+    {"real_name": "Shahar Shushan", "nick": "flameZ", "clan": "Vitality", "tier": "heroi", "role": "Entry", "notes": "Vitality CS2 - entry fragger"},
+    {"real_name": "William Merriman", "nick": "mezii", "clan": "Vitality", "tier": "mestre", "role": "Support", "notes": "Vitality CS2 - support"},
+
+    {"real_name": "Gabriel Toledo", "nick": "FalleN", "clan": "FURIA_CS", "tier": "heroi", "role": "IGL", "notes": "FURIA CS2 - IGL/AWP veterano"},
+    {"real_name": "Yuri Boian", "nick": "yuurih", "clan": "FURIA_CS", "tier": "heroi", "role": "Rifler", "notes": "FURIA CS2 - rifler consistente"},
+    {"real_name": "Mareks Galinskis", "nick": "YEKINDAR", "clan": "FURIA_CS", "tier": "heroi", "role": "Entry", "notes": "FURIA CS2 - entry fragger"},
+    {"real_name": "Kaike Cerato", "nick": "KSCERATO", "clan": "FURIA_CS", "tier": "fenix", "role": "Rifler", "notes": "FURIA CS2 - estrela rifle"},
+    {"real_name": "Danil Golubenko", "nick": "molodoy", "clan": "FURIA_CS", "tier": "heroi", "role": "AWPer", "notes": "FURIA CS2 - AWPer"},
+
+    {"real_name": "Adam Torzsas", "nick": "torzsi", "clan": "MOUZ", "tier": "fenix", "role": "AWPer", "notes": "MOUZ CS2 - AWPer"},
+    {"real_name": "Lotan Giladi", "nick": "Spinx", "clan": "MOUZ", "tier": "heroi", "role": "Rifler", "notes": "MOUZ CS2"},
+    {"real_name": "Dorian Berman", "nick": "xertioN", "clan": "MOUZ", "tier": "heroi", "role": "Entry", "notes": "MOUZ CS2"},
+    {"real_name": "Oldrich Novy", "nick": "PR", "clan": "MOUZ", "tier": "mestre", "role": "Support", "notes": "MOUZ CS2 - entrou mai/2026"},
+    {"real_name": "Adrian Vincze", "nick": "xelex", "clan": "MOUZ", "tier": "mestre", "role": "IGL", "notes": "MOUZ CS2 - entrou mai/2026"},
+
+    {"real_name": "Danil Kryshkovets", "nick": "donk", "clan": "Spirit", "tier": "fenix", "role": "Entry", "notes": "Spirit CS2 - star rifler"},
+    {"real_name": "Dmitriy Sokolov", "nick": "sh1ro", "clan": "Spirit", "tier": "fenix", "role": "AWPer", "notes": "Spirit CS2 - AWPer"},
+    {"real_name": "Boris Vorobyev", "nick": "magixx", "clan": "Spirit", "tier": "heroi", "role": "Rifler", "notes": "Spirit CS2"},
+    {"real_name": "Myroslav Plakhotia", "nick": "zont1x", "clan": "Spirit", "tier": "heroi", "role": "Rifler", "notes": "Spirit CS2"},
+    {"real_name": "Andrey Tatarinovich", "nick": "tN1R", "clan": "Spirit", "tier": "heroi", "role": "Entry", "notes": "Spirit CS2"},
+
+    {"real_name": "Oleksandr Kostyliev", "nick": "s1mple", "clan": "NaVi", "tier": "fenix", "role": "AWPer", "notes": "NaVi CS2 - lenda viva (status 2026)"},
+    {"real_name": "Valerii Vakhovskyi", "nick": "b1t", "clan": "NaVi", "tier": "heroi", "role": "Rifler", "notes": "NaVi CS2"},
+    {"real_name": "Aleksi Virolainen", "nick": "Aleksib", "clan": "NaVi", "tier": "mestre", "role": "IGL", "notes": "NaVi CS2 - IGL"},
+    {"real_name": "Ihor Zhdanov", "nick": "w0nderful", "clan": "NaVi", "tier": "heroi", "role": "AWPer", "notes": "NaVi CS2 - AWPer"},
+    {"real_name": "Mihai Ivan", "nick": "iM", "clan": "NaVi", "tier": "heroi", "role": "Entry", "notes": "NaVi CS2 - romeno entry"},
+    {"real_name": "Makar Smishchenko", "nick": "makazze", "clan": "NaVi", "tier": "mestre", "role": "Rifler", "notes": "NaVi CS2 - rifler jovem"},
+
+    {"real_name": "Nemanja Kovac", "nick": "huNter-", "clan": "G2", "tier": "heroi", "role": "Rifler", "notes": "G2 CS2 - rifler bosnio"},
+    {"real_name": "Nertz Dagan", "nick": "NertZ", "clan": "G2", "tier": "mestre", "role": "Rifler", "notes": "G2 CS2 - rifler israelense"},
+    {"real_name": "Rinkle Nimrot", "nick": "r1nkle", "clan": "G2", "tier": "mestre", "role": "Entry", "notes": "G2 CS2 - entry fragger"},
+    {"real_name": "HeavyGod Stanislav", "nick": "HeavyGod", "clan": "G2", "tier": "mestre", "role": "AWPer", "notes": "G2 CS2 - AWPer"},
+    {"real_name": "MATYS Ostaszewski", "nick": "MATYS", "clan": "G2", "tier": "mestre", "role": "IGL", "notes": "G2 CS2 - IGL polones"},
+
+    {"real_name": "Russel Van Dulken", "nick": "Twistzz", "clan": "FaZe", "tier": "heroi", "role": "Rifler", "notes": "FaZe CS2 - rifler canadense"},
+    {"real_name": "David Cernansky", "nick": "frozen", "clan": "FaZe", "tier": "heroi", "role": "Rifler", "notes": "FaZe CS2 - rifler eslovaco"},
+    {"real_name": "Helvijs Saukants", "nick": "broky", "clan": "FaZe", "tier": "heroi", "role": "AWPer", "notes": "FaZe CS2 - AWPer letao"},
+    {"real_name": "Jacob Harris", "nick": "jcobbb", "clan": "FaZe", "tier": "mestre", "role": "Entry", "notes": "FaZe CS2 - entry britanico"},
+    {"real_name": "Mathieu Thevenin", "nick": "Neityu", "clan": "FaZe", "tier": "mestre", "role": "Entry", "notes": "FaZe CS2 - entrou abr/2026"},
+    {"real_name": "Jens Oerbaek", "nick": "JBOEN", "clan": "FaZe", "tier": "mestre", "role": "Support", "notes": "FaZe CS2 - support"},
+
+    {"real_name": "Kamil Szkaradek", "nick": "siuhy", "clan": "Astralis", "tier": "heroi", "role": "IGL", "notes": "Astralis CS2 - IGL polones"},
+    {"real_name": "Love Smidebrant", "nick": "phzy", "clan": "Astralis", "tier": "heroi", "role": "AWPer", "notes": "Astralis CS2 - AWPer sueco"},
+    {"real_name": "Gytis Glusauskas", "nick": "ryu", "clan": "Astralis", "tier": "mestre", "role": "Rifler", "notes": "Astralis CS2 - rifler lituano"},
+    {"real_name": "Rasmus Staehr", "nick": "Staehr", "clan": "Astralis", "tier": "heroi", "role": "Entry", "notes": "Astralis CS2 - entry dines"},
+    {"real_name": "Casper Moller", "nick": "cmtry", "clan": "Astralis", "tier": "mestre", "role": "Support", "notes": "Astralis CS2 - support dines"},
+
+    {"real_name": "Nikola Kovac", "nick": "NiKo", "clan": "Falcons", "tier": "fenix", "role": "Rifler", "notes": "Falcons CS2 - estrela bosnia"},
+    {"real_name": "Ilya Osipov", "nick": "m0NESY", "clan": "Falcons", "tier": "fenix", "role": "AWPer", "notes": "Falcons CS2 - AWPer prodigio"},
+    {"real_name": "Finn Andersen", "nick": "karrigan", "clan": "Falcons", "tier": "heroi", "role": "IGL", "notes": "Falcons CS2 - IGL lenda"},
+    {"real_name": "David Diaz", "nick": "TeSeS", "clan": "Falcons", "tier": "heroi", "role": "Rifler", "notes": "Falcons CS2 - rifler dines"},
+    {"real_name": "Shuhei Kyuukai", "nick": "kyousuke", "clan": "Falcons", "tier": "heroi", "role": "Entry", "notes": "Falcons CS2 - entry"},
+
+    {"real_name": "Guilherme Barbosa", "nick": "piriajr", "clan": "paiN_CS", "tier": "heroi", "role": "Rifler", "notes": "paiN CS2 - rifler jovem"},
+    {"real_name": "Vinicius Moreira", "nick": "vsm", "clan": "paiN_CS", "tier": "heroi", "role": "IGL", "notes": "paiN CS2 - IGL veterano"},
+    {"real_name": "Bruno Lima", "nick": "biguzera", "clan": "paiN_CS", "tier": "heroi", "role": "Entry", "notes": "paiN CS2 - entry"},
+    {"real_name": "Rafael Costa", "nick": "saffee", "clan": "paiN_CS", "tier": "heroi", "role": "AWPer", "notes": "paiN CS2 - AWPer"},
+    {"real_name": "Gustavo Pereira", "nick": "snow", "clan": "paiN_CS", "tier": "mestre", "role": "Support", "notes": "paiN CS2 - support"},
+
+    {"real_name": "Bruno Martins", "nick": "brnz4n", "clan": "MIBR", "tier": "heroi", "role": "Entry", "notes": "MIBR CS2 - entry brasileiro"},
+    {"real_name": "Gabriel Santos", "nick": "insani", "clan": "MIBR", "tier": "heroi", "role": "Support", "notes": "MIBR CS2 - support"},
+    {"real_name": "Lucas Nielsen", "nick": "LNZ", "clan": "MIBR", "tier": "heroi", "role": "IGL", "notes": "MIBR CS2 - IGL sueco"},
+    {"real_name": "Henrique Fernandes", "nick": "nqz", "clan": "MIBR", "tier": "heroi", "role": "AWPer", "notes": "MIBR CS2 - AWPer"},
+    {"real_name": "Vitor Rodrigues", "nick": "venomzera", "clan": "MIBR", "tier": "heroi", "role": "Rifler", "notes": "MIBR CS2 - rifler"},
+
+    {"real_name": "Vinicius Figueiredo", "nick": "VINI", "clan": "Imperial", "tier": "heroi", "role": "IGL", "notes": "Imperial CS2 - capitao 9 majors"},
+    {"real_name": "Marcelo Cespedes", "nick": "chelo", "clan": "Imperial", "tier": "heroi", "role": "Rifler", "notes": "Imperial CS2 - 6 majors"},
+    {"real_name": "Lucas Bacela", "nick": "decenty", "clan": "Imperial", "tier": "mestre", "role": "Entry", "notes": "Imperial CS2 - entrou mar/2026"},
+    {"real_name": "Kaiky Santos", "nick": "noway", "clan": "Imperial", "tier": "heroi", "role": "Rifler", "notes": "Imperial CS2 - 4 majors"},
+    {"real_name": "Guilherme Pacheco", "nick": "saadzin", "clan": "Imperial", "tier": "mestre", "role": "AWPer", "notes": "Imperial CS2 - entrou jul/2026"},
+
+    {"real_name": "Emil Christensen", "nick": "HeatoN", "clan": "NiP_Legacy", "tier": "mestre", "role": "AWPer", "notes": "NiP Era CS 1.6 - lenda"},
+    {"real_name": "Abdisamad Mohamed", "nick": "SpawN", "clan": "NiP_Legacy", "tier": "mestre", "role": "Rifler", "notes": "NiP Era CS 1.6 - lenda"},
+    {"real_name": "Patrik Lindberg", "nick": "f0rest", "clan": "NiP_Legacy", "tier": "fenix", "role": "Rifler", "notes": "NiP Era CS 1.6/CS:GO - lenda"},
+    {"real_name": "Christopher Alesund", "nick": "GeT_RiGhT", "clan": "NiP_Legacy", "tier": "fenix", "role": "Lurker", "notes": "NiP Era - lurker lendario"},
+    {"real_name": "Richard Landstrom", "nick": "Xizt", "clan": "NiP_Legacy", "tier": "heroi", "role": "IGL", "notes": "NiP Era - IGL"},
+
+    {"real_name": "Filip Kubski", "nick": "NEO", "clan": "GoldenFive", "tier": "fenix", "role": "Rifler", "notes": "Golden Five Polonia - lenda"},
+    {"real_name": "Wiktor Wojtas", "nick": "TaZ", "clan": "GoldenFive", "tier": "fenix", "role": "IGL", "notes": "Golden Five Polonia - IGL"},
+    {"real_name": "Lukasz Wnek", "nick": "LUq", "clan": "GoldenFive", "tier": "heroi", "role": "AWPer", "notes": "Golden Five Polonia"},
+    {"real_name": "Jakub Gurczynski", "nick": "kuben", "clan": "GoldenFive", "tier": "heroi", "role": "Support", "notes": "Golden Five Polonia"},
+    {"real_name": "Jaroslaw Jarzabkowski", "nick": "pashaBiceps", "clan": "GoldenFive", "tier": "fenix", "role": "Entry", "notes": "Golden Five Polonia - entry icone"},
+
+    {"real_name": "Patrik Sattermon", "nick": "cArn", "clan": "Fnatic09", "tier": "heroi", "role": "IGL", "notes": "Fnatic 2009 CS 1.6"},
+    {"real_name": "Harley Orwall", "nick": "dsn", "clan": "Fnatic09", "tier": "heroi", "role": "Rifler", "notes": "Fnatic 2009 CS 1.6"},
+    {"real_name": "Rasmus Stahl", "nick": "Gux", "clan": "Fnatic09", "tier": "heroi", "role": "AWPer", "notes": "Fnatic 2009 CS 1.6"},
+
+    {"real_name": "Nicolai Reedtz", "nick": "dev1ce", "clan": "AstralisGolden", "tier": "fenix", "role": "AWPer", "notes": "Astralis Golden - lenda AWP"},
+    {"real_name": "Peter Rasmussen", "nick": "dupreeh", "clan": "AstralisGolden", "tier": "fenix", "role": "Entry", "notes": "Astralis Golden - entry"},
+    {"real_name": "Andreas Hojsleth", "nick": "Xyp9x", "clan": "AstralisGolden", "tier": "fenix", "role": "Lurker", "notes": "Astralis Golden - clutch minister"},
+    {"real_name": "Lukas Rossander", "nick": "gla1ve", "clan": "AstralisGolden", "tier": "fenix", "role": "IGL", "notes": "Astralis Golden - IGL"},
+    {"real_name": "Emil Reif", "nick": "Magisk", "clan": "AstralisGolden", "tier": "fenix", "role": "Rifler", "notes": "Astralis Golden - rifler"},
+
+    {"real_name": "Marcelo David", "nick": "coldzera", "clan": "SKExSK", "tier": "fenix", "role": "Lurker", "notes": "ex-SK Gaming - 2x HLTV #1"},
+    {"real_name": "Gabriel Toledo Legacy", "nick": "FalleN_Legacy", "clan": "SKExSK", "tier": "fenix", "role": "AWPer", "notes": "ex-SK Gaming - dupla com cold"},
+    {"real_name": "Fernando Alvarenga", "nick": "fer", "clan": "SKExSK", "tier": "fenix", "role": "Entry", "notes": "ex-SK Gaming - entry"},
+    {"real_name": "Epitacio Pessoa", "nick": "TACO", "clan": "SKExSK", "tier": "heroi", "role": "Support", "notes": "ex-SK Gaming - support"},
+    {"real_name": "Joao Dias", "nick": "felps", "clan": "SKExSK", "tier": "heroi", "role": "Rifler", "notes": "ex-SK Gaming - rifler"},
+    {"real_name": "Ricardo Prass", "nick": "boltz", "clan": "SKExSK", "tier": "heroi", "role": "Rifler", "notes": "ex-SK Gaming - rifler"},
+
+    {"real_name": "Jared Gitlin", "nick": "johnqt", "clan": "Sentinels", "tier": "fenix", "role": "IGL", "notes": "Sentinels Valorant - IGL"},
+    {"real_name": "Reduxx Williams", "nick": "Reduxx", "clan": "Sentinels", "tier": "heroi", "role": "Duelist", "notes": "Sentinels Valorant 2026 - novo"},
+    {"real_name": "Kyu Nakamoto", "nick": "Kyu", "clan": "Sentinels", "tier": "heroi", "role": "Controller", "notes": "Sentinels Valorant 2026 - novo"},
+    {"real_name": "Rory Bergstrom", "nick": "N4RRATE", "clan": "Sentinels", "tier": "heroi", "role": "Sentinel", "notes": "Sentinels Valorant 2026"},
+    {"real_name": "Ethan Pearce", "nick": "Ewok", "clan": "Sentinels", "tier": "heroi", "role": "Initiator", "notes": "Sentinels Valorant 2026"},
+
+    {"real_name": "Bryan Luna", "nick": "pANcada", "clan": "LOUD", "tier": "fenix", "role": "Controller", "notes": "LOUD Valorant - Champions 2026 MVP"},
+    {"real_name": "Cauan Pereira", "nick": "cauanzin", "clan": "LOUD", "tier": "fenix", "role": "Duelist", "notes": "LOUD Valorant - duelista"},
+    {"real_name": "Lucca Travaioli", "nick": "lukxo", "clan": "LOUD", "tier": "heroi", "role": "Initiator", "notes": "LOUD Valorant"},
+    {"real_name": "Roberto Lobos", "nick": "erde", "clan": "LOUD", "tier": "heroi", "role": "Sentinel", "notes": "LOUD Valorant"},
+    {"real_name": "Sebastian Cicuamia", "nick": "Darker", "clan": "LOUD", "tier": "heroi", "role": "Flex", "notes": "LOUD Valorant - colombiano"},
+
+    {"real_name": "Arthur Araujo", "nick": "artzin", "clan": "FURIA_VAL", "tier": "heroi", "role": "Duelist", "notes": "FURIA Valorant 2026"},
+    {"real_name": "Luis Henrique", "nick": "basic", "clan": "FURIA_VAL", "tier": "heroi", "role": "Initiator", "notes": "FURIA Valorant 2026"},
+    {"real_name": "Corbin Lee", "nick": "C0M", "clan": "FURIA_VAL", "tier": "heroi", "role": "Controller", "notes": "FURIA Valorant 2026"},
+    {"real_name": "Gianfranco Potestio", "nick": "koalanoob", "clan": "FURIA_VAL", "tier": "heroi", "role": "Sentinel", "notes": "FURIA Valorant 2026"},
+    {"real_name": "Fabian Usnayo", "nick": "Shyy", "clan": "FURIA_VAL", "tier": "mestre", "role": "Flex", "notes": "FURIA Valorant 2026"},
+
+    {"real_name": "Brawk Williams", "nick": "brawk", "clan": "NRG", "tier": "fenix", "role": "Duelist", "notes": "NRG Valorant - campeao 2025"},
+    {"real_name": "Madoka Chen", "nick": "mada", "clan": "NRG", "tier": "heroi", "role": "Initiator", "notes": "NRG Valorant"},
+    {"real_name": "Skuba Johnson", "nick": "skuba", "clan": "NRG", "tier": "heroi", "role": "Sentinel", "notes": "NRG Valorant"},
+    {"real_name": "Ethan Arnold", "nick": "Ethan", "clan": "NRG", "tier": "heroi", "role": "IGL", "notes": "NRG Valorant - IGL"},
+    {"real_name": "Keiko Suzuki", "nick": "keiko", "clan": "NRG", "tier": "heroi", "role": "Controller", "notes": "NRG Valorant"},
+
+    {"real_name": "Jason Susanto", "nick": "f0rsakeN", "clan": "PaperRex", "tier": "fenix", "role": "Duelist", "notes": "Paper Rex - Masters Toronto MVP"},
+    {"real_name": "Wang Jing Jie", "nick": "Jinggg", "clan": "PaperRex", "tier": "fenix", "role": "Duelist", "notes": "Paper Rex - duelista"},
+    {"real_name": "Khalish Rusyaidee", "nick": "d4v41", "clan": "PaperRex", "tier": "heroi", "role": "Controller", "notes": "Paper Rex - controller"},
+    {"real_name": "Ilya Petrov", "nick": "something", "clan": "PaperRex", "tier": "heroi", "role": "Initiator", "notes": "Paper Rex"},
+    {"real_name": "Adrian Reyes", "nick": "invy", "clan": "PaperRex", "tier": "heroi", "role": "Sentinel", "notes": "Paper Rex"},
+
+    {"real_name": "Kim Myeong-kwan", "nick": "MaKo", "clan": "DRX", "tier": "fenix", "role": "IGL", "notes": "DRX Valorant - IGL"},
+    {"real_name": "No Ha-jun", "nick": "free1ng", "clan": "DRX", "tier": "heroi", "role": "Initiator", "notes": "DRX Valorant"},
+    {"real_name": "Ahn Byeong-wook", "nick": "Hermes", "clan": "DRX", "tier": "heroi", "role": "Duelist", "notes": "DRX Valorant"},
+    {"real_name": "Kang Ha-bin", "nick": "BeYN", "clan": "DRX", "tier": "heroi", "role": "Sentinel", "notes": "DRX Valorant"},
+    {"real_name": "Song Hyun-min", "nick": "HYUNMIN", "clan": "DRX", "tier": "heroi", "role": "Controller", "notes": "DRX Valorant"},
+
+    {"real_name": "Kang Dong-ho", "nick": "DH", "clan": "T1", "tier": "fenix", "role": "Duelist", "notes": "T1 Valorant"},
+    {"real_name": "Ham Woo-Joo", "nick": "iZu", "clan": "T1", "tier": "heroi", "role": "Initiator", "notes": "T1 Valorant"},
+    {"real_name": "Kim Gu-taek", "nick": "stax", "clan": "T1", "tier": "heroi", "role": "IGL", "notes": "T1 Valorant - IGL"},
+    {"real_name": "Kim Tae-oh", "nick": "Meteor", "clan": "T1", "tier": "heroi", "role": "Sentinel", "notes": "T1 Valorant"},
+    {"real_name": "Yu Byung-chul", "nick": "BuZz", "clan": "T1", "tier": "heroi", "role": "Duelist", "notes": "T1 Valorant"},
+    {"real_name": "Tyson Ngo", "nick": "TenZ", "clan": "T1", "tier": "fenix", "role": "Duelist", "notes": "T1 Valorant - retornou nov/2026"},
+
+    {"real_name": "Jake Howlett", "nick": "Boaster", "clan": "FnaticVAL", "tier": "fenix", "role": "IGL", "notes": "Fnatic Valorant - IGL"},
+    {"real_name": "Nikita Sirmitev", "nick": "Derke", "clan": "FnaticVAL", "tier": "fenix", "role": "Duelist", "notes": "Fnatic Valorant - estrela"},
+    {"real_name": "Leo Jannesson", "nick": "Leo", "clan": "FnaticVAL", "tier": "heroi", "role": "Initiator", "notes": "Fnatic Valorant"},
+    {"real_name": "Timofey Khromov", "nick": "Chronicle", "clan": "FnaticVAL", "tier": "heroi", "role": "Flex", "notes": "Fnatic Valorant"},
+    {"real_name": "Emir Ali Beder", "nick": "Alfajer", "clan": "FnaticVAL", "tier": "fenix", "role": "Sentinel", "notes": "Fnatic Valorant - sentinela"},
+
+    {"real_name": "Phillip Dosen", "nick": "ImperialHal", "clan": "ApexPros", "tier": "fenix", "role": "IGL", "notes": "Apex Legends Falcons - 2000 kills ALGS"},
+    {"real_name": "Mac Gilchrist", "nick": "Albralelie", "clan": "ApexPros", "tier": "heroi", "role": "Fragger", "notes": "Apex Legends TSM legacy"},
+    {"real_name": "Eric Wrona", "nick": "Snip3down", "clan": "ApexPros", "tier": "heroi", "role": "Fragger", "notes": "Apex Legends"},
+    {"real_name": "Evan Verhulst", "nick": "Verhulst", "clan": "ApexPros", "tier": "heroi", "role": "Support", "notes": "Apex Legends TSM"},
+    {"real_name": "Phillip Reps", "nick": "Reps", "clan": "ApexPros", "tier": "heroi", "role": "Recon", "notes": "Apex Legends TSM"},
+    {"real_name": "Noyan Ozkose", "nick": "Genburten", "clan": "ApexPros", "tier": "fenix", "role": "Fragger", "notes": "Apex Legends DarkZero"},
+    {"real_name": "Hayden Krueger", "nick": "Wxltzy", "clan": "ApexPros", "tier": "heroi", "role": "Support", "notes": "Apex Legends Falcons"},
+    {"real_name": "Phillip Gild", "nick": "Gild", "clan": "ApexPros", "tier": "heroi", "role": "Recon", "notes": "Apex Legends Falcons"},
+
+    {"real_name": "Do-hyeon Kim", "nick": "Pine", "clan": "OWLegacy", "tier": "fenix", "role": "Hitscan", "notes": "Overwatch Legacy - hitscan NYXL"},
+    {"real_name": "Byung-sun Kim", "nick": "Fleta", "clan": "OWLegacy", "tier": "fenix", "role": "Flex DPS", "notes": "Overwatch Legacy - Seoul Dynasty"},
+    {"real_name": "Seong-hyun Bang", "nick": "JJoNak", "clan": "OWLegacy", "tier": "fenix", "role": "Support", "notes": "Overwatch Legacy - Zenyatta NYXL"},
+
+    {"real_name": "Vinicius Castro", "nick": "coldzera_jr", "clan": "Streamers", "tier": "prata", "role": "Rifler", "notes": "Streamer semipro BR (nome fictual - placeholder prata)"},
+    {"real_name": "Pedro Rezende", "nick": "pedrucas", "clan": "Streamers", "tier": "prata", "role": "Entry", "notes": "Streamer sub-30 FPS BR"},
+    {"real_name": "Rafael Pessina", "nick": "fuser", "clan": "Streamers", "tier": "prata", "role": "Support", "notes": "Youtuber competitivo BR"},
+    {"real_name": "Mateus Filipe", "nick": "yoda", "clan": "Streamers", "tier": "prata", "role": "AWPer", "notes": "Streamer competitivo CS2"},
+    {"real_name": "Joao Pedro Coutinho", "nick": "JP", "clan": "Streamers", "tier": "prata", "role": "Lurker", "notes": "Streamer Valorant BR"},
+    {"real_name": "Rodrigo Hubner", "nick": "xand", "clan": "Streamers", "tier": "prata", "role": "Entry", "notes": "Streamer CS2 BR"},
+    {"real_name": "Henrique Lacerda", "nick": "henry", "clan": "Streamers", "tier": "prata", "role": "Rifler", "notes": "Streamer sub-30 BR"},
+    {"real_name": "Leonardo Alves", "nick": "leozera", "clan": "Streamers", "tier": "prata", "role": "Support", "notes": "Streamer semipro"},
+
+    {"real_name": "Alexandre Tolentino", "nick": "nic", "clan": "Streamers", "tier": "platina", "role": "AWPer", "notes": "Streamer competitivo com rank Faceit alto"},
+    {"real_name": "Bruno Carvalho", "nick": "brunim", "clan": "Streamers", "tier": "platina", "role": "Entry", "notes": "Ex-tier2 CS2 BR streamer"},
+    {"real_name": "Gabriel Tavares", "nick": "gabe", "clan": "Streamers", "tier": "platina", "role": "Rifler", "notes": "Ex-academia FURIA/MIBR streamer"},
+    {"real_name": "Rafael Zan", "nick": "zann", "clan": "Streamers", "tier": "platina", "role": "Support", "notes": "Streamer tier2 Valorant"},
+    {"real_name": "Fernando Cristofori", "nick": "nalobr", "clan": "Streamers", "tier": "platina", "role": "Lurker", "notes": "Ex-pro CS 1.6 convertido em streamer"},
+    {"real_name": "Pedro Bispo", "nick": "bispo", "clan": "Streamers", "tier": "platina", "role": "Entry", "notes": "Streamer Valorant tier2"},
+    {"real_name": "Wesley Antonio", "nick": "wes", "clan": "Streamers", "tier": "platina", "role": "Rifler", "notes": "Streamer semipro CS2"},
+    {"real_name": "Lucas Amaral", "nick": "amaral", "clan": "Streamers", "tier": "platina", "role": "Support", "notes": "Streamer tier2 FPS"},
+    {"real_name": "Joao Victor Melo", "nick": "jvm", "clan": "Streamers", "tier": "platina", "role": "AWPer", "notes": "Streamer tier2 CS2"},
+
+    {"real_name": "Owen Wright", "nick": "smooya", "clan": "MOUZ", "tier": "diamante", "role": "AWPer", "notes": "Ex-MOUZ, AWPer britanico veterano"},
+    {"real_name": "Audric Perrin", "nick": "JACKZ", "clan": "G2", "tier": "diamante", "role": "Rifler", "notes": "Ex-G2, veterano frances"},
+    {"real_name": "Habib Habibi", "nick": "HObbit", "clan": "Spirit", "tier": "diamante", "role": "Support", "notes": "Veterano Spirit"},
+    {"real_name": "Anton Logvinov", "nick": "degster", "clan": "Falcons", "tier": "diamante", "role": "AWPer", "notes": "Falcons - AWPer benchado abr/2026"},
+    {"real_name": "Issa Murad", "nick": "ISSAA", "clan": "FaZe", "tier": "diamante", "role": "AWPer", "notes": "Veterano jordano"},
+    {"real_name": "Rene Van Eijk", "nick": "chrisJ", "clan": "MOUZ", "tier": "diamante", "role": "AWPer", "notes": "Lenda MOUZ holandesa"},
+    {"real_name": "Fatih Dayik", "nick": "woxic", "clan": "MOUZ", "tier": "diamante", "role": "AWPer", "notes": "AWPer turco - MOUZ legacy"},
+    {"real_name": "Pavle Boskovic", "nick": "maden", "clan": "G2", "tier": "diamante", "role": "Rifler", "notes": "Rifler servio tier2"},
+    {"real_name": "Timofei Ladygin", "nick": "interz", "clan": "NaVi", "tier": "diamante", "role": "Support", "notes": "Ex-NaVi veterano"},
+    {"real_name": "Issa Hassan", "nick": "asbaarlayn", "clan": "Falcons", "tier": "diamante", "role": "Entry", "notes": "Falcons academy tier2"},
+
+    {"real_name": "Henrique Salvador", "nick": "pyra", "clan": "paiN_CS", "tier": "prata", "role": "Support", "notes": "paiN academy prospect"},
+    {"real_name": "Gabriel Resende", "nick": "gaab", "clan": "paiN_CS", "tier": "prata", "role": "Entry", "notes": "paiN academy rising"},
+
+    {"real_name": "Dudu Bolacha", "nick": "dudubolacha", "clan": "Streamers", "tier": "ouro", "role": "Entry", "notes": "Streamer BR gaming"},
+    {"real_name": "Jon Vlogs", "nick": "jonvlogs", "clan": "Streamers", "tier": "ouro", "role": "Rifler", "notes": "Youtuber BR"},
+    {"real_name": "Thiago Neves", "nick": "mojambo", "clan": "Streamers", "tier": "ouro", "role": "Support", "notes": "Streamer sub-30 CS BR"},
+    {"real_name": "Rafael Fialho", "nick": "fiuza", "clan": "Streamers", "tier": "ouro", "role": "Lurker", "notes": "Analista e caster BR"},
+    {"real_name": "Baiano Narrador", "nick": "baiano", "clan": "Streamers", "tier": "ouro", "role": "IGL", "notes": "Igor Carneiro - narrador CBLoL"}
+  ]
+}

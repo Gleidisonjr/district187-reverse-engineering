@@ -1,0 +1,134 @@
+name: Opcode Coverage
+
+on:
+  push:
+    paths:
+      - "scripts/d187-mock-server.py"
+      - "targets/district-187/data/d187_protocol_schema.json"
+      - "tests/protocol/test_opcode_coverage.py"
+  pull_request:
+    paths:
+      - "scripts/d187-mock-server.py"
+      - "targets/district-187/data/d187_protocol_schema.json"
+      - "tests/protocol/test_opcode_coverage.py"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  opcode-coverage:
+    name: Opcode coverage delta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dev requirements
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements-dev.txt ]; then
+            pip install -r requirements-dev.txt
+          else
+            pip install pytest pytest-timeout
+          fi
+
+      - name: Baseline opcode coverage (base ref)
+        id: baseline
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$BASE_SHA" ]; then
+            BASE_SHA="${{ github.event.before }}"
+          fi
+          if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git worktree add artifacts/base "$BASE_SHA" || true
+            if [ -f artifacts/base/tests/protocol/test_opcode_coverage.py ]; then
+              (cd artifacts/base && pytest tests/protocol/test_opcode_coverage.py -v \
+                --junitxml=../base-opcode.xml 2>&1 \
+                | tee ../base-opcode.log) || true
+            fi
+          fi
+
+      - name: Current opcode coverage (head)
+        id: current
+        run: |
+          mkdir -p artifacts
+          pytest tests/protocol/test_opcode_coverage.py -v \
+            --junitxml=artifacts/head-opcode.xml \
+            | tee artifacts/head-opcode.log
+
+      - name: Compute delta and comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+
+            function readLog(p) {
+              try { return fs.readFileSync(p, 'utf8'); } catch { return ''; }
+            }
+
+            function extractCoverage(text) {
+              let m = text.match(/opcode\s+coverage[^0-9]*(\d+(?:\.\d+)?)\s*%/i);
+              if (m) return { pct: parseFloat(m[1]), raw: m[0] };
+              m = text.match(/opcode\s+coverage[^0-9]*(\d+)\s*\/\s*(\d+)/i);
+              if (m) return {
+                pct: (parseInt(m[1]) / parseInt(m[2])) * 100.0,
+                raw: m[0]
+              };
+              m = text.match(/coverage[^0-9]*(\d+(?:\.\d+)?)\s*%/i);
+              if (m) return { pct: parseFloat(m[1]), raw: m[0] };
+              return null;
+            }
+
+            const headLog = readLog('artifacts/head-opcode.log');
+            const baseLog = readLog('artifacts/base-opcode.log');
+
+            const head = extractCoverage(headLog);
+            const base = extractCoverage(baseLog);
+
+            let body = '## Opcode Coverage Report\n\n';
+            if (head) {
+              body += `**Head:** ${head.pct.toFixed(2)}% (\`${head.raw}\`)\n`;
+            } else {
+              body += `**Head:** could not parse coverage from test log.\n`;
+            }
+            if (base) {
+              body += `**Base:** ${base.pct.toFixed(2)}% (\`${base.raw}\`)\n`;
+            } else {
+              body += `**Base:** not available or could not parse.\n`;
+            }
+            if (head && base) {
+              const delta = head.pct - base.pct;
+              const sign = delta >= 0 ? '+' : '';
+              body += `\n**Delta:** ${sign}${delta.toFixed(2)} pp\n`;
+            }
+            body += '\n<sub>Workflow: `opcode-coverage.yml`</sub>\n';
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number, body
+            });
+
+      - name: Upload opcode coverage logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opcode-coverage-logs
+          path: |
+            artifacts/head-opcode.log
+            artifacts/head-opcode.xml
+            artifacts/base-opcode.log
+            artifacts/base-opcode.xml
+          if-no-files-found: ignore

@@ -1,0 +1,62 @@
+name: Nightly E2E
+
+on:
+  schedule:
+    # Daily at 03:00 UTC
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: End-to-End (long running)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dev requirements
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements-dev.txt ]; then
+            pip install -r requirements-dev.txt
+          else
+            pip install pytest pytest-timeout
+          fi
+
+      - name: Run pytest (e2e marker)
+        run: |
+          mkdir -p artifacts
+          pytest -v -m e2e --timeout=1500 \
+            --junitxml=artifacts/pytest-e2e.xml \
+            | tee artifacts/pytest-e2e.log
+
+      - name: Collect PCAP / logs
+        if: always()
+        run: |
+          mkdir -p artifacts/pcaps
+          find . -type f \( -name "*.pcap" -o -name "*.pcapng" \) \
+            -not -path "./artifacts/*" \
+            -exec cp {} artifacts/pcaps/ \; 2>/dev/null || true
+          find . -type f -name "*.log" \
+            -not -path "./artifacts/*" \
+            -not -path "./.git/*" \
+            -exec cp {} artifacts/ \; 2>/dev/null || true
+
+      - name: Upload E2E artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-e2e-artifacts
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
