@@ -370,6 +370,108 @@ def run_smoke_test(host="127.0.0.1", port=12000):
     print(f"  [OK] SN_MapEventReward -> event_id={ev_id} reward={reward} is_bonus={is_bonus}")
     print("  [OK] Round-End Scoreboard sequence (SN_UserScore + SN_MapEventReward + SN_EndRoundPlayTime + SN_GameFinalResult) verified!")
 
+    # 9. Menu Fast — M20 Notice / M21 MapEvent / M16 Achievements (chat triggers)
+    # M20 — SN_Notice (0x221401) toast overlay
+    sock.sendall(build_pkt(0x210151, session_id, b"/notice Hello D187\x00".ljust(64, b"\x00")))
+    print("  [->] Sent CQ_Chat '/notice Hello D187'")
+    notice_pkts = dict(recv_packets(sock, min_count=2, timeout=3.0))
+    assert 0x221401 in notice_pkts, f"Expected SN_Notice 0x221401 in {[hex(o) for o in notice_pkts]}"
+    npkt = notice_pkts[0x221401]
+    # payload: +0x00 uint16 notice_type, +0x02 uint16 text_len, +0x04 wchar[256]
+    assert len(npkt) >= 0x10 + 4 + 512, f"SN_Notice payload too small: len={len(npkt)}"
+    ntype, nlen = struct.unpack_from("<HH", npkt, 0x10)
+    assert ntype in (1, 2, 3), f"SN_Notice type invalid: {ntype}"
+    assert nlen >= 1, f"SN_Notice text_len must be >= 1, got {nlen}"
+    ntext = npkt[0x14: 0x14 + nlen * 2].decode("utf-16-le", errors="ignore")
+    assert "Hello D187" in ntext, f"SN_Notice text mismatch: '{ntext}'"
+    print(f"  [OK] SN_Notice (0x221401) type={ntype} len={nlen} text='{ntext}'")
+
+    # M21 — SN_MapEventInfo (0x221501) + SN_EventMap (0x221502)
+    sock.sendall(build_pkt(0x210151, session_id, b"/mapevent 10001 30\x00".ljust(64, b"\x00")))
+    print("  [->] Sent CQ_Chat '/mapevent 10001 30'")
+    me_pkts = dict(recv_packets(sock, min_count=3, timeout=3.0))
+    assert 0x221501 in me_pkts, f"Expected SN_MapEventInfo 0x221501 in {[hex(o) for o in me_pkts]}"
+    assert 0x221502 in me_pkts, f"Expected SN_EventMap 0x221502 in {[hex(o) for o in me_pkts]}"
+    mei = me_pkts[0x221501]
+    # payload: <IIHHII> = 20B
+    ev_id2, map_id2, exp_x10, gold_x10, st, et = struct.unpack_from("<IIHHII", mei, 0x10)
+    assert map_id2 == 10001, f"SN_MapEventInfo map_id must be 10001, got {map_id2}"
+    assert exp_x10 == 30 and gold_x10 == 30, \
+        f"SN_MapEventInfo multipliers should be 30 (3.0x), got exp={exp_x10} gold={gold_x10}"
+    em = me_pkts[0x221502]
+    em_map_id, em_rot = struct.unpack_from("<IB", em, 0x10)
+    assert em_map_id == 10001, f"SN_EventMap map_id must be 10001, got {em_map_id}"
+    print(f"  [OK] SN_MapEventInfo (0x221501) map={map_id2} exp_x10={exp_x10} gold_x10={gold_x10} "
+          f"+ SN_EventMap (0x221502) map={em_map_id} rot={em_rot}")
+
+    # M16 — SN_AchieveList (0x2A0101) + SN_AchieveReward (0x2A0102) + SN_AchieveComplete (0x2A0103)
+    sock.sendall(build_pkt(0x210151, session_id, b"/achievements 8\x00".ljust(64, b"\x00")))
+    print("  [->] Sent CQ_Chat '/achievements 8'")
+    ach_pkts = dict(recv_packets(sock, min_count=4, timeout=3.0))
+    for op, name in [(0x2A0101, "SN_AchieveList"),
+                     (0x2A0102, "SN_AchieveReward"),
+                     (0x2A0103, "SN_AchieveComplete")]:
+        assert op in ach_pkts, f"Missing {name} (0x{op:X}) in {[hex(o) for o in ach_pkts]}"
+    al = ach_pkts[0x2A0101]
+    ach_count = struct.unpack_from("<H", al, 0x10)[0]
+    assert 1 <= ach_count <= 8, f"SN_AchieveList count out of range: {ach_count}"
+    # Each entry: 12B stride <IHBBI>
+    assert len(al) >= 0x10 + 2 + ach_count * 12, \
+        f"SN_AchieveList payload size mismatch: count={ach_count} len={len(al)}"
+    first_id, first_group, first_step, first_type, first_pts = \
+        struct.unpack_from("<IHBBI", al, 0x12)
+    assert first_id >= 1, f"First achievement id must be >= 1, got {first_id}"
+    arw = ach_pkts[0x2A0102]
+    rw_aid, rw_ridx, rw_pts = struct.unpack_from("<III", arw, 0x10)
+    assert rw_aid == first_id, f"Reward achieve_id mismatch: {rw_aid} vs {first_id}"
+    acp = ach_pkts[0x2A0103]
+    cp_aid, cp_pts, cp_total = struct.unpack_from("<III", acp, 0x10)
+    assert cp_aid == first_id, f"Complete achieve_id mismatch: {cp_aid} vs {first_id}"
+    assert cp_total >= cp_pts, f"Complete total_points must be >= reward_point"
+    print(f"  [OK] SN_AchieveList ({ach_count} entries, first_id={first_id} group={first_group} step={first_step}) "
+          f"+ SN_AchieveReward (aid={rw_aid} pts={rw_pts}) + SN_AchieveComplete (total={cp_total})")
+    print("  [OK] Menu Fast M20/M21/M16 verified!")
+
+    # 10. Menu Heavy — M18 QuickMatch (CN_RegisterMatching 0x223101 -> SN_RegisterMatching 0x223102
+    #     + SN_InitializeMatching 0x223113 + 3s timer + SN_CompleteMatching 0x223103)
+    # Drain any trailing packets from the previous Menu Fast tests (SN_Chat echoes, etc.)
+    # Uses large min_count so the recv loop waits out the full timeout window.
+    _ = recv_packets(sock, min_count=99, timeout=0.6)
+    print("  [->] Sent CN_RegisterMatching (0x223101) to enter QuickMatch queue")
+    sock.sendall(build_pkt(0x223101, session_id, b""))
+    qm_enter_pkts = dict(recv_packets(sock, min_count=2, timeout=2.0))
+    for op, name in [(0x223113, "SN_InitializeMatching"),
+                     (0x223102, "SN_RegisterMatching")]:
+        assert op in qm_enter_pkts, f"Missing {name} (0x{op:X}) in {[hex(o) for o in qm_enter_pkts]}"
+    rm = qm_enter_pkts[0x223102]
+    # Layout: <IIHH> queue_id, estimated_wait_ms, queue_mode, pad
+    qid, est_ms, qmode, _pad = struct.unpack_from("<IIHH", rm, 0x10)
+    assert qid >= 1 and est_ms >= 1000, f"SN_RegisterMatching invalid: qid={qid} est={est_ms}"
+    print(f"  [OK] SN_InitializeMatching (0x223113) + SN_RegisterMatching (0x223102, qid={qid} est={est_ms}ms mode={qmode})")
+
+    # Wait up to ~4s for SN_CompleteMatching
+    complete_pkts = dict(recv_packets(sock, min_count=1, timeout=4.5))
+    assert 0x223103 in complete_pkts, \
+        f"Expected SN_CompleteMatching 0x223103 after ~3s timer, got {[hex(o) for o in complete_pkts]}"
+    cm = complete_pkts[0x223103]
+    cm_room, cm_match, cm_team, _p1, _p2, _p3 = struct.unpack_from("<IIBBBB", cm, 0x10)
+    assert cm_room == 1, f"SN_CompleteMatching room_id must be 1, got {cm_room}"
+    print(f"  [OK] SN_CompleteMatching (0x223103) room_id={cm_room} match_id={cm_match} team={cm_team}")
+
+    # Cancel path: start a new queue and cancel it
+    print("  [->] Sent CN_RegisterMatching (0x223101) again, then CN_CancelMatching (0x223111)")
+    sock.sendall(build_pkt(0x223101, session_id, b""))
+    _ = recv_packets(sock, min_count=2, timeout=2.0)  # drain init+register
+    sock.sendall(build_pkt(0x223111, session_id, b""))
+    cancel_pkts = dict(recv_packets(sock, min_count=1, timeout=2.0))
+    assert 0x223112 in cancel_pkts, \
+        f"Expected SN_CancelMatching 0x223112, got {[hex(o) for o in cancel_pkts]}"
+    cp = cancel_pkts[0x223112]
+    reason = struct.unpack_from("<I", cp, 0x10)[0]
+    assert reason in (0, 1, 2), f"SN_CancelMatching reason invalid: {reason}"
+    print(f"  [OK] SN_CancelMatching (0x223112) reason={reason}")
+    print("  [OK] Menu Heavy M18 QuickMatch lifecycle verified!")
+
     sock.close()
     print("\n=====================================================================")
     print("  [SUCCESS] End-to-End Client Handshake & Lobby Lifecycle: 100% PASS")

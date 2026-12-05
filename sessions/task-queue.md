@@ -70,20 +70,6 @@
 
 ---
 
-### [OPEN] Instalar e avaliar craft-anything
-- **Prioridade:** BAIXA
-- **Contexto:** `https://github.com/storytold/craft-anything` — 320 RE tools + Study→Build→Check→Refine. Requer Rust 1.97+. Não testado ainda.
-- **Passos:**
-  1. Verificar se Rust está instalado: `rustc --version`
-  2. Se não: instalar via `rustup`
-  3. Clonar e buildar: `cargo install --path apps/craft-anything-cli`
-  4. Registrar como MCP: `craft-anything-cli mcp`
-  5. Testar com `TheRaw.exe` ou `GameClient.dll`
-  6. Comparar com REA: quais tools são exclusivos do craft-anything?
-- **Agente:** claude (build local)
-
----
-
 ## Concluídas Recentemente
 
 ### [DONE] Número de sequência monotônico Hermit

@@ -1,0 +1,12 @@
+# CODEOWNERS for District 187 Reverse Engineering
+# Docs: https://docs.github.com/articles/about-code-owners
+#
+# Order matters: the LAST matching pattern wins.
+
+# Default owner for everything
+*                                              @Gleidisonjr
+
+# Hot zones — explicit ownership
+/scripts/d187-mock-server.py                   @Gleidisonjr
+/targets/district-187/server_host/             @Gleidisonjr
+/tests/                                        @Gleidisonjr

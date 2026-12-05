@@ -25,11 +25,23 @@ import socket
 import select
 import struct
 import time
+import random
 import argparse
 import json
 import sqlite3
 import subprocess
 from typing import Dict, Tuple, Optional, Any, List
+
+# Tier-based AI behavior tables (ferro..fenix). Each tier shapes bot
+# reaction delay, hit probability, headshot chance, aim cone, movement
+# sophistication, damage multiplier and XP reward multiplier.
+try:
+    from d187_bot_skill_tiers import by_key as tier_by_key, TierStats, TIERS as _ALL_TIERS
+except Exception:  # pragma: no cover
+    _ALL_TIERS = []
+    TierStats = None
+    def tier_by_key(k: str):  # type: ignore
+        return None
 
 # Ensure UTF-8 output
 sys.stdout.reconfigure(encoding='utf-8')
@@ -338,14 +350,28 @@ class NavMeshBotDirector:
     Bot state machine: SPAWN -> MOVE -> ENGAGE -> DEAD -> (delay) -> RESPAWN
     """
 
-    def __init__(self, map_name: str = "twoway", bot_count: int = 8, difficulty: str = "adaptive"):
+    def __init__(self, map_name: str = "twoway", bot_count: int = 8,
+                 difficulty: str = "adaptive", tier: str = "ouro"):
         self.map_name = map_name
         self.bot_count = bot_count
         self.difficulty = difficulty
+        # Active tier shapes ALL bot shooting: reaction delay, hit probability,
+        # headshot chance, aim cone (unused in UDP damage math — used for scope sway),
+        # movement sophistication and damage multiplier. Changed at runtime via IPC.
+        self.tier_key: str = (tier or "ouro").lower()
+        self.tier_stats: Optional[TierStats] = tier_by_key(self.tier_key) if _ALL_TIERS else None
         self.waypoints = self._load_waypoints(map_name)
         self.team_spawns = self._classify_team_spawns()
         self.bots = self._init_bots()
         self.tick_index = 0
+        # Per-bot cooldown map — a bot can only fire after `reaction_ms` elapses
+        # since it first entered ENGAGE state against the current target.
+        self._bot_engage_start: Dict[int, float] = {}
+        self._bot_last_fire:    Dict[int, float] = {}
+        print(f"[BotDirector] active tier = {self.tier_key.upper()} "
+              f"(reaction={self.tier_stats.reaction_ms}ms, acc={self.tier_stats.accuracy:.2f}, "
+              f"hs={self.tier_stats.headshot:.2f}, dmg_mult={self.tier_stats.ttk_mult:.2f})"
+              if self.tier_stats else f"[BotDirector] tier unavailable — using baseline")
         # Accumulate PS_ALIVE packets queued from spawn events (sent on next broadcast)
         self._pending_state_pkts: list = []
 
@@ -643,6 +669,9 @@ class NavMeshBotDirector:
                 b["state"] = "ENGAGE"
             else:
                 b["state"] = "MOVE"
+                # Reset tier reaction stamp when leaving ENGAGE so the next
+                # engagement pays the full reaction_ms delay again.
+                self._bot_engage_start.pop(b["bot_id"], None)
 
             if b["state"] == "MOVE":
                 # Navigate to next waypoint (simple linear interpolation, A* on graph)
@@ -666,7 +695,24 @@ class NavMeshBotDirector:
                 packets.append(("SN_Move", b["name"], move_pkt))
 
             elif b["state"] == "ENGAGE" and nearest_enemy:
-                # --- ENGAGE: shoot the nearest enemy ---
+                # --- ENGAGE: shoot the nearest enemy, SHAPED BY ACTIVE TIER ---
+                # Tier affects:
+                #   reaction_ms  -> gate the first shot after entering ENGAGE
+                #   accuracy     -> probability the shot hits at all
+                #   headshot     -> probability a hit is a headshot
+                #   ttk_mult     -> damage multiplier
+                ts = self.tier_stats
+                bot_id = b["bot_id"]
+                engage_start = self._bot_engage_start.get(bot_id)
+                if engage_start is None:
+                    # First tick in ENGAGE for this bot — stamp start, hold fire.
+                    self._bot_engage_start[bot_id] = now
+                    engage_start = now
+                reaction_delay = (ts.reaction_ms / 1000.0) if ts else 0.0
+                if (now - engage_start) < reaction_delay:
+                    # Still "aiming" — skip this fire attempt.
+                    continue
+
                 # SN_Fire (0x41): [opcode:B][seq:B][bot_id:I][weapon_id:H][target_id:I]
                 fire_pkt = struct.pack(
                     "<BBIIHI",
@@ -679,10 +725,20 @@ class NavMeshBotDirector:
                 )
                 packets.append(("SN_Fire", f"{b['name']}->{nearest_enemy['name']}", fire_pkt))
 
-                # Apply damage
-                dmg = 42 if b["weapon_id"] == 101 else 36
+                # Accuracy roll — Ferro misses 90% of shots, Fênix hits 98%.
+                acc = ts.accuracy if ts else 0.5
+                if random.random() > acc:
+                    # Miss — fire pkt was broadcast but no damage/hit applied.
+                    continue
+
+                # Headshot roll + damage with tier multiplier.
+                hs_prob = ts.headshot if ts else 0.15
+                is_headshot = 1 if random.random() < hs_prob else 0
+                base_dmg = 42 if b["weapon_id"] == 101 else 36
+                dmg_mult = ts.ttk_mult if ts else 1.0
+                dmg = int(round(base_dmg * dmg_mult * (1.8 if is_headshot else 1.0)))
+                dmg = max(1, min(120, dmg))
                 nearest_enemy["hp"] = max(0, nearest_enemy["hp"] - dmg)
-                is_headshot = 1 if dmg >= 40 else 0
 
                 # SN_Hit (0x42)
                 hit_pkt = struct.pack(
