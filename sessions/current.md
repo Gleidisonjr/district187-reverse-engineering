@@ -27,7 +27,40 @@
      - **Bancos Binários LithTech (`diff=0`):** `GADB` v3 (`.Gamdb00p` via [`scripts/inspect_gamdb00p.py`](..\scripts\inspect_gamdb00p.py) → [`notes/lithtech-gamdb00p-database-format.md`](..\notes\lithtech-gamdb00p-database-format.md)) e `SKDB` v2 (`.Strdb00p`/`.Strdb00e` via [`scripts/inspect_strdb00e.py`](..\scripts\inspect_strdb00e.py) → [`notes/lithtech-strdb00e-localization-binary-format.md`](..\notes\lithtech-strdb00e-localization-binary-format.md)).
      - **`GameServer.dll` & Scaleform GFx:** [`scripts/map_gameserver_internals.py`](..\scripts\map_gameserver_internals.py) (12 exports, 522 RTTI, vtables) e [`scripts/map_scaleform_flash_bridge.py`](..\scripts\map_scaleform_flash_bridge.py) (530 classes `CDispatch_Flash_*` resolvidas).
 
-## Estado Atual (atualizado 2026-11-30 claude-agent-C 19:40) — LEIA PRIMEIRO
+## Estado Atual (atualizado 2026-12-06) — LEIA PRIMEIRO
+
+### Fases 19 → AUTOLOGIN (pós-Fase 18)
+
+- **Fase 19 (`3d1cd73`, 2026-11-30):** `SN_Info` expandido com campos reais (`mapName`/`content` da sala — resolve o `[DOING:claude-agent-A]` do handoff antigo), protocolo de scoreboard de fim-de-round, hook Frida de áudio de combate ao vivo em `fmod_event.dll` + `PlaySoundEvent (0x10019CB0)` (resolve `[DOING:claude-agent-B]`). Notas: `notes/d187-room-info-field-mapping.md`, `notes/d187-round-end-scoreboard-protocol.md`, `notes/d187-frida-combat-audio-runtime-hook.md`.
+- **Fase 20 (`d9be53c`, 2026-11-30):** 3 ferramentas de modding runtime via Frida — `scripts/d187_frida_hud_mods.py` (HUD/crosshair), `scripts/d187_frida_weapon_tuner.py` (ajuste de armas ao vivo com profiles em `data/weapon_tuning_profiles/`), `scripts/d187_frida_audio_expansion.py` (expansão FMOD: reload, UI, música).
+- **Blueprint (`5fc879a`, 2026-11-30):** `notes/d187-menu-audit-master-blueprint.md` — auditoria mestre das 26 cenas do menu + roadmap de implementação.
+- **Fase 21 (`4b30919`, 2026-11-30):** suíte de modernização de performance (3027 linhas novas):
+  - `scripts/d187_apply_dxvk_config.py` + `scripts/d187_shader_warmup.py` — DXVK v3.1.1 tuning e pré-aquecimento de shader cache Vulkan.
+  - `scripts/d187_perf_tuner.py` — prioridade de processo e CPU affinity.
+  - `scripts/d187_install_reshade.py` — pipeline visual moderno via ReShade.
+  - `scripts/d187_texture_preloader.py` — pré-carga das texturas HD 1.72 GB (`targets/district-187/data/texture_preload_status.json`).
+  - `scripts/d187_win11_optimizer.py` — stack Win11 (Game Mode, HAGS, MPO, scheduler).
+- **Autotest hotfix (`2bf3b3d`, 2026-12-05):** `d187_autotest.py` — clique TAMAM reajustado para `(554, 660)` do layout original.
+- **Shield wrapper restaurado (`f828ec9`, 2026-12-05):** `scripts/d187_launch_with_exception_shield.py` (378 linhas), `d187_fix_gameclient_urls.py`, `d187_restore_menu_gfx.py` recuperados do backup. `launch_game.bat` atualizado para usar o shield.
+- **BREAKTHROUGH AUTOLOGIN (`ea0c78c`, 2026-12-05) — ÚLTIMO COMMIT:**
+  - **Root cause identificado por 3 agentes paralelos:**
+    1. `GameClient.dll+0xd796e` crashava no meio de `mov [esp+0x6c], 0x463B8000` (IEEE-754 = `12000.0f`, porta Hermit). O `mem_patch` do shield sobrescrevia esse imediato legítimo, corrompendo o valor da porta.
+    2. Processo PID 7136 ficava a 100% CPU em loop infinito criado pelo próprio `mem_patch` → Windows marcava como hung.
+    3. Scaleform **rejeita 100% dos inputs sintéticos** → qualquer click TAMAM automatizado é inútil.
+  - **Solução:** `scripts/d187-mock-server.py` ganhou flag `--autologin DELAY_MS`. Se o cliente não enviar `CQ_JoyGameLogin` em `DELAY` ms após o `0x20083 handshake ACK`, o servidor **dispara a cadeia completa de 11 pacotes** (`CQ_JoyGameLogin[gleidison]` → `SA_Login` → `SN_UserInfo` → `SN_RankingInfo` → `SN_ItemList` → `SN_SlotInfo` → `SN_Record` → `SN_GroupList` → `SN_ServerList` → `SN_ServerInfo` → `SN_ChannelList` → `SN_LockEnd`) totalizando **3125 B validados E2E**, bypassando o clique.
+  - **`mem_patch` DESABILITADO** em `d187_launch_with_exception_shield.py` (era prejudicial).
+  - **Fallback client-side:** `scripts/d187_frida_force_login.py` (227 linhas) via injeção em `ws2_32` para debug.
+  - `launch_game.bat` agora inicia Hermit com `--autologin 2000`.
+
+### Pendências abertas (herdadas e novas)
+1. **[OPEN]** Bots server-side reais (`CPlayerObj`/`CAIHuman` sintéticos) no `TheRawServer.exe` — era `[DOING:outro-terminal]` no handoff antigo, sem commits visíveis nos últimos 5 → provavelmente ainda não concluído.
+2. **[OPEN]** Validar AUTOLOGIN em teste humano interativo (`launch_game.bat` com `--autologin 2000` + shield sem `mem_patch`).
+3. **[OPEN]** Integrar Fase 21 (DXVK warmup + texture preload + Win11 optimizer + ReShade) ao launcher principal — scripts existem mas podem não estar amarrados em `D187_Launcher.bat`.
+4. **[OPEN]** Avaliar `fast-decomp` em 2026-12-30 (backlog em `projects/now.md`).
+
+---
+
+### Estado anterior (Fase 18 — pré-sincronização, mantido para contexto)
 
 - **Último commit sincronizado:** `f4eb31d feat(d187): native FMOD audio extraction, live weapon equip/unequip & AK47 Gold/M4a1 Gold E2E validated` (Fase 18 concluída, `17/17 PASS`).
 - **Trabalhos em paralelo agora (2026-11-30):**
