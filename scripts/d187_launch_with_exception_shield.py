@@ -252,19 +252,13 @@ function patchKnownBrokenSites() {
 // app hang ("não respondendo") - handler is called but spins. Previous
 // mem_patch with xor eax,eax (sets ZF=1) froze render; new attempt with
 // pure NOPs (0x90 0x90 0x90) preserves EFLAGS from caller, safer skip.
-try {
-// DISABLED 2026-12-05: DLL restaurada (bytes 0xd6d64..0xd6db3 = originais). Patch adicional desnecessario e harmful.
-/* 
-    if (Process.findModuleByName('GameClient.dll')) patchKnownBrokenSites(); */
-    else {
-        const timer = setInterval(() => {
-            if (Process.findModuleByName('GameClient.dll')) {
-                clearInterval(timer); patchKnownBrokenSites();
-            }
-        }, 50);
-        setTimeout(() => clearInterval(timer), 15000);
-    }
-} catch (e) { send({ evt: 'patch_err', err: 'init: ' + e.message }); }
+// DISABLED 2026-12-05: DLL restaurada (bytes 0xd6d64..0xd6db3 = originais).
+// mem_patch era harmful (corrompia o imediato IEEE-754 0x463B8000 = 12000.0f
+// da porta Hermit em GameClient.dll+0xd796e). Todo o bloco try/else foi
+// comentado em 2026-12-07 para corrigir SyntaxError 'unexpected else' que
+// quebrava a criacao do Frida script. O exception-skipping do onException
+// handler acima permanece ativo e e o que realmente previne as AVs de
+// MSVCR100!0x7d0ac + GameClient.dll!0xd796e em runtime.
 
 send({ evt: 'shield_ready', dedupe: true, pc_advance: true, mem_patch: false });
 """

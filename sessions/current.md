@@ -27,7 +27,19 @@
      - **Bancos Binários LithTech (`diff=0`):** `GADB` v3 (`.Gamdb00p` via [`scripts/inspect_gamdb00p.py`](..\scripts\inspect_gamdb00p.py) → [`notes/lithtech-gamdb00p-database-format.md`](..\notes\lithtech-gamdb00p-database-format.md)) e `SKDB` v2 (`.Strdb00p`/`.Strdb00e` via [`scripts/inspect_strdb00e.py`](..\scripts\inspect_strdb00e.py) → [`notes/lithtech-strdb00e-localization-binary-format.md`](..\notes\lithtech-strdb00e-localization-binary-format.md)).
      - **`GameServer.dll` & Scaleform GFx:** [`scripts/map_gameserver_internals.py`](..\scripts\map_gameserver_internals.py) (12 exports, 522 RTTI, vtables) e [`scripts/map_scaleform_flash_bridge.py`](..\scripts\map_scaleform_flash_bridge.py) (530 classes `CDispatch_Flash_*` resolvidas).
 
-## Estado Atual (atualizado 2026-12-06) — LEIA PRIMEIRO
+## Estado Atual (atualizado 2026-12-07) — LEIA PRIMEIRO
+
+### Fase 22 (2026-12-07) — Shield JS Fix + AUTOLOGIN E2E Validado
+
+- **AUTOLOGIN validado E2E em sessão humana real:** fluxo Login → ServerList → Lobby → Create Room → F5 Başla rodou sem precisar clicar `TAMAM/GİRMEM` e sem precisar do shield. Server-side chain de 11 pacotes dispara 2000 ms após `0x20083 ACK` (flag `--autologin 2000` de `scripts/d187-mock-server.py`).
+- **Shield consertado:** `scripts/d187_launch_with_exception_shield.py` tinha `SyntaxError: unexpected token 'else'` na linha 177 do JS (= Python linha 260). Causa raiz: commit `ea0c78c` comentou o `if (Process.findModuleByName('GameClient.dll'))` mas deixou o `else` dependente órfão. Fix: comentar o `try/catch` inteiro — o `onException` handler acima permanece ativo e é ele quem realmente previne os loops de AV em runtime.
+- **Shield confirmado como OBRIGATÓRIO pra IN-GAME:** sem shield, o game entra em loop silencioso de AVs do `MSVCR100!0x7d0ac` (strlen null-deref) + `GameClient.dll!0xd796e` → ~4.5 cores pegados → UDP 27888 nunca inicializa → black screen eterno. Com shield pós-fix, TheRaw.exe spawna com 2.1 s de CPU em 5 s (healthy) e `[SHIELD] first type=system loc=KERNELBASE.dll!0x164644` começa a logar handlers advancing PC.
+- **Gotcha #1 — Hermit mata TheRawServer.exe no map change:** `scripts/d187-mock-server.py:192` roda `taskkill /F /IM TheRawServer.exe` **global** sempre que o cliente clica `F5 Başla` em mapa diferente do atual. Mata qualquer server manual que o operador tenha subido. Hermit respawna o novo com `stdout=DEVNULL` → sem log do server respawnado.
+- **Gotcha #2 — CTRL_CLOSE_EVENT mata TheRawServer.exe:** `d187_server_host.cpp:781` trata `CTRL_CLOSE_EVENT` setando `g_Running=false`. Quando subido via `subprocess` do Bash/Hermit com stdio herdado, morre do nada quando parent fecha. Workaround: sempre usar `Start-Process -WindowStyle Hidden` detached (handles não herdados).
+- **Nota master:** [`notes/d187-shield-else-fix-and-autologin-e2e.md`](../notes/d187-shield-else-fix-and-autologin-e2e.md)
+- **Pendente (próxima sessão):** validar in-game humano completo com shield consertado (boot → AUTOLOGIN → spawn 3D com XM177-EX + HUD + WASD + tiro em Arrival e Kill_Port).
+
+---
 
 ### Fases 19 → AUTOLOGIN (pós-Fase 18)
 
